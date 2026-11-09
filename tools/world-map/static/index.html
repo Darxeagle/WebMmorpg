@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World map</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>World map</h1>
+  <select id="worldSel"></select>
+  <button id="newWorld">New world…</button>
+  <span id="fakeBadge" class="badge" hidden>FAKE generator (no cost)</span>
+  <span class="spacer"></span>
+  <span id="spend"></span>
+</header>
+<main>
+  <section id="mapPane">
+    <div class="bar">
+      <label>Show <select id="layerSel"><option value="best">best picture</option><option value="plan">plan layer</option><option value="detail">detail layer</option><option value="design">design layer (level-designer map)</option></select></label>
+      <label><input type="checkbox" id="seamsOn"> seam marks</label>
+      <label><input type="checkbox" id="designOver" checked> level-designer maps on top <input type="range" id="designOpacity" min="0" max="100" value="100" style="width:90px"></label>
+      <span class="legend"><i class="empty"></i>empty <i class="planned"></i>planned <i class="generated"></i>generated <i class="imported"></i>imported <i class="stale"></i>plan changed since detail</span>
+      <span id="hover" class="spacer"></span>
+    </div>
+    <canvas id="map"></canvas>
+    <div class="hint">Drag = pan, wheel = zoom, click = select a square, Ctrl+click = add to the selection, Shift+click = pick a pasted picture. Orange frame = the picture the chosen mode would send.</div>
+  </section>
+  <aside>
+    <details open><summary>Generate</summary>
+      <label class="mode"><input type="radio" name="mode" value="plan" checked> <b>World plan</b> 9x9 <span>one picture of the whole world (cells -4..4); fills the empty squares</span></label>
+      <label class="mode"><input type="radio" name="mode" value="extend"> <b>Extend</b> 9x9 <span>window centred on the selected square; the model completes the empty squares from the known ones</span></label>
+      <label class="mode"><input type="radio" name="mode" value="zone"> <b>Zone square</b> <span>the selected square plus half of each neighbour, zoomed; only the centre is kept</span></label>
+      <label class="row"><input type="checkbox" id="redoSel"> treat the selected squares as empty (regenerate them; plan modes)</label>
+      <textarea id="extra" rows="2" placeholder="Extra instructions for this call (optional)"></textarea>
+      <label class="row">Quality <select id="qualityQuick" style="width:auto"><option>low</option><option>medium</option><option>high</option></select> <span class="small">costs more above low; the estimate in Prepare says how much</span></label>
+      <button id="prepare" class="primary">Prepare (spends nothing)</button>
+      <div id="draft" hidden>
+        <div id="draftInfo" class="info"></div>
+        <img id="draftRef" alt="reference sent to the model">
+        <textarea id="prompt" rows="9"></textarea>
+        <div class="row"><button id="send" class="danger">Send to the model</button><button id="cancelDraft">Cancel</button><span id="sendState"></span></div>
+      </div>
+      <div id="result" hidden></div>
+    </details>
+    <details open><summary>Pictures and tokens</summary>
+      <label class="row"><input type="checkbox" id="editImages"> show pasted pictures on top of the tiles</label>
+      <div class="small">Ctrl+V pastes a picture from the clipboard at the centre of the view. It goes into every reference UNDER the generated tiles, so it shows where squares are empty (or are being redone). Shift+click picks a picture (a plain click picks a square), Shift+drag moves it, corners scale, the round handle rotates (Shift = 15 degree steps), Del deletes.</div>
+      <div id="objInfo" class="info small"></div>
+      <div id="ovFields" hidden>
+        <div class="grid2"><label>x <input id="ov_x" type="number"></label><label>y <input id="ov_y" type="number"></label><label>width (units) <input id="ov_w" type="number"></label><label>rotation (deg) <input id="ov_rot" type="number"></label></div>
+        <div class="row"><button id="ovDown">lower</button><button id="ovUp">raise</button><button id="ovDelete">delete picture</button></div>
+      </div>
+      <div class="row"><button id="addPlayer">Add player token</button><button id="zoomGame">Zoom 1:1 (game scale)</button><button id="zoomFit">Fit 9x9</button></div>
+      <div class="small">Tokens are drawn at the game's scale (1 px of the sprite = 1 world unit, feet on the point) and are not sent to the model. Drag to move, Del removes.</div>
+      <details id="artDetails"><summary>NPC / monster tokens (click one to add it)</summary><div id="artList" class="art"></div></details>
+    </details>
+    <details open><summary>Selected square <span id="selName"></span></summary>
+      <div id="cellInfo">Nothing selected.</div>
+    </details>
+    <details open><summary>Level design of the selected square</summary>
+      <div class="small">The level-designer makes the square's map (roads, buildings, forests, water) so that it joins its neighbours. Send builds a 3x3 map around the square (neighbours that already have a design are replayed into it from their source) and a brief with the pictures; start the level-designer on that brief, then press Collect: the tool validates, compiles and bakes the 3x3 map, cuts the middle square out and shows it as the "design" layer. Source and compiled map are kept per square.</div>
+      <div id="designInfo" class="small"></div>
+      <textarea id="designExtra" rows="2" placeholder="Extra instructions for the designer (optional)"></textarea>
+      <button id="designPrepare" class="primary">Send to level designer (prepare the package)</button>
+      <button id="designRevise">The designer changed this square's map again: make a new version of it</button>
+      <button id="designCollect" class="primary">Collect result (validate, compile, bake, cut)</button>
+      <div id="designStatus" class="small"></div>
+    </details>
+    <details open><summary>Neighbours and seams</summary>
+      <label class="row"><input type="checkbox" id="gapOn"> show a gap between the squares</label>
+      <canvas id="mosaic" width="360" height="360"></canvas>
+      <div id="seamList" class="small"></div>
+    </details>
+    <details><summary>World settings</summary>
+      <label>World brief<textarea id="brief" rows="4"></textarea></label>
+      <label>Style<textarea id="style" rows="4"></textarea></label>
+      <div class="grid2">
+        <label>Quality <select id="quality"><option>low</option><option>medium</option><option>high</option></select></label>
+        <label>Plan / extend size <input id="size"></label>
+        <label>Zone size <input id="zoneSize"></label>
+        <label>Budget cap, USD <input id="budget" type="number" step="0.5" min="0"></label>
+        <label><input type="checkbox" id="styleRef"> send style.png as a 2nd reference</label>
+        <label><input type="checkbox" id="useMask"> mask: repaint only the new squares</label>
+      </div>
+      <label>Zone reference folder (every picture in it goes as ONE contact sheet with each zone call; empty = none)<input id="zoneRefDir" placeholder="D:\Pictures\..."></label>
+      <button id="saveSettings">Save settings</button>
+    </details>
+    <details><summary>Recent runs</summary><div id="runs" class="small"></div></details>
+  </aside>
+</main>
+<div id="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

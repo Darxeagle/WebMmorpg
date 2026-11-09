@@ -1,0 +1,31 @@
+server/src/obj/
+server/src/bin/
+server/src/.idea/
+tests/obj/
+tests/bin/
+tools/map-editor/node_modules/
+server/src/Folder.DotSettings.user
+shared/GameData.Contracts/obj/
+shared/GameData.Contracts/bin/
+shared/BattleSystem/obj/
+shared/BattleSystem/bin/
+tools/GameDataSync/obj/
+tools/GameDataSync/bin/
+server.log
+art/creds/
+__pycache__/
+.claude/developer/*/tests/bin/
+.claude/developer/*/tests/obj/
+**/.vite
+.idea/
+art/sprites/work/
+art/sprites/raw/
+# Temporary agent work (review pictures, scratch renders, logs, throwaway batches): never committed, see CLAUDE.md "Temporary files".
+.claude/temp/
+
+# Server logs and test caches must never be committed.
+*.log
+node_modules/
+
+# The marker that tools/public-export writes into the public copy (so the folder is never mistaken for a hand-made one); not part of the project.
+.public-export

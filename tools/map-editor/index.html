@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Map Editor</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="toolbar">
+    <div class="group">
+      <button id="tool-select" class="tool-btn active" data-tool="select" title="Выбор">⭑ Select</button>
+    </div>
+
+    <div class="group">
+      <button id="tab-locations" class="tab-btn" data-view="locations">World</button>
+      <button id="tab-gameplay" class="tab-btn active" data-view="gameplay">Location</button>
+    </div>
+    <div id="view-gameplay" class="tool-view">
+      <div class="group">
+        <button id="tool-rect" class="tool-btn" data-tool="rect" title="Прямоугольник-преграда">▭ Rect</button>
+        <button id="tool-polygon" class="tool-btn" data-tool="polygon" title="Полигон-преграда">⬠ Polygon</button>
+        <button id="tool-zone" class="tool-btn" data-tool="zone" title="Зона">⬡ Zone</button>
+        <button id="tool-point" class="tool-btn" data-tool="point" title="Точка (например, дом НПС)">📍 Point</button>
+        <button id="tool-grid" class="tool-btn" data-tool="grid" title="Сетка построек — тяните прямоугольник, затем красьте стены инструментом Walls">▦ Grid</button>
+        <button id="tool-grid-wall" class="tool-btn" data-tool="grid-wall" title="Покрасить/стереть стены на сетке — клик или протяжка по ячейкам">🧱 Walls</button>
+      </div>
+      <div class="group">
+        <button id="tool-color-zone" class="tool-btn" data-tool="color-zone" title="Зона цвета земли">⬠ Color Zone</button>
+        <button id="tool-road" class="tool-btn" data-tool="road" title="Дорога — рисуйте ломаную (2+ точки), Enter/двойной клик завершает">🛣 Road</button>
+        <label>Color <input id="zone-color-input" type="color" value="#7ec850"></label>
+        <label>Road Width <input id="road-width-input" type="number" min="1" step="1" value="40"></label>
+      </div>
+      <div class="group">
+        <label>Cell Size <input id="grid-cell-size" type="number" min="1" step="1" value="50"></label>
+        <label class="checkbox"><input id="toggle-baked" type="checkbox"> Show Baked</label>
+      </div>
+    </div>
+
+    <div id="view-locations" class="tool-view hidden">
+      <div class="group">
+        <span title="Диаграмма Вороного — назначайте локации слева, затем кликайте ячейки">Мировая карта — список локаций слева</span>
+        <label>Cell Size <input id="world-cell-size" type="number" min="1" step="1" value="4000"></label>
+        <button id="btn-reroll-voronoi" title="Перегенерировать поле Вороного (очищает назначенные ячейки)">🎲 Reroll</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <label>Name <input id="map-name" type="text" value="New Map"></label>
+    </div>
+    <div class="group">
+      <label>Padding <input id="padding" type="number" min="0" step="1" value="24"></label>
+      <button id="btn-save-all" title="Bakes the walkable navmesh + merged obstacles from the map's current content, then writes the raw map, server GeoJSON, and client map — all to shared/maps/<mapId>/, the editor's one fixed map">💾 Save &amp; Bake</button>
+    </div>
+  </div>
+
+  <div id="workspace">
+    <div id="layers"></div>
+    <canvas id="editor-canvas" width="1200" height="800"></canvas>
+    <div id="inspector-resize-handle" title="Тащите, чтобы изменить ширину панели"></div>
+    <div id="inspector"></div>
+  </div>
+
+  <div id="zone-modal" class="modal-overlay hidden">
+    <div class="panel">
+      <h2 class="title">Новая зона</h2>
+      <div class="field"><label>Имя</label><input id="zone-name-input" type="text" value="Zone"></div>
+      <div class="field"><label>Тип</label><input id="zone-kind-input" type="text" value="Generic"></div>
+      <div class="actions">
+        <button id="zone-modal-ok" class="btn primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="point-modal" class="modal-overlay hidden">
+    <div class="panel">
+      <h2 class="title">Новая точка</h2>
+      <div class="field"><label>Имя</label><input id="point-name-input" type="text" value="Point"></div>
+      <div class="field"><label>Тип</label><input id="point-kind-input" type="text" value="Home"></div>
+      <div class="actions">
+        <button id="point-modal-ok" class="btn primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Classic (non-module) script so it runs before the deferred module graph below and sets window.ClipperLib -->
+<script src="./src/navmesh/vendor/clipper.cjs"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

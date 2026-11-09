@@ -1,0 +1,11 @@
+{
+  "1": { "class_type": "UNETLoader", "inputs": { "unet_name": "z_image_turbo_bf16.safetensors", "weight_dtype": "default" } },
+  "2": { "class_type": "CLIPLoader", "inputs": { "clip_name": "qwen_3_4b.safetensors", "type": "qwen_image" } },
+  "3": { "class_type": "VAELoader", "inputs": { "vae_name": "z-image-ae.safetensors" } },
+  "4": { "class_type": "TextEncodeZImageOmni", "inputs": { "clip": ["2", 0], "prompt": "Full-body illustration of a <CHARACTER>, hood down with face clearly visible (not obscured by hood or shadow), standing front-facing pose, in the style of a classic 1980s-1990s tabletop RPG monster manual illustration, character proportions inspired by classic 16-bit JRPG battle sprite character design (Chrono Trigger / Final Fantasy VI style), roughly 3 to 4 head tall proportions, NOT pixel art, smooth clean illustrated rendering, colored pencil sketch style with visible colored graphite cross-hatching shading, rich colors, no visible pixels, no dithering, no retro pixelation, serious focused expression, detailed face with clearly visible eyes, eyebrows, nose and mouth, isolated on a plain simple background, centered character, no scenery, no photorealistic rendering, no 3D render, sharp clean character linework, no outline or border drawn around the character, character reference sheet (background will be removed programmatically, so its exact color/shape does not matter)", "auto_resize_images": true } },
+  "5": { "class_type": "TextEncodeZImageOmni", "inputs": { "clip": ["2", 0], "prompt": "", "auto_resize_images": true } },
+  "6": { "class_type": "EmptyLatentImage", "inputs": { "width": 832, "height": 1216, "batch_size": 1 } },
+  "7": { "class_type": "KSampler", "inputs": { "model": ["1", 0], "positive": ["4", 0], "negative": ["5", 0], "latent_image": ["6", 0], "seed": 336666, "steps": 10, "cfg": 1, "sampler_name": "dpmpp_sde", "scheduler": "beta", "denoise": 1 } },
+  "8": { "class_type": "VAEDecode", "inputs": { "samples": ["7", 0], "vae": ["3", 0] } },
+  "9": { "class_type": "SaveImage", "inputs": { "images": ["8", 0], "filename_prefix": "token_<name>_pencil" } }
+}

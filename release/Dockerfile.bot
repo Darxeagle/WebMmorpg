@@ -1,0 +1,12 @@
+# The Telegram bot (tools/telegram-bot) as an image. Build context = a clean export of the release branch (release/publish.ps1), repo root layout.
+# No dependencies: plain Node. The text pack and the engagement data are baked in, so a change to either needs a new image (publish).
+# The *.mjs glob below also carries the engagement modules (engagement.mjs, engagementData.mjs, common.mjs, netError.mjs).
+# The bot token is NOT in the image: it comes from the environment (Telegram__BotToken) of the container.
+FROM node:22-alpine
+WORKDIR /app/tools/telegram-bot
+COPY tools/telegram-bot/*.mjs tools/telegram-bot/package.json ./
+COPY shared/bot/texts.json /app/shared/bot/texts.json
+# The engagement data (bot-engagement DECISIONS D8, D10), at the path the bot looks in by default (config.mjs: repoRoot/shared/bot/engagement).
+COPY shared/bot/engagement/messages.json shared/bot/engagement/rules.json shared/bot/engagement/names.json /app/shared/bot/engagement/
+USER node
+CMD ["node", "bot.mjs"]

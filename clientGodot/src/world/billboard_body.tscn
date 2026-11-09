@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/billboard_body.gd" id="1"]
+[ext_resource type="Shader" path="res://src/world/shaders/billboard_token.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_body"]
+shader = ExtResource("2")
+
+[node name="BillboardBody" type="MeshInstance3D"]
+visible = false
+material_override = SubResource("ShaderMaterial_body")
+cast_shadow = 0
+script = ExtResource("1")

@@ -1,0 +1,15 @@
+# Override for the `static` service so webrpg.darxeagle.com (port 8080 behind the Cloudflare tunnel) also serves the web client
+# at /play/ and this branch's maps. Run from the worktree root:
+#   docker compose -p webmmorpg -f docker-compose.yml -f tools/docker-compose.play.yml up -d --no-deps static
+# Existing mounts keep pointing at the MAIN checkout (absolute paths, read-only) so the public site does not change; the branch's maps
+# and the web build are mounted next to them. Set MAIN_CHECKOUT if the main checkout lives elsewhere.
+services:
+  static:
+    volumes:
+      - ./tools/static.play.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${MAIN_CHECKOUT:-C:/Projects/WebMmorpgGodot}/shared/maps:/usr/share/nginx/shared-maps:ro
+      - ${MAIN_CHECKOUT:-C:/Projects/WebMmorpgGodot}/shared/art-cache:/usr/share/nginx/shared-art-cache:ro
+      - ${MAIN_CHECKOUT:-C:/Projects/WebMmorpgGodot}/shared/sprites:/usr/share/nginx/shared-sprites:ro
+      - ./shared/icons:/usr/share/nginx/shared-icons:ro
+      - ./shared/maps:/usr/share/nginx/branch-maps:ro
+      - ./clientGodot/build/web:/usr/share/nginx/play:ro

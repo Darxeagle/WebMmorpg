@@ -1,0 +1,7 @@
+{
+  "created": { "ok": true, "created": true, "heroName": "Thorgrim" },
+  "existing": { "ok": true, "created": false, "heroName": "Thorgrim" },
+  "refused": { "ok": false, "reason": "disabled" },
+  "nameTaken": { "ok": false, "reason": "name_taken" },
+  "nameInvalid": { "ok": false, "reason": "name_invalid" }
+}

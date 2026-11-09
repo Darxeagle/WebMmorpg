@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "id": "nettle",
+  "scale": 1.0,
+  "cell": [
+    80,
+    80
+  ],
+  "pivot": [
+    40,
+    72
+  ],
+  "pick": [
+    -20,
+    0,
+    40,
+    52
+  ],
+  "plate_height": 50,
+  "footprint": 19,
+  "face": {
+    "stored": [
+      "E"
+    ],
+    "mirror": {
+      "W": "E"
+    }
+  },
+  "sheets": [
+    {
+      "file": "nettle.6bdcfad3.png",
+      "size": [
+        80,
+        80
+      ],
+      "poses": [
+        "idle"
+      ]
+    }
+  ],
+  "clips": {
+    "idle": {
+      "frames": [
+        "idle"
+      ],
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "skills": {
+    "default": "idle",
+    "class": {},
+    "skill": {}
+  },
+  "motion": {
+    "idle_bob_px": 0.6,
+    "idle_bob_hz": 0.5,
+    "walk_bob_px": 0.0
+  },
+  "meta": {
+    "generator": "z-image-turbo (local ComfyUI), BiRefNet cut-out",
+    "source": "spr_plain_a_s8401 (gen.py, seed 8401)",
+    "note": "one drawn idle pose, no walk / attack clips: a harmless standing plant; real-life height 1.0 m (speculative), 54 px drawn",
+    "pipeline": "sprite_pipeline 1"
+  }
+}

@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/components/modal_window.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/modals/shop_modal.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/list_row.tscn" id="3"]
+
+[node name="ShopModal" instance=ExtResource("1")]
+script = ExtResource("2")
+title = "Merchant"
+
+[node name="Desc" type="Label" parent="VBox/Scroll/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"ItalicNote"
+text = "A weathered trader with a fine selection of wares."
+autowrap_mode = 3
+
+[node name="Gold" type="Label" parent="VBox/Scroll/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 13
+text = "Your gold: 120"
+
+[node name="GoldLine" type="HSeparator" parent="VBox/Scroll/Body"]
+layout_mode = 2
+theme_type_variation = &"DimSeparator"
+
+[node name="Columns" type="HBoxContainer" parent="VBox/Scroll/Body"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="BuyColumn" type="VBoxContainer" parent="VBox/Scroll/Body/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="BuyHeader" type="Label" parent="VBox/Scroll/Body/Columns/BuyColumn"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "FOR SALE"
+
+[node name="BuyList" type="VBoxContainer" parent="VBox/Scroll/Body/Columns/BuyColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SampleBuyRow" parent="VBox/Scroll/Body/Columns/BuyColumn/BuyList" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="SellColumn" type="VBoxContainer" parent="VBox/Scroll/Body/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="SellHeader" type="Label" parent="VBox/Scroll/Body/Columns/SellColumn"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "SELL"
+
+[node name="SellList" type="VBoxContainer" parent="VBox/Scroll/Body/Columns/SellColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SampleSellRow" parent="VBox/Scroll/Body/Columns/SellColumn/SellList" instance=ExtResource("3")]
+layout_mode = 2

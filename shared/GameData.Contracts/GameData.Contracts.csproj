@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- EquipmentTemplate.Stats is the shared BattleSystem engine's own Stats struct — see that record's doc comment. -->
+    <ProjectReference Include="..\BattleSystem\BattleSystem.csproj" />
+  </ItemGroup>
+
+</Project>

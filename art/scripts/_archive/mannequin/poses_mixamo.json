@@ -1,0 +1,137 @@
+{
+  "assets_root": "D:/Projects/Claude/assets/3d_animation_packs",
+  "bodies": {
+    "mannequin": "pack_ual1/x/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+    "mannequin_f": "pack_ual2/x/Universal Animation Library 2[Standard]/Female Mannequin/Unreal-Godot/Mannequin_F.glb",
+    "superhero_m": "pack_base_characters/x/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf",
+    "superhero_f": "pack_base_characters/x/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.gltf"
+  },
+  "animation_files": [
+    "pack_ual1/x/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+    "pack_ual2/x/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb"
+  ],
+  "body": "mannequin",
+  "body_color": [
+    0.62,
+    0.64,
+    0.68
+  ],
+  "prop_colors": {
+    "blade": [
+      0.85,
+      0.85,
+      0.9
+    ],
+    "grip": [
+      0.35,
+      0.22,
+      0.12
+    ]
+  },
+  "cell": 704,
+  "dirs": [
+    "S",
+    "E",
+    "N"
+  ],
+  "camera": {
+    "elevation": 25.0,
+    "ortho_scale": 2.6,
+    "target_z": 0.85
+  },
+  "sword": {
+    "blade_len": 0.85,
+    "scabbard": false,
+    "hand_offset": {
+      "fist": true,
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rot": [
+        90.0,
+        0.0,
+        0.0
+      ],
+      "shift": 0.04
+    },
+    "hip_offset": {
+      "loc": [
+        0.19,
+        0.06,
+        0.0
+      ],
+      "rot": [
+        -153.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "poses": {
+    "idle": {
+      "retarget": {
+        "source": "mixamo",
+        "action": "Standing Idle",
+        "frame": 1
+      },
+      "sword": "drawn"
+    },
+    "walk": {
+      "retarget": {
+        "source": "mixamo",
+        "action": "Standing Walk Forward",
+        "frame": 16
+      },
+      "sword": "drawn"
+    },
+    "windup": {
+      "retarget": {
+        "source": "mixamo",
+        "action": "Standing Melee Attack Downward",
+        "frame": 25
+      },
+      "sword": "drawn"
+    },
+    "strike": {
+      "retarget": {
+        "source": "mixamo",
+        "action": "Standing Melee Attack Downward",
+        "frame": 28
+      },
+      "sword": "drawn",
+      "by_dir": {
+        "S": {
+          "retarget": {
+            "source": "mixamo",
+            "action": "Standing Melee Attack Downward",
+            "frame": 31
+          }
+        },
+        "N": {
+          "retarget": {
+            "source": "mixamo",
+            "action": "Standing Melee Attack Downward",
+            "frame": 31
+          }
+        }
+      }
+    }
+  },
+  "retarget_sources": {
+    "mixamo": {
+      "file": "mixamo/Standing Idle.fbx",
+      "extra_files": [
+        "mixamo/Standing Walk Forward.fbx",
+        "mixamo/Standing Melee Attack Horizontal.fbx",
+        "mixamo/Standing Melee Attack Downward.fbx",
+        "mixamo/Standing Melee Attack Backhand.fbx",
+        "mixamo/Standing Melee Combo Attack Ver. 1.fbx",
+        "mixamo/Standing Melee Combo Attack Ver. 2.fbx",
+        "mixamo/Standing Block Idle.fbx"
+      ],
+      "profile": "mixamo"
+    }
+  }
+}

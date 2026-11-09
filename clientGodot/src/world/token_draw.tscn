@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/token_draw.gd" id="1"]
+
+[node name="TokenDraw" type="Node2D"]
+visible = false
+script = ExtResource("1")

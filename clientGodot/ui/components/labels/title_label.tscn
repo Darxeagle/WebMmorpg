@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[node name="TitleLabel" type="Label"]
+theme_type_variation = &"TitleLabel"
+text = "Screen title"
+horizontal_alignment = 1

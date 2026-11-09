@@ -1,0 +1,87 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>webview test</title>
+<style>
+html,body{margin:0;height:100%;background:#d9b774;overflow:hidden}
+#w{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:70px 10px 50px;box-sizing:border-box;pointer-events:none;touch-action:none;font:14px sans-serif;color:#eee}
+.row{display:flex;gap:8px;justify-content:space-between}
+.p{background:rgba(20,18,14,.85);padding:10px;border-radius:4px;pointer-events:auto}
+.stick{width:130px;height:130px;border-radius:50%;background:rgba(212,185,106,.5);pointer-events:auto}
+#info{position:fixed;left:50%;transform:translateX(-50%);top:60px;background:#000a;color:#0f0;font:11px monospace;padding:2px 6px;z-index:9}
+@keyframes sp{from{transform:translateX(0)}to{transform:translateX(30px)}}
+.sp{animation:sp 1s linear infinite alternate}
+</style></head><body>
+<div id="w"></div>
+<div class="hud"><div class="row"><div class="p">HP 100/100</div><div class="p">menu</div></div>
+<div class="row" style="align-items:flex-end"><div class="stick"></div><div class="p">Auto-attack</div></div></div>
+<div id="info"></div>
+<script>
+(async () => {
+const o = await fetch('./t.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}));
+if (!location.search.includes('inner=1') && o.go && !location.pathname.endsWith(o.go.replace('./', ''))) { location.replace(o.go); return; }
+const inner = location.search.includes('inner=1');
+if (inner) { document.querySelector('.hud').remove(); const i0 = document.getElementById('info'); if (i0) i0.remove(); }
+if (o.mode === 'iframe' && !inner) {
+  const f = document.createElement('iframe'); f.src = './t.html?inner=1'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0'; document.getElementById('w').appendChild(f);
+  document.querySelector('.hud').style.zIndex = 5; document.querySelector('.hud').style.position = 'fixed';
+  const i1 = document.getElementById('info'); if (i1) i1.remove(); return;
+}
+const dpr = devicePixelRatio, W = innerWidth, H = innerHeight;
+const c = document.createElement('canvas'); c.width = Math.round(W * dpr * (o.scale || 1)); c.height = Math.round(H * dpr * (o.scale || 1));
+document.getElementById('w').appendChild(c);
+if (o.canvasStyle) c.style.cssText += ';' + o.canvasStyle;
+if (o.hudHtml !== undefined) document.querySelector('.hud').innerHTML = o.hudHtml;
+if (o.hudStyle) document.querySelector('.hud').style.cssText += ';' + o.hudStyle;
+if (o.wrapStyle) document.getElementById('w').style.cssText += ';' + o.wrapStyle;
+if (o.htmlStyle) document.documentElement.style.cssText += ';' + o.htmlStyle;
+if (o.bodyStyle) document.body.style.cssText += ';' + o.bodyStyle;
+const info = document.getElementById('info'); if (o.info === 'none') info.remove(); else { info.textContent = JSON.stringify(o); if (o.info === 'plain') { info.style.transform = 'none'; info.style.left = '10px'; } }
+const attrs = Object.assign({ alpha: false, antialias: false }, o.attrs || {});
+if (o.mode === 'dom' || o.mode === 'domcss') {
+  c.remove();
+  const root = document.getElementById('w'); root.style.background = '#5a7a2a';
+  const sq = document.createElement('div'); sq.style.cssText = 'position:absolute;left:50%;top:50%;width:160px;height:160px;margin:-80px 0 0 -80px;background:#c33;will-change:transform';
+  root.appendChild(sq);
+  if (o.mode === 'dom') { (function l() { t++; sq.style.transform = 'translate3d(' + (Math.sin(t / 20) * 60) + 'px,0,0)'; requestAnimationFrame(l); })(); } else { sq.style.animation = 'sp 1s linear infinite alternate'; }
+  return;
+}
+if (o.mode === 'worker' || o.mode === 'offmain') {
+  const oc = c.transferControlToOffscreen();
+  const src = `onmessage = (e) => { const { oc, dpr } = e.data; const gl = oc.getContext('webgl2', { alpha: false, antialias: false }); let t = 0;
+    function draw() { t++; gl.disable(gl.SCISSOR_TEST); gl.clearColor(0.35, 0.5, 0.15, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
+      const x = Math.round(oc.width / 2 - 80 * dpr + Math.sin(t / 20) * 60 * dpr); gl.scissor(x, Math.round(oc.height / 2 - 80 * dpr), Math.round(160 * dpr), Math.round(160 * dpr)); gl.clearColor(0.8, 0.2, 0.2, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (gl.commit) gl.commit(); }
+    (function loop() { draw(); (self.requestAnimationFrame || ((f) => setTimeout(f, 16)))(loop); })(); };`;
+  const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); w.postMessage({ oc, dpr }, [oc]);
+  return;
+}
+const mode = (o.mode === 'iframe') ? 'gl' : (o.mode || 'gl');
+let gl, ctx2, off;
+if (mode === 'gl') gl = c.getContext('webgl2', attrs);
+else if (mode === '2d') ctx2 = c.getContext('2d');
+else if (mode === '2dcpu') ctx2 = c.getContext('2d', { willReadFrequently: true });
+else if (mode === 'glcopy' || mode === 'glcopycpu' || mode === 'bmp') { off = new OffscreenCanvas(c.width, c.height); gl = off.getContext('webgl2', attrs); ctx2 = mode === 'bmp' ? c.getContext('bitmaprenderer') : c.getContext('2d', mode === 'glcopycpu' ? { willReadFrequently: true } : {}); }
+let t = 0;
+function draw2d() {
+  ctx2.fillStyle = '#5a7a2a'; ctx2.fillRect(0, 0, c.width, c.height);
+  ctx2.fillStyle = '#c33'; const x = c.width / 2 - 80 * dpr + Math.sin(t / 20) * 60 * dpr; ctx2.fillRect(x, c.height / 2 - 80 * dpr, 160 * dpr, 160 * dpr);
+}
+function draw() {
+  if (mode === '2d' || mode === '2dcpu') { draw2d(); return; }
+  drawgl();
+  if (mode === 'glcopy' || mode === 'glcopycpu') ctx2.drawImage(off, 0, 0);
+  else if (mode === 'bmp') ctx2.transferFromImageBitmap(off.transferToImageBitmap());
+}
+function drawgl() {
+  gl.disable(gl.SCISSOR_TEST); gl.clearColor(0.35, 0.5, 0.15, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.SCISSOR_TEST); const x = Math.round(c.width / 2 - 80 * dpr + Math.sin(t / 20) * 60 * dpr);
+  gl.scissor(x, Math.round(c.height / 2 - 80 * dpr), Math.round(160 * dpr), Math.round(160 * dpr)); gl.clearColor(0.8, 0.2, 0.2, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+}
+draw();
+if (o.hudAnim === 'css') document.querySelector('.hud .p').classList.add('sp');
+if (o.hudAnim === 'js') { const e = document.querySelector('.hud .p'); (function l(){ e.style.transform = 'translateX(' + (Math.sin(performance.now()/300)*20) + 'px)'; requestAnimationFrame(l); })(); }
+if (o.overlay2d) { const oc = document.createElement('canvas'); oc.width = c.width; oc.height = c.height; oc.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:6'; document.body.appendChild(oc); const ox = oc.getContext('2d'); (function l(){ ox.clearRect(0,0,oc.width,oc.height); ox.fillStyle='rgba(20,18,14,.85)'; ox.fillRect(10*dpr,70*dpr,110*dpr,40*dpr); ox.fillRect(10*dpr,(H-120)*dpr,110*dpr,40*dpr); requestAnimationFrame(l); })(); document.querySelector('.hud').remove(); }
+if (o.anim) { (function loop() { t++; draw(); requestAnimationFrame(loop); })(); }
+})();
+</script></body></html>

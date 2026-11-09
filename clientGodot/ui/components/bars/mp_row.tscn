@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/components/bars/stat_row.tscn" id="1"]
+
+[node name="MpRow" instance=ExtResource("1")]
+
+[node name="Bar" parent="." index="0"]
+theme_type_variation = &"MpBar"
+value = 0.6
+
+[node name="Value" parent="." index="1"]
+text = "60/100"

@@ -1,0 +1,14 @@
+{
+  "name": "map-editor",
+  "version": "1.0.0",
+  "description": "Standalone vanilla-JS map editor for authoring WebMmorpg world maps (obstacles/zones/navmesh).",
+  "main": "src/main.js",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "type": "module",
+  "devDependencies": {
+    "happy-dom": "^20.11.1",
+    "vitest": "^4.1.9"
+  }
+}

@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>$GODOT_PROJECT_NAME</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: $GODOT_SPLASH_COLOR;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+/* Telegram Mini App only (the script below adds class "tg" to <html> inside Telegram): the page is the whole WebView, nothing scrolls or bounces, the
+   colour behind the canvas is the parchment paper. Selection / touch gestures are blocked on the CANVAS only (text inputs elsewhere must stay usable). */
+html.tg, html.tg body {
+	height: 100%;
+	overflow: hidden;
+	overscroll-behavior: none;
+	-webkit-tap-highlight-color: transparent;
+	background-color: #d9b774;
+}
+
+html.tg #canvas {
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-action: none;
+	touch-action: none;
+	-webkit-touch-callout: none;
+}
+
+/* The soft-keyboard bridge (class "wti" on <html> when it is on): the default shell sets touch-action:none on <body>, which every child inherits as a
+   limit; the canvas keeps it, the rest (the text bar) must not. */
+html.wti body {
+	touch-action: auto;
+}
+
+html.wti #canvas {
+	touch-action: none;
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="$GODOT_SPLASH_CLASSES" src="$GODOT_SPLASH" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script>
+/* Soft-keyboard bridge for touch devices (see clientGodot/docs/telegram-mini-app.md, "Keyboard"). Godot's own web virtual keyboard is off in this export
+   (html/experimental_virtual_keyboard), and a LineEdit cannot open the phone's keyboard anyway: iOS WebKit and Telegram's WebView open it only for a real
+   <input> that the user touches, or that is focused synchronously inside a touch/click handler, while Godot reads the tap a frame later. So:
+     * Godot (src/core/web_text_input.gd) publishes the on-screen rectangles (canvas pixels) of its visible, editable LineEdit / TextEdit controls with
+       their text and label, window.__wti.setFields(json);
+     * a tap (touchend / click) inside one of them (mode "bar", the default) shows a visible text bar at the top of the page with a REAL <input> that the
+       user can tap (a genuine touch always opens the keyboard); focus() + click() are also called right in the tap handler, which opens the keyboard at once
+       on devices where that works. Typing updates the Godot control live (onText); OK / Enter submits (text_submitted) and closes; Cancel restores the text;
+     * mode "bridge" is the older variant: a nearly transparent <input> laid over the field and focused in the tap handler (no visible bar);
+     * while the field is being edited the canvas keeps its size (window.innerHeight is frozen: a keyboard that shrinks the viewport must not re-layout
+       the game) and Godot's own focus grabs (its hidden "ime" div, canvas.focus()) are ignored.
+   Active on touch devices (navigator.maxTouchPoints > 0). ?kb=native switches it off, ?kb=bar | ?kb=bridge pick the mode (and force it on a desktop browser,
+   for tests). ?kbdebug=1 (or ?fps=1) shows a small debug text block at the bottom of the page. window.__wti.active tells Godot. */
+(function () {
+	'use strict';
+	const SHELL_VERSION = 'kb-live-1';
+	const vp = window.__vp = {
+		cap: null,        // function (realInnerHeight) -> height: the Telegram block caps it at the stable viewport height
+		freeze: null,     // a number while a text field has the keyboard: the height Godot keeps seeing
+		installed: false,
+		install: function () {
+			if (vp.installed) {
+				return;
+			}
+			try {
+				const d = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+				if (!d || !d.get || !d.configurable) {
+					return;
+				}
+				Object.defineProperty(window, 'innerHeight', {
+					configurable: true,
+					enumerable: d.enumerable,
+					get: function () {
+						const real = d.get.call(window);
+						if (vp.freeze !== null) {
+							return vp.freeze;
+						}
+						return vp.cap ? vp.cap(real) : real;
+					},
+				});
+				vp.installed = true;
+			} catch (e) {
+				console.warn('Could not wrap window.innerHeight:', e);
+			}
+		},
+	};
+
+	const params = new URLSearchParams(location.search);
+	const kb = (params.get('kb') || '').toLowerCase();
+	const touch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+	const mode = (kb === 'native' || kb === 'bridge' || kb === 'bar' || kb === 'live') ? kb : (touch ? 'live' : 'native');
+	const active = mode !== 'native';
+	const wti = window.__wti = { active: active, mode: mode, setFields: function () {}, onText: null, onFocus: null, onBlur: null };
+	const debugOn = params.get('kbdebug') === '1' || params.get('fps') === '1';
+	const passwordAsCss = params.get('kbpw') === 'css';   // ?kbpw=css: a text input masked by CSS instead of type=password (if an IME misbehaves with it)
+
+	const GRACE_MS = 500;       // bridge mode: Godot grabs its own focus a frame after the tap
+	const TAP_SLOP_PX = 14;
+	const TAP_MAX_MS = 800;
+	const PAD_PX = 6;           // taps just outside a field still count
+
+	let fields = [];            // [{id, x, y, w, h, text, caret, secret, multiline, max, label, focused}], x..h in canvas pixels
+	let activeField = null;     // the field being edited
+	let activeSince = 0;
+	let element = null;         // the real input / textarea in use (the bar's, or the overlay)
+	let originalText = '';
+	let inputEvents = 0;
+	let lastRect = '';
+	const eventLog = [];
+	const fullLog = [];   // everything, for a test to read (window.__wti.fullLog)
+	wti.fullLog = fullLog;
+
+	function userActivation() {
+		const ua = navigator.userActivation;
+		return ua ? 'isActive=' + ua.isActive + ' hasBeenActive=' + ua.hasBeenActive : 'userActivation n/a';
+	}
+
+	function log(text) {
+		eventLog.push(((Date.now() % 100000) / 1000).toFixed(1) + ' ' + text);
+		fullLog.push(Date.now() % 100000 + ' ' + text);
+		if (fullLog.length > 200) {
+			fullLog.shift();
+		}
+		while (eventLog.length > 5) {
+			eventLog.shift();
+		}
+		renderDebug();
+	}
+
+	// ---- debug text block ---------------------------------------------------------------------------------------------
+	let debugEl = null;
+	function renderDebug() {
+		if (!debugOn || !debugEl) {
+			return;
+		}
+		const w = window.Telegram && window.Telegram.WebApp;
+		const tg = window.__tg || {};
+		const v = window.visualViewport;
+		const ae = document.activeElement;
+		const cfg = (typeof GODOT_CONFIG !== 'undefined' && GODOT_CONFIG.fileSizes) ? GODOT_CONFIG.fileSizes : {};
+		let lines;
+		try {
+			lines = [
+			'kbdebug shell ' + SHELL_VERSION + ' | html ' + document.lastModified + ' | pck ' + (cfg['index.pck'] || '?'),
+			'bridge ' + (active ? 'ON' : 'OFF') + ' mode=' + mode + ' kb=' + (kb || '-') + ' maxTouchPoints=' + (navigator.maxTouchPoints || 0) + ' ontouchstart=' + ('ontouchstart' in window),
+			'TG inTelegram=' + !!tg.inTelegram + ' platform=' + (w ? w.platform : '-') + ' version=' + (w ? w.version : '-') + ' fullscreen=' + (w ? w.isFullscreen : '-'),
+			'UA ' + navigator.userAgent,
+			'fields ' + fields.length + (fields.length ? ' last ' + lastRect : ''),
+			'editing ' + (activeField ? activeField.id : 'none') + ' | activeElement ' + (ae ? ae.tagName + (ae.id ? '#' + ae.id : '') + (ae.className && typeof ae.className === 'string' ? '.' + ae.className : '') : '-') + ' | input events ' + inputEvents,
+			'live inputs ' + live.size + ' | focused ' + (activeField && element && element.className === 'wti-live' ? activeField.id : 'none') + ' | last tap: ' + liveLast,
+			'userActivation ' + userActivation() + ' | BackButton ' + (w && w.BackButton ? 'visible=' + w.BackButton.isVisible : '-'),
+			'visualViewport ' + (v ? 'h=' + Math.round(v.height) + ' w=' + Math.round(v.width) + ' offTop=' + Math.round(v.offsetTop) + ' offLeft=' + Math.round(v.offsetLeft) + ' scale=' + v.scale : '-') + ' | innerHeight=' + window.innerHeight + ' frozen=' + vp.freeze + ' | canvas ' + (document.getElementById('canvas') ? document.getElementById('canvas').width + 'x' + document.getElementById('canvas').height : '-'),
+		].concat(eventLog.length ? eventLog : ['(no events yet)']);
+		} catch (e) {
+			lines = ['kbdebug: starting (' + e.message + ')'];   // some of the bridge state is not set up yet
+		}
+		debugEl.textContent = lines.join('\n');
+	}
+
+	if (debugOn) {
+		debugEl = document.createElement('pre');
+		debugEl.id = 'wti-debug';
+		debugEl.style.cssText = 'position:fixed;left:0;right:0;bottom:0;margin:0;padding:3px 5px;z-index:2147483600;pointer-events:none;'
+			+ 'font:10px/1.25 monospace;color:#9f9;background:rgba(0,0,0,0.78);white-space:pre-wrap;word-break:break-all;';
+		document.body.appendChild(debugEl);
+		setInterval(renderDebug, 500);
+		renderDebug();
+	}
+
+	if (!active) {
+		return;
+	}
+	document.documentElement.classList.add('wti');
+	vp.install();
+
+	// ---- the elements -----------------------------------------------------------------------------------------------
+	function relay(submit) {
+		if (!activeField || !element) {
+			return;
+		}
+		if (typeof wti.onText === 'function') {
+			try {
+				wti.onText(activeField.id, element.value, element.selectionStart == null ? element.value.length : element.selectionStart, !!submit);
+			} catch (e) {
+				console.warn('wti.onText failed:', e);
+			}
+		}
+	}
+
+	function call(name) {
+		try {
+			if (typeof wti[name] === 'function') {
+				wti[name].apply(null, Array.prototype.slice.call(arguments, 1));
+			}
+		} catch (e) {
+			console.warn('wti.' + name + ' failed:', e);
+		}
+	}
+
+	const textFieldCss = 'margin:0;border:0;outline:none;resize:none;-webkit-appearance:none;appearance:none;border-radius:0;'
+		+ '-webkit-user-select:text;user-select:text;touch-action:auto;';
+
+	// -- bridge mode: nearly transparent overlay inputs over the field
+	function makeOverlay(tag) {
+		const el = document.createElement(tag);
+		el.className = 'wti-overlay';
+		el.setAttribute('autocomplete', 'off');
+		el.setAttribute('autocapitalize', 'off');
+		el.setAttribute('autocorrect', 'off');
+		el.setAttribute('spellcheck', 'false');
+		el.setAttribute('aria-hidden', 'true');
+		el.tabIndex = -1;
+		el.style.cssText = textFieldCss + 'position:fixed;left:0;top:0;width:120px;height:32px;padding:0;overflow:hidden;'
+			+ 'opacity:0.02;font-size:16px;line-height:32px;color:transparent;caret-color:transparent;background:transparent;pointer-events:none;z-index:2147483000;';
+		el.addEventListener('input', function () { inputEvents++; relay(false); });
+		el.addEventListener('keyup', function () { relay(false); });
+		el.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter' && el.tagName === 'INPUT') {
+				e.preventDefault();
+				relay(true);
+			}
+		});
+		el.addEventListener('blur', function () {
+			log('blur overlay');
+			if (el === element && activeField) {
+				release(true);
+			}
+		});
+		document.body.appendChild(el);
+		return el;
+	}
+	const inputEl = mode === 'bridge' ? makeOverlay('input') : null;
+	const areaEl = mode === 'bridge' ? makeOverlay('textarea') : null;
+
+	// -- bar mode: a visible text bar the user can tap
+	let bar = null, barLabel = null, barInput = null, barArea = null, barShow = null, barOk = null, barCancel = null;
+	function button(text, flex) {
+		const b = document.createElement('button');
+		b.type = 'button';
+		b.textContent = text;
+		b.style.cssText = 'height:48px;min-width:56px;padding:0 12px;margin:0;border:1px solid #c9a24e;border-radius:6px;background:#4a3a20;color:#f5e3b3;'
+			+ 'font:600 16px sans-serif;touch-action:manipulation;-webkit-appearance:none;appearance:none;flex:' + (flex || '0 0 auto') + ';';
+		return b;
+	}
+	function makeBar() {
+		bar = document.createElement('div');
+		bar.id = 'wti-bar';
+		bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483500;display:none;box-sizing:border-box;padding:6px 8px 8px;'
+			+ 'background:#2b2113;border-bottom:2px solid #c9a24e;color:#f5e3b3;font:14px sans-serif;touch-action:auto;pointer-events:auto;'
+			+ '-webkit-user-select:text;user-select:text;';
+		barLabel = document.createElement('div');
+		barLabel.style.cssText = 'margin:0 0 4px;font:600 13px sans-serif;color:#d9b774;';
+		const row = document.createElement('div');
+		row.style.cssText = 'display:flex;gap:6px;align-items:stretch;';
+		function field(tag) {
+			const el = document.createElement(tag);
+			el.setAttribute('autocomplete', 'off');
+			el.setAttribute('autocapitalize', 'off');
+			el.setAttribute('autocorrect', 'off');
+			el.setAttribute('spellcheck', 'false');
+			el.setAttribute('inputmode', 'text');
+			el.setAttribute('enterkeyhint', 'done');
+			el.style.cssText = textFieldCss + 'flex:1 1 auto;min-width:0;box-sizing:border-box;height:48px;padding:0 10px;font-size:18px;background:#fff8e6;color:#1a1208;'
+				+ 'border:2px solid #c9a24e;border-radius:6px;pointer-events:auto;';
+			el.addEventListener('input', function () { inputEvents++; relay(false); renderDebug(); });
+			el.addEventListener('keydown', function (e) {
+				if (e.key === 'Enter' && el.tagName === 'INPUT') {
+					e.preventDefault();
+					closeBar('ok');
+				}
+			});
+			el.addEventListener('focus', function () { log('focus bar input'); });
+			el.addEventListener('blur', function () { log('blur bar input'); });
+			return el;
+		}
+		barInput = field('input');
+		barArea = field('textarea');
+		barArea.style.height = '96px';
+		barArea.style.padding = '8px 10px';
+		barArea.style.display = 'none';
+		barShow = button('Show');
+		barOk = button('OK');
+		barCancel = button('Cancel');
+		barShow.addEventListener('click', function () {
+			barMasked = !barMasked;
+			applyMask();
+		});
+		barOk.addEventListener('click', function () { closeBar('ok'); });
+		barCancel.addEventListener('click', function () { closeBar('cancel'); });
+		row.appendChild(barInput);
+		row.appendChild(barArea);
+		row.appendChild(barShow);
+		row.appendChild(barOk);
+		row.appendChild(barCancel);
+		bar.appendChild(barLabel);
+		bar.appendChild(row);
+		// Nothing the bar receives may reach the canvas' or window's touch / mouse handlers (Godot, the tap detector below).
+		['touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'mousemove', 'pointerdown', 'pointerup', 'click', 'wheel'].forEach(function (name) {
+			bar.addEventListener(name, function (e) { e.stopPropagation(); }, { passive: true });
+		});
+		document.body.appendChild(bar);
+	}
+	if (mode === 'bar' || mode === 'live') {
+		makeBar();
+	}
+
+	let barMasked = false;
+	function applyMask() {
+		if (!barInput) {
+			return;
+		}
+		barInput.type = (barMasked && !passwordAsCss) ? 'password' : 'text';
+		barInput.style.webkitTextSecurity = (barMasked && passwordAsCss) ? 'disc' : 'none';
+		barShow.textContent = barMasked ? 'Show' : 'Hide';
+	}
+
+	// Android: its Back button would close the Mini App; while the bar is open Telegram's BackButton closes the bar instead.
+	function telegramApp() {
+		return (window.Telegram && window.Telegram.WebApp) || null;
+	}
+	function onTelegramBack() {
+		if (barIsOpen()) {
+			closeBar('cancel');
+		} else if (activeField) {
+			release(true);   // live mode: blur the real input
+		}
+	}
+	let backShown = false;
+	function backButton(show) {
+		try {
+			const w = telegramApp();
+			if (!w || !w.BackButton || !(w.isVersionAtLeast && w.isVersionAtLeast('6.1'))) {
+				return;
+			}
+			if (show && !backShown) {
+				backShown = true;
+				w.BackButton.onClick(onTelegramBack);
+				w.BackButton.show();
+			} else if (!show && backShown) {
+				backShown = false;
+				w.BackButton.offClick(onTelegramBack);
+				w.BackButton.hide();
+			}
+		} catch (e) {
+			console.warn('Telegram BackButton failed:', e);
+		}
+	}
+
+	function barIsOpen() {
+		return !!(bar && bar.style.display === 'block');
+	}
+
+	function inBar(target) {
+		return !!(bar && target && bar.contains(target));
+	}
+
+	function placeBar() {
+		if (!bar) {
+			return;
+		}
+		const v = window.visualViewport;
+		const safeTop = (window.__tgSafeArea && window.__tgSafeArea.top) || 0;
+		bar.style.top = Math.round((v ? v.offsetTop : 0) + safeTop) + 'px';
+	}
+	if (window.visualViewport) {
+		window.visualViewport.addEventListener('resize', function () { placeBar(); renderDebug(); });
+		window.visualViewport.addEventListener('scroll', function () { placeBar(); renderDebug(); });
+	}
+
+	// ---- geometry ---------------------------------------------------------------------------------------------------
+	// canvas pixels -> CSS px (the canvas is dpr x its CSS size; its CSS box may be offset in the page)
+	function toCss(f) {
+		const canvas = document.getElementById('canvas');
+		const r = canvas.getBoundingClientRect();
+		const sx = r.width / (canvas.width || r.width || 1);
+		const sy = r.height / (canvas.height || r.height || 1);
+		return { left: r.left + f.x * sx, top: r.top + f.y * sy, width: f.w * sx, height: f.h * sy };
+	}
+
+	function fieldAt(clientX, clientY) {
+		for (let i = fields.length - 1; i >= 0; i--) {   // the later field is the one drawn on top
+			const c = toCss(fields[i]);
+			if (clientX >= c.left - PAD_PX && clientX <= c.left + c.width + PAD_PX && clientY >= c.top - PAD_PX && clientY <= c.top + c.height + PAD_PX) {
+				return fields[i];
+			}
+		}
+		return null;
+	}
+
+	function placeOverlay(f) {
+		const c = toCss(f);
+		const el = f.multiline ? areaEl : inputEl;
+		el.style.left = Math.round(c.left) + 'px';
+		el.style.top = Math.round(c.top) + 'px';
+		el.style.width = Math.max(40, Math.round(c.width)) + 'px';
+		el.style.height = Math.max(32, Math.round(c.height)) + 'px';
+		return el;
+	}
+
+	// ---- editing a field --------------------------------------------------------------------------------------------
+	// Called from a touchend / click handler (the user gesture).
+	function activate(f) {
+		if (activeField && activeField.id === f.id) {
+			if (barIsOpen()) {
+				element.focus({ preventScroll: true });
+				try { element.click(); } catch (e) { /* ignore */ }
+			} else {
+				placeOverlay(f);
+			}
+			return;
+		}
+		if (activeField) {
+			release(true);
+		}
+		let el;
+		if (mode !== 'bridge') {
+			el = f.multiline ? barArea : barInput;
+			barInput.style.display = f.multiline ? 'none' : '';
+			barArea.style.display = f.multiline ? '' : 'none';
+			barShow.style.display = f.secret ? '' : 'none';
+			barLabel.textContent = f.label || (f.secret ? 'Password' : 'Text');
+			barMasked = !!f.secret;
+			applyMask();
+			placeBar();
+			backButton(true);
+			bar.style.display = 'block';
+		} else {
+			el = placeOverlay(f);
+			if (!f.multiline) {
+				el.type = f.secret ? 'password' : 'text';
+				el.setAttribute('autocomplete', f.secret ? 'current-password' : 'off');
+			}
+		}
+		if (vp.freeze === null) {
+			vp.freeze = window.innerHeight;   // the height Godot is using now stays until the field is released
+		}
+		element = el;
+		activeField = f;
+		activeSince = Date.now();
+		originalText = f.text || '';
+		if (f.max > 0) {
+			el.maxLength = f.max;
+		} else {
+			el.removeAttribute('maxlength');
+		}
+		el.placeholder = '';
+		el.value = f.text || '';
+		el.focus({ preventScroll: true });
+		if (mode !== 'bridge') {
+			try { el.click(); } catch (e) { /* ignore */ }
+		}
+		try {
+			const caret = Math.min(el.value.length, Math.max(0, f.caret == null ? el.value.length : f.caret));
+			el.setSelectionRange(caret, caret);
+		} catch (e) { /* some types refuse a selection */ }
+		if (mode !== 'bridge') {
+			// Some Android WebViews need a second focus once the bar is laid out.
+			const again = function () {
+				if (activeField && element === el && document.activeElement !== el) {
+					el.focus({ preventScroll: true });
+					try { el.click(); } catch (e) { /* ignore */ }
+					log('re-focus ' + (document.activeElement ? document.activeElement.tagName : '-'));
+				}
+			};
+			requestAnimationFrame(again);
+			setTimeout(again, 0);
+			setTimeout(again, 120);
+		}
+		log('focus() on ' + mode + ' ' + (f.secret ? 'password' : 'text') + ' -> activeElement ' + (document.activeElement ? document.activeElement.tagName : '-'));
+		call('onFocus', f.id);
+	}
+
+	function release(notify) {
+		if (!activeField) {
+			return;
+		}
+		const id = activeField.id;
+		const el = element;
+		activeField = null;
+		element = null;
+		if (bar) {
+			bar.style.display = 'none';
+			backButton(false);
+		}
+		if (el && document.activeElement === el) {
+			el.blur();
+		}
+		vp.freeze = null;
+		window.dispatchEvent(new Event('resize'));   // Godot picks the real viewport height up again
+		try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+		if (notify) {
+			call('onBlur', id);
+		}
+		renderDebug();
+	}
+
+	// Bar mode: how the bar closes. ok = submit (text_submitted), cancel = restore the text, tap / gone = keep what was typed.
+	function closeBar(how) {
+		if (!activeField) {
+			return;
+		}
+		if (how === 'ok') {
+			relay(true);
+		} else if (how === 'cancel') {
+			const id = activeField.id;
+			call('onText', id, originalText, originalText.length, false);
+		}
+		log('close ' + how);
+		release(true);
+	}
+
+	// ---- live mode: a real, transparent input already lies under the finger ----------------------------------------------
+	// One DOM input per published field, laid exactly over it, so the first tap lands natively on a real <input>: the browser focuses it and opens the soft
+	// keyboard itself (Android needs a genuine user tap on a real input; a focus() from script is not reliable). Typing is mirrored into the Godot control.
+	// If the native focus did not happen, or the field is tapped again while no keyboard is detected, the visible text bar opens instead.
+	const live = new Map();   // id -> {el, multiline, key, field}
+	let liveLast = 'no tap yet';
+	let liveBase = 0;         // innerHeight when a live input got focus
+
+	function makeLive(f) {
+		const el = document.createElement(f.multiline ? 'textarea' : 'input');
+		el.className = 'wti-live';
+		el.setAttribute('autocomplete', 'off');
+		el.setAttribute('autocapitalize', 'off');
+		el.setAttribute('autocorrect', 'off');
+		el.setAttribute('spellcheck', 'false');
+		el.setAttribute('inputmode', 'text');
+		el.setAttribute('enterkeyhint', 'done');
+		el.setAttribute('aria-hidden', 'true');
+		el.style.cssText = textFieldCss + 'position:fixed;left:0;top:0;width:100px;height:32px;padding:0;overflow:hidden;opacity:0.01;font-size:16px;line-height:1.2;'
+			+ 'color:transparent;caret-color:transparent;background:transparent;pointer-events:auto;z-index:2147483000;-webkit-tap-highlight-color:transparent;'
+			+ 'touch-action:manipulation;';
+		const id = f.id;
+		let downWasActive = false;
+		let focusSeen = false;   // the input got its focus event since the last press (the 150 ms check below must not read a later focus change)
+		const mine = function () { return activeField && activeField.id === id; };
+		el.addEventListener('focus', function () { focusSeen = true; liveFocus(id); });
+		el.addEventListener('input', function () { inputEvents++; if (mine()) { relay(false); } renderDebug(); });
+		el.addEventListener('keyup', function () { if (mine()) { relay(false); } });
+		el.addEventListener('select', function () { if (mine()) { relay(false); } });
+		el.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter' && el.tagName === 'INPUT' && mine()) {
+				e.preventDefault();
+				relay(true);
+				log('Enter -> submit');
+				el.blur();
+			}
+		});
+		el.addEventListener('blur', function () {
+			log('blur live input');
+			setTimeout(function () {   // a tap on another live input blurs this one first: wait to see whether the focus moved on
+				if (mine() && document.activeElement !== el) {
+					release(true);
+				}
+			}, 60);
+		});
+		el.addEventListener('pointerdown', function () {
+			downWasActive = !!(mine() && document.activeElement === el);
+			focusSeen = false;
+		}, { passive: true });
+		el.addEventListener('click', function () {
+			const entry = live.get(id);
+			const field = entry ? entry.field : f;
+			if (downWasActive) {
+				// A second tap on the field being edited: if the viewport did not shrink the keyboard is probably not up, so offer the bar.
+				const v = window.visualViewport;
+				const shrunk = v && liveBase && v.height < liveBase - 80;
+				liveLast = 'second tap, keyboard ' + (shrunk ? 'seems up' : 'not detected -> bar');
+				log(liveLast);
+				if (!shrunk) {
+					openBarFor(field);
+				}
+				return;
+			}
+			setTimeout(function () {
+				if (focusSeen || document.activeElement === el) {
+					liveLast = 'native focus ok';
+				} else if (!barIsOpen()) {
+					liveLast = 'native focus FAILED -> bar';
+					openBarFor(field);
+				}
+				log(liveLast + ' ' + userActivation());
+			}, 150);
+		});
+		document.body.appendChild(el);
+		return el;
+	}
+
+	function liveFocus(id) {
+		const entry = live.get(id);
+		if (!entry) {
+			return;
+		}
+		const f = entry.field;
+		if (barIsOpen()) {
+			closeBar('tap');
+		}
+		if (activeField && activeField.id !== id) {
+			const prev = activeField.id;   // the keyboard stays up while the focus moves between two live inputs
+			activeField = null;
+			element = null;
+			call('onBlur', prev);
+		}
+		if (activeField && activeField.id === id) {
+			return;
+		}
+		element = entry.el;
+		activeField = f;
+		activeSince = Date.now();
+		originalText = f.text || '';
+		if (vp.freeze === null) {
+			vp.freeze = window.innerHeight;
+		}
+		liveBase = vp.freeze;
+		if (entry.el.value !== (f.text || '')) {
+			entry.el.value = f.text || '';
+		}
+		backButton(true);
+		log('focus live ' + (f.secret ? 'password' : 'text') + ' ' + f.id);
+		call('onFocus', f.id);
+		relay(false);   // the caret the tap put in the input
+	}
+
+	function openBarFor(f) {
+		if (barIsOpen() && activeField && activeField.id === f.id) {
+			return;
+		}
+		if (activeField) {
+			release(true);
+		}
+		activate(f);
+	}
+
+	function syncLive() {
+		const seen = new Set();
+		fields.forEach(function (f) {
+			let entry = live.get(f.id);
+			if (entry && entry.multiline !== !!f.multiline) {
+				entry.el.remove();
+				live.delete(f.id);
+				entry = null;
+			}
+			if (!entry) {
+				entry = { el: makeLive(f), multiline: !!f.multiline, key: '', field: f };
+				live.set(f.id, entry);
+			}
+			entry.field = f;
+			seen.add(f.id);
+			const c = toCss(f);
+			const key = Math.round(c.left) + '|' + Math.round(c.top) + '|' + Math.round(c.width) + '|' + Math.round(c.height);
+			if (key !== entry.key) {
+				entry.key = key;
+				entry.el.style.left = Math.round(c.left) + 'px';
+				entry.el.style.top = Math.round(c.top) + 'px';
+				entry.el.style.width = Math.max(24, Math.round(c.width)) + 'px';
+				entry.el.style.height = Math.max(24, Math.round(c.height)) + 'px';
+			}
+			if (!f.multiline) {
+				const type = f.secret ? 'password' : 'text';
+				if (entry.el.type !== type) {
+					entry.el.type = type;
+				}
+			}
+			if (f.max > 0) {
+				entry.el.maxLength = f.max;
+			} else {
+				entry.el.removeAttribute('maxlength');
+			}
+			const typing = activeField && activeField.id === f.id;
+			if (!typing && entry.el.value !== (f.text || '')) {
+				entry.el.value = f.text || '';
+			}
+		});
+		live.forEach(function (entry, id) {
+			if (!seen.has(id)) {
+				entry.el.remove();
+				live.delete(id);
+			}
+		});
+	}
+	window.addEventListener('resize', function () { if (mode === 'live') { syncLive(); } });
+	window.addEventListener('orientationchange', function () { setTimeout(function () { if (mode === 'live') { syncLive(); } }, 250); });
+
+	wti.setFields = function (json) {
+		try { fields = JSON.parse(json) || []; } catch (e) { fields = []; return; }
+		if (fields.length) {
+			const l = fields[fields.length - 1];
+			lastRect = l.id + ' ' + Math.round(l.x) + ',' + Math.round(l.y) + ' ' + Math.round(l.w) + 'x' + Math.round(l.h) + ' text=' + (l.text || '').length + (l.secret ? ' secret' : '');
+		}
+		if (mode === 'live') {
+			syncLive();
+		}
+		if (!activeField) {
+			renderDebug();
+			return;
+		}
+		const same = fields.find(function (f) { return f.id === activeField.id; });
+		if (!same) {
+			log('field gone');
+			release(true);   // the field is gone or hidden (a screen changed): close the keyboard
+			return;
+		}
+		activeField = same;
+		if (mode === 'bridge') {
+			placeOverlay(same);
+			const focused = fields.find(function (f) { return f.focused; });
+			if (focused && focused.id !== same.id && document.activeElement === element) {
+				activate(focused);   // Godot moved its focus (Enter -> next field) while the keyboard is up: follow it
+			} else if (!focused && Date.now() - activeSince > GRACE_MS) {
+				release(true);   // Godot dropped its focus (a tap elsewhere, a submit): close the keyboard
+			}
+		}
+		renderDebug();
+	};
+	wti.state = function () { return { activeId: activeField ? activeField.id : null, fields: fields, frozen: vp.freeze, mode: mode }; };
+
+	// Godot's own text helper fights for the keyboard: while a LineEdit has focus the engine shows a hidden contenteditable <div class="ime"> and
+	// calls its focus() every 100 ms (outside any gesture), and it calls canvas.focus() whenever it gives that up (and on every press on the canvas).
+	// Either call would take the focus (and with it the soft keyboard) away from the real input, so while a field is edited those are ignored. In live mode they
+	// are always ignored: the engine's `ime` div holding the focus makes the browser abort a tap's native focus change (its blur handler calls canvas.focus()).
+	const nativeFocus = HTMLElement.prototype.focus;
+	HTMLElement.prototype.focus = function (options) {
+		if (((activeField && element) || mode === 'live') && this !== element && (this.id === 'canvas' || this.classList.contains('ime'))) {
+			return;
+		}
+		return nativeFocus.call(this, options);
+	};
+
+	// ---- taps on the canvas -----------------------------------------------------------------------------------------
+	let touchStart = null;
+	function onTap(clientX, clientY, kind) {
+		const f = fieldAt(clientX, clientY);
+		log(kind + ' ' + Math.round(clientX) + ',' + Math.round(clientY) + (f ? ' HIT ' + f.id : ' miss') + ' ' + userActivation());
+		if (f) {
+			if (mode !== 'live') {   // live mode: the real input over the field has taken (or will take) this tap itself
+				activate(f);
+			}
+		} else if (activeField) {
+			if (barIsOpen()) {
+				closeBar('tap');
+			} else {
+				release(true);
+			}
+		}
+	}
+	window.addEventListener('touchstart', function (e) {
+		if (inBar(e.target)) {
+			return;
+		}
+		const t = e.touches.length === 1 ? e.touches[0] : null;
+		touchStart = t ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+		if (t) {
+			log('touchstart ' + Math.round(t.clientX) + ',' + Math.round(t.clientY));
+		}
+	}, { capture: true, passive: true });
+	window.addEventListener('touchend', function (e) {
+		if (inBar(e.target)) {
+			return;
+		}
+		const t = e.changedTouches && e.changedTouches[0];
+		const start = touchStart;
+		touchStart = null;
+		if (!t || !start || e.touches.length > 0) {
+			return;
+		}
+		if (Date.now() - start.at > TAP_MAX_MS || Math.abs(t.clientX - start.x) > TAP_SLOP_PX || Math.abs(t.clientY - start.y) > TAP_SLOP_PX) {
+			return;
+		}
+		onTap(t.clientX, t.clientY, 'touchend');
+	}, { capture: true, passive: true });
+	window.addEventListener('click', function (e) {   // a mouse, or the click a browser makes after a tap
+		if (inBar(e.target) || e.target === element) {
+			return;
+		}
+		onTap(e.clientX, e.clientY, 'click');
+	}, { capture: true, passive: true });
+}());
+		</script>
+		<script>
+/* Telegram Mini App support (see clientGodot/docs/telegram-mini-app.md). Based on Godot 4.7's default web shell; everything Telegram related is in this
+   block and in the three lines of the start-up code below that wait for window.__tgReady and call window.__tgAppReady.
+   Outside Telegram this block only decides "not Telegram" (no third-party script is loaded, nothing on the page changes). Inside Telegram it
+     * loads https://telegram.org/js/telegram-web-app.js (dynamically; a failure or a 4 s timeout is tolerated),
+     * calls ready (after the engine started) / expand / disableVerticalSwipes / setHeaderColor / setBackgroundColor / setBottomBarColor and, on a phone,
+       requestFullscreen (each one only when the client's Bot API version has it, each in try/catch),
+     * exposes window.__tg = {inTelegram, platform, version, initData, initDataUnsafe, user, startParam} (the client sends initData to POST /api/auth/telegram, docs/telegram-mini-app.md "Automatic login"),
+     * exposes window.__tgSafeArea = {top, right, bottom, left} in CSS px (Telegram's safeAreaInset + contentSafeAreaInset, at least env(safe-area-inset-*)):
+       the part of the page that Telegram's own buttons or the device cut-outs may cover; Godot (TelegramEnv, GameHud) keeps the HUD out of it,
+     * makes window.innerHeight at most Telegram's viewportStableHeight, because the Godot canvas ("adaptive" resize policy) is as big as the window.
+   ?tgstub=1 loads the local stub /__tg_stub/telegram-web-app.js (tools/serve_web.py serves it only with that query) instead of Telegram's script: for tests. */
+(function () {
+	'use strict';
+	const TELEGRAM_SCRIPT = 'https://telegram.org/js/telegram-web-app.js';
+	const STUB_SCRIPT = '/__tg_stub/telegram-web-app.js?tgstub=1';
+	const PAPER = '#d9b774';           // the parchment paper colour: Telegram's header, background and bottom bar
+	const LOAD_TIMEOUT_MS = 4000;
+	const MAX_INSET = 200;             // a sane cap, CSS px
+
+	const query = new URLSearchParams(location.search);
+	const hash = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+	const state = window.__tg = {
+		inTelegram: false, platform: 'unknown', version: '', initData: '', initDataUnsafe: {}, user: null, startParam: '',
+	};
+	window.__tgSafeArea = { top: 0, right: 0, bottom: 0, left: 0 };
+	window.__tgReady = Promise.resolve();
+	window.__tgAppReady = function () {};
+
+	function storedLaunchParams() {
+		try { return !!sessionStorage.getItem('__telegram__initParams'); } catch (e) { return false; }
+	}
+
+	// Telegram puts its launch parameters into the URL hash (#tgWebAppData=...&tgWebAppVersion=7.0&tgWebAppPlatform=android) and Telegram's own
+	// script keeps them in sessionStorage; Android / iOS clients also inject window.TelegramWebviewProxy. Some WebViews say "Telegram" in the user agent.
+	const launchPlatform = hash.get('tgWebAppPlatform') || '';
+	const launched = hash.has('tgWebAppData') || hash.has('tgWebAppVersion') || hash.has('tgWebAppPlatform')
+		|| storedLaunchParams() || !!window.TelegramWebviewProxy || /Telegram/i.test(navigator.userAgent || '');
+	if (!launched) {
+		return;
+	}
+
+	document.documentElement.classList.add('tg');
+	state.inTelegram = true;               // refined once Telegram's script has answered (platform 'unknown' = not a Mini App)
+	state.platform = launchPlatform || 'unknown';
+
+	let WA = null;
+
+	function callIfSupported(minVersion, fn) {
+		try {
+			if (WA && (!minVersion || (WA.isVersionAtLeast && WA.isVersionAtLeast(minVersion)))) {
+				fn(WA);
+			}
+		} catch (e) {
+			console.warn('Telegram WebApp call failed:', e);
+		}
+	}
+
+	// ---- safe area -------------------------------------------------------------------------------------------------
+	let envProbe = null;
+	function envInsets() {
+		try {
+			if (!envProbe) {
+				envProbe = document.createElement('div');
+				envProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;'
+					+ 'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+				document.body.appendChild(envProbe);
+			}
+			const cs = getComputedStyle(envProbe);
+			return { top: parseFloat(cs.paddingTop) || 0, right: parseFloat(cs.paddingRight) || 0, bottom: parseFloat(cs.paddingBottom) || 0, left: parseFloat(cs.paddingLeft) || 0 };
+		} catch (e) {
+			return { top: 0, right: 0, bottom: 0, left: 0 };
+		}
+	}
+
+	function updateSafeArea() {
+		const device = (WA && WA.safeAreaInset) || {};
+		const content = (WA && WA.contentSafeAreaInset) || {};
+		const env = document.body ? envInsets() : {};
+		const out = {};
+		['top', 'right', 'bottom', 'left'].forEach(function (side) {
+			const telegram = (Number(device[side]) || 0) + (Number(content[side]) || 0);
+			out[side] = Math.min(MAX_INSET, Math.max(0, Math.round(Math.max(telegram, env[side] || 0))));
+		});
+		window.__tgSafeArea = out;
+		return out;
+	}
+
+	// ---- viewport --------------------------------------------------------------------------------------------------
+	function fitStableHeight() {
+		let busy = false;   // Telegram's own viewportStableHeight getter reads window.innerHeight: do not recurse into it
+		window.__vp.cap = function (real) {
+			if (busy || !WA) {
+				return real;
+			}
+			busy = true;
+			let stable = 0;
+			try { stable = Number(WA.viewportStableHeight) || 0; } finally { busy = false; }
+			return stable > 0 && stable < real ? Math.floor(stable) : real;
+		};
+		window.__vp.install();
+	}
+
+	function notifyResize() {
+		updateSafeArea();
+		window.dispatchEvent(new Event('resize'));   // Godot (adaptive canvas) and ViewScaler re-read the window size
+	}
+
+	// ---- set-up once Telegram's script is there (or has failed) --------------------------------------------------------
+	function setUp() {
+		WA = (window.Telegram && window.Telegram.WebApp) || null;
+		if (WA) {
+			state.platform = WA.platform || state.platform;
+			state.version = WA.version || '';
+			state.initData = WA.initData || '';
+			state.initDataUnsafe = WA.initDataUnsafe || {};
+			state.user = (WA.initDataUnsafe && WA.initDataUnsafe.user) || null;
+			state.startParam = (WA.initDataUnsafe && WA.initDataUnsafe.start_param) || '';
+			// Telegram's script is there but says it is not inside Telegram (opened in a plain browser, a link preview ...).
+			state.inTelegram = !!WA.platform && WA.platform !== 'unknown';
+		}
+		if (!state.inTelegram) {
+			document.documentElement.classList.remove('tg');
+			return;
+		}
+		callIfSupported(null, function (w) { w.expand(); });
+		callIfSupported('7.7', function (w) { w.disableVerticalSwipes(); });   // a swipe down must not close the app: it is a game gesture
+		callIfSupported('6.1', function (w) { w.setHeaderColor(PAPER); w.setBackgroundColor(PAPER); });
+		callIfSupported('7.10', function (w) { w.setBottomBarColor(PAPER); });
+		const phone = state.platform === 'android' || state.platform === 'ios';
+		const wantFullscreen = query.has('tgfullscreen') ? query.get('tgfullscreen') !== '0' : phone;   // ?tgfullscreen=0|1 overrides
+		if (wantFullscreen) {
+			callIfSupported('8.0', function (w) { w.requestFullscreen(); });
+		}
+		fitStableHeight();
+		updateSafeArea();
+		if (WA) {
+			['viewportChanged', 'safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged'].forEach(function (name) {
+				try { WA.onEvent(name, notifyResize); } catch (e) { /* an old client does not know the event */ }
+			});
+			window.__tgAppReady = function () { callIfSupported(null, function (w) { w.ready(); }); };
+		}
+		window.addEventListener('orientationchange', function () { setTimeout(notifyResize, 250); });
+		window.addEventListener('resize', updateSafeArea);
+		notifyResize();
+	}
+
+	window.__tgReady = new Promise(function (resolve) {
+		let finished = false;
+		function finish() {
+			if (finished) {
+				return;
+			}
+			finished = true;
+			try { setUp(); } catch (e) { console.error('Telegram set-up failed:', e); }
+			resolve();
+		}
+		if (window.Telegram && window.Telegram.WebApp) {
+			finish();
+			return;
+		}
+		const script = document.createElement('script');
+		script.src = query.get('tgstub') === '1' ? STUB_SCRIPT : TELEGRAM_SCRIPT;
+		script.async = true;
+		script.onload = finish;
+		script.onerror = function () { console.warn('telegram-web-app.js did not load; continuing without it'); finish(); };
+		document.head.appendChild(script);
+		setTimeout(finish, LOAD_TIMEOUT_MS);
+	});
+}());
+		</script>
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		// Telegram: window.__tgReady resolves once the Telegram script has been dealt with (at once outside Telegram).
+		window.__tgReady.then(() => engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		})).then(() => {
+			setStatusMode('hidden');
+			window.__tgAppReady();
+		}, (err) => {
+			displayFailureNotice(err);
+			window.__tgAppReady();
+		});
+	}
+}());
+		</script>
+	</body>
+</html>

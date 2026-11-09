@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[node name="ErrorLabel" type="Label"]
+custom_minimum_size = Vector2(0, 16)
+theme_type_variation = &"ErrorLabel"
+text = "Something went wrong"
+horizontal_alignment = 1
+autowrap_mode = 3

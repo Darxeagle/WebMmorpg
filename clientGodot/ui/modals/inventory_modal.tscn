@@ -1,0 +1,153 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/components/modal_window.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/modals/inventory_modal.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/equip_slot.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/components/item_cell.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/small_button.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://ui/components/labels/stat_line.tscn" id="6"]
+
+[node name="InventoryModal" instance=ExtResource("1")]
+script = ExtResource("2")
+title = "Inventory"
+scrolling = false
+
+[node name="Layout" type="HBoxContainer" parent="VBox/Scroll/Body" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Left" type="VBoxContainer" parent="VBox/Scroll/Body/Layout"]
+custom_minimum_size = Vector2(116, 0)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="CharInfo" type="VBoxContainer" parent="VBox/Scroll/Body/Layout/Left"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LevelRow" type="HBoxContainer" parent="VBox/Scroll/Body/Layout/Left/CharInfo"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LevelCaption" type="Label" parent="VBox/Scroll/Body/Layout/Left/CharInfo/LevelRow"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+text = "LEVEL"
+
+[node name="LevelNum" type="Label" parent="VBox/Scroll/Body/Layout/Left/CharInfo/LevelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ItemName"
+theme_override_font_sizes/font_size = 15
+text = "1"
+
+[node name="Stats" type="VBoxContainer" parent="VBox/Scroll/Body/Layout/Left/CharInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="StatsSample" parent="VBox/Scroll/Body/Layout/Left/CharInfo/Stats" instance=ExtResource("6")]
+layout_mode = 2
+
+[node name="DollLine" type="HSeparator" parent="VBox/Scroll/Body/Layout/Left"]
+layout_mode = 2
+
+[node name="Doll" type="VBoxContainer" parent="VBox/Scroll/Body/Layout/Left"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="WeaponSlot" parent="VBox/Scroll/Body/Layout/Left/Doll" instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ArmorSlot" parent="VBox/Scroll/Body/Layout/Left/Doll" instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Divider" type="VSeparator" parent="VBox/Scroll/Body/Layout"]
+layout_mode = 2
+
+[node name="GridScroll" type="ScrollContainer" parent="VBox/Scroll/Body/Layout"]
+custom_minimum_size = Vector2(0, 340)
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+
+[node name="Grid" type="HFlowContainer" parent="VBox/Scroll/Body/Layout/GridScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="SampleCell1" parent="VBox/Scroll/Body/Layout/GridScroll/Grid" instance=ExtResource("4")]
+layout_mode = 2
+
+[node name="SampleCell2" parent="VBox/Scroll/Body/Layout/GridScroll/Grid" instance=ExtResource("4")]
+layout_mode = 2
+
+[node name="DetailBar" type="PanelContainer" parent="VBox/Scroll/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DetailBar"
+
+[node name="HBox" type="HBoxContainer" parent="VBox/Scroll/Body/DetailBar"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DetailIcon" type="Label" parent="VBox/Scroll/Body/DetailBar/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_font_sizes/font_size = 26
+text = "🧪"
+horizontal_alignment = 1
+
+[node name="Main" type="VBoxContainer" parent="VBox/Scroll/Body/DetailBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Top" type="HBoxContainer" parent="VBox/Scroll/Body/DetailBar/HBox/Main"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DetailName" type="Label" parent="VBox/Scroll/Body/DetailBar/HBox/Main/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ItemDetailName"
+text = "Health Potion x3"
+
+[node name="EquipButton" parent="VBox/Scroll/Body/DetailBar/HBox/Main/Top" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Equip"
+
+[node name="UseButton" parent="VBox/Scroll/Body/DetailBar/HBox/Main/Top" instance=ExtResource("5")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Использовать"
+
+[node name="DetailBottom" type="HBoxContainer" parent="VBox/Scroll/Body/DetailBar/HBox/Main"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DetailDesc" type="Label" parent="VBox/Scroll/Body/DetailBar/HBox/Main/DetailBottom"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "Restores 50 health."
+autowrap_mode = 3
+
+[node name="DetailPrice" type="Label" parent="VBox/Scroll/Body/DetailBar/HBox/Main/DetailBottom"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 8
+theme_type_variation = &"GoldLabel"
+text = "25 gold"

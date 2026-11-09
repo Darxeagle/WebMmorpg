@@ -1,0 +1,11 @@
+{
+  "1": { "class_type": "UNETLoader", "inputs": { "unet_name": "z_image_turbo_bf16.safetensors", "weight_dtype": "default" } },
+  "2": { "class_type": "CLIPLoader", "inputs": { "clip_name": "qwen_3_4b.safetensors", "type": "qwen_image" } },
+  "3": { "class_type": "VAELoader", "inputs": { "vae_name": "z-image-ae.safetensors" } },
+  "4": { "class_type": "TextEncodeZImageOmni", "_meta": { "title": "decor prompt v2 2026-10-19: STYLE + <SUBJECT> + SHARED + <BASE> (decor_gen.py fills <SUBJECT> and <BASE> from art/images/decor/types.json; v1 = the stage-1 spike wording, v1 -> v2 delta in art/images/decor/README.md: the BASE clause now asks for a clean base, D10)" }, "inputs": { "clip": ["2", 0], "prompt": "Hand-painted game prop illustration of <SUBJECT>, soft gouache and watercolour painting with visible small dry-brush strokes, soft rounded painterly shapes, no outline and no ink lines at all, muted natural palette, low contrast, mid-tone value, seen from a slightly raised three-quarter front view, standing upright, one single isolated object centred in the frame with empty margin all around it, on a plain flat uniform pale warm grey background, flat even diffuse lighting, no text, no border, <BASE>", "auto_resize_images": true } },
+  "5": { "class_type": "TextEncodeZImageOmni", "inputs": { "clip": ["2", 0], "prompt": "", "auto_resize_images": true } },
+  "6": { "class_type": "EmptyLatentImage", "inputs": { "width": 1024, "height": 1024, "batch_size": 1 } },
+  "7": { "class_type": "KSampler", "inputs": { "model": ["1", 0], "positive": ["4", 0], "negative": ["5", 0], "latent_image": ["6", 0], "seed": 0, "steps": 10, "cfg": 1, "sampler_name": "dpmpp_sde", "scheduler": "beta", "denoise": 1 } },
+  "8": { "class_type": "VAEDecode", "inputs": { "samples": ["7", 0], "vae": ["3", 0] } },
+  "9": { "class_type": "SaveImage", "inputs": { "images": ["8", 0], "filename_prefix": "decor_<name>" } }
+}

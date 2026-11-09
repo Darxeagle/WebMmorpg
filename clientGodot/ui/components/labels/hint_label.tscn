@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[node name="HintLabel" type="Label"]
+theme_type_variation = &"MutedLabel"
+text = "A short explanation under a title"
+horizontal_alignment = 1
+autowrap_mode = 3

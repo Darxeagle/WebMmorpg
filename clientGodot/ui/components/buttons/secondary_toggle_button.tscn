@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/components/buttons/secondary_button.tscn" id="1"]
+
+[node name="SecondaryToggleButton" instance=ExtResource("1")]
+custom_minimum_size = Vector2(130, 40)
+toggle_mode = true
+text = "Choice"

@@ -1,0 +1,5 @@
+{
+  "options": { "ok": true, "names": ["Maksim", "Maksimor", "Thorgrim"] },
+  "existing": { "ok": true, "created": false, "heroName": "Thorgrim" },
+  "refused": { "ok": false, "reason": "disabled" }
+}

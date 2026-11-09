@@ -1,0 +1,10 @@
+{
+  "sendWindow": { "fromHour": 10, "toHour": 21, "utcOffsetMinutes": 180 },
+  "nudge": { "afterHours": 0.5 },
+  "dailyCapHours": 24,
+  "reaction": { "windowHours": 6 },
+  "ignored": { "backoffHours": 48, "quietAfter": 3 },
+  "story": { "minAwayHours": 20, "minKills": 20 },
+  "events": { "dropAfterHours": 14 },
+  "banner": { "afterMinutes": 5, "afterFirstLevelUp": true }
+}

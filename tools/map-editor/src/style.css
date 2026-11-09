@@ -1,0 +1,164 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: #17171a;
+  color: #eee;
+}
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+#toolbar {
+  display: flex;
+  gap: 20px;
+  padding: 8px 12px;
+  background: #232327;
+  border-bottom: 1px solid #333;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.group { display: flex; gap: 6px; align-items: center; }
+
+.tool-btn {
+  background: #2c2c31;
+  color: #eee;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.tool-btn.active { background: #4a7fff; border-color: #4a7fff; }
+
+.tab-btn {
+  background: transparent;
+  color: #999;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.tab-btn.active { color: #eee; border-bottom-color: #4a7fff; }
+.tool-view { display: flex; gap: 20px; align-items: center; }
+.tool-view.hidden { display: none; }
+button { background: #2c2c31; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+button:hover { background: #38383e; }
+button:disabled { color: #666; cursor: default; background: #232326; }
+button:disabled:hover { background: #232326; }
+input[type=text], input[type=number] {
+  background: #1c1c1f; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 4px 6px; width: 90px;
+}
+label { display: flex; gap: 4px; align-items: center; font-size: 13px; }
+.checkbox input { width: auto; }
+
+#workspace { flex: 1; display: flex; position: relative; overflow: hidden; }
+/* min-width: 0 overrides the flex-item default of auto, which for a <canvas> equals its width
+   attribute (1200px) — without it the canvas refuses to shrink below that, so widening #inspector
+   past the leftover space overflows #workspace instead of actually resizing anything. */
+#editor-canvas { flex: 1; min-width: 0; display: block; cursor: crosshair; }
+/* Drag handle between the canvas and #inspector — see EditorController._bindInspectorResize. A few px
+   wider than its visible 1px line so it's easy to grab, with a hover/active highlight so it reads as
+   draggable before the cursor even confirms it. */
+#inspector-resize-handle {
+  width: 5px;
+  flex-shrink: 0;
+  cursor: ew-resize;
+  background: #333;
+  position: relative;
+}
+#inspector-resize-handle:hover, #inspector-resize-handle.resizing { background: #4a7fff; }
+#inspector {
+  width: 260px;
+  flex-shrink: 0;
+  background: #1e1e22;
+  border-left: 1px solid #333;
+  padding: 12px;
+  overflow-y: auto;
+}
+#inspector h3 { margin-top: 0; font-size: 14px; color: #9fd0ff; }
+#inspector .row { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; align-items: center; }
+#inspector .row label { color: #aaa; }
+#inspector .row input { width: 110px; }
+/* Color rows (_colorRow/_formColorRow): a hex text field for direct entry, plus a native <input
+   type=color> swatch for real visual picking — see InspectorView's own comment for the actual bug that
+   used to make the swatch's picker disappear on interaction (a full panel re-render on every 'input'
+   event, destroying the open picker's own element) and why the fix is event choice, not removing the
+   swatch. Overrides the generic 110px .row input width above: the hex field only needs room for
+   "#rrggbb", and the swatch is a small square, not a full-width field. */
+#inspector .row input.hex-input { width: 74px; font-family: monospace; }
+#inspector .row input.hex-swatch { width: 28px; padding: 0; flex-shrink: 0; }
+#inspector .empty { color: #666; font-size: 13px; }
+/* Unity-inspector-style drag-to-scrub numeric fields — see InspectorView._bindScrub. */
+#inspector .row label.drag-label { cursor: ew-resize; user-select: none; }
+body.scrubbing, body.scrubbing * { cursor: ew-resize !important; user-select: none !important; }
+
+#layers {
+  width: 220px;
+  background: #1e1e22;
+  border-right: 1px solid #333;
+  padding: 12px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+#layers .empty { color: #666; font-size: 13px; }
+#layers .layers-group-heading {
+  font-size: 11px; color: #9fd0ff; text-transform: uppercase; letter-spacing: 0.03em;
+  margin: 12px 0 4px;
+}
+#layers .layers-group-heading:first-child { margin-top: 0; }
+#layers .layers-row {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 6px; margin-bottom: 2px; border-radius: 4px; cursor: pointer; font-size: 13px;
+}
+#layers .layers-row:hover { background: #28282d; }
+#layers .layers-row.selected { background: #2c3e63; }
+#layers .layers-row.dragging { opacity: 0.4; }
+#layers .layers-row.drag-over { outline: 1px dashed #4a7fff; outline-offset: -1px; }
+#layers .layers-row-grip { color: #555; cursor: grab; flex-shrink: 0; }
+/* Always present (see TreeView._row), empty when the row isn't draggable — fixed width so a row with a
+   grip and a row without one still line up their label/indent at the same x, and every grip across every
+   depth lands in this same column. Width matches the grip glyph's own rendered footprint at this
+   font-size. */
+#layers .layers-row-gutter { display: inline-flex; width: 14px; flex-shrink: 0; justify-content: center; }
+#layers .layers-row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+/* Nesting depth (cell > City > member, etc — see TreeView) is applied via a fixed-width spacer AFTER
+   the gutter above, uniformly for every row, draggable or not — not a fixed CSS class, since the tree
+   can nest more than one level deep. */
+
+#layers .locations-hint { color: #999; font-size: 12px; line-height: 1.4; margin-bottom: 10px; }
+#layers .locations-add-row { display: flex; gap: 6px; margin-bottom: 12px; }
+#layers .locations-add-row input { flex: 1; width: auto; }
+#layers .locations-row-btn {
+  padding: 2px 6px; font-size: 12px; border-color: transparent; background: transparent; flex-shrink: 0;
+}
+#layers .locations-row-btn:hover { background: #38383e; border-color: #444; }
+#layers .locations-swatch {
+  width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; display: inline-block;
+}
+#layers .locations-selection-label { color: #ccc; font-size: 12px; margin-bottom: 6px; }
+
+/* City-params form's per-edge gate checkbox list (see InspectorView._renderCityForm) — simple wrapping
+   row of small labeled checkboxes, no canvas interaction. */
+#inspector .inspector-gates-list { display: flex; flex-wrap: wrap; gap: 6px; }
+#inspector .inspector-gates-list label { font-size: 12px; color: #aaa; gap: 3px; }
+
+/* Zone-list (glade/farmland/pasture/plain) form's editable POI list (see InspectorView.
+   _renderZoneListForm) — each row packs type/template/x/y/size fields plus a remove button into the
+   narrow inspector column, so every input here is compact rather than the panel's usual full-width
+   `.row input`. */
+#inspector .inspector-poi-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+#inspector .inspector-poi-row { display: flex; gap: 4px; align-items: center; }
+#inspector .inspector-poi-row input[type=text] { width: 54px; padding: 2px 4px; }
+#inspector .inspector-poi-row input[type=number] { width: 44px; padding: 2px 4px; }
+#inspector .inspector-poi-row .poi-remove { padding: 2px 6px; flex-shrink: 0; }
+
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-overlay.hidden { display: none; }
+.panel { background: #232327; border: 1px solid #444; border-radius: 8px; padding: 20px; min-width: 260px; }
+.panel .title { margin-top: 0; }
+.field { margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; }
+.btn.primary { background: #4a7fff; border-color: #4a7fff; }

@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/shadow_batch.gd" id="1"]
+[ext_resource type="Shader" path="res://src/world/shaders/blob_shadow.gdshader" id="2"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_flat"]
+orientation = 1
+
+[sub_resource type="MultiMesh" id="MultiMesh_shadows"]
+resource_local_to_scene = true
+transform_format = 1
+use_colors = true
+mesh = SubResource("QuadMesh_flat")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_shadow"]
+shader = ExtResource("2")
+
+[node name="ShadowBatch" type="MultiMeshInstance3D"]
+multimesh = SubResource("MultiMesh_shadows")
+material_override = SubResource("ShaderMaterial_shadow")
+cast_shadow = 0
+script = ExtResource("1")

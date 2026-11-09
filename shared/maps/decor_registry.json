@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "bush",
+      "label": "Bushes",
+      "types": [
+        {"id": "bush", "label": "Bush", "description": "Tall rounded leafy bush. Walk-through green accent for meadows and field edges; shots pass through it.", "color": "#4b5b3a", "passable": true, "shootThrough": true, "footprint": {"shape": "ellipse", "rx": 24, "ry": 12}},
+        {"id": "bush_low", "label": "Low shrub", "description": "Small upright leafy shrub. Walk-through filler for field edges, paths and the foot of trees; shots pass through it.", "color": "#606d47", "passable": true, "shootThrough": true, "footprint": {"shape": "ellipse", "rx": 12, "ry": 6}}
+      ]
+    },
+    {
+      "id": "farm",
+      "label": "Farm",
+      "types": [
+        {"id": "haystack", "label": "Haystack", "description": "Round golden hay rick with a pointed thatched top. Solid: blocks walking and shots. For farmyards and fields.", "color": "#ae8e59", "passable": false, "shootThrough": false, "footprint": {"shape": "ellipse", "rx": 30, "ry": 15}},
+        {"id": "hay_bales", "label": "Hay bales", "description": "Stack of tied straw bales. Solid: blocks walking and shots. For barns, carts and fields.", "color": "#aa9062", "passable": false, "shootThrough": false, "footprint": {"shape": "rect", "w": 28, "h": 20}}
+      ]
+    },
+    {
+      "id": "sign",
+      "label": "Signs",
+      "types": [
+        {"id": "signpost", "label": "Signpost", "description": "Slim wooden signpost with one blank board. Blocks walking, not shots. For crossroads and paths.", "color": "#8a755d", "passable": false, "shootThrough": true, "footprint": {"shape": "ellipse", "rx": 5, "ry": 3}},
+        {"id": "signboard", "label": "Signboard", "description": "Blank wooden signboard on two posts. Blocks walking, not shots. For gates and shops.", "color": "#8d775b", "passable": false, "shootThrough": true, "footprint": {"shape": "rect", "w": 28, "h": 8}},
+        {"id": "notice_board", "label": "Notice board", "description": "Roofed blank wooden notice board on two posts. Blocks walking, not shots. For squares and gates.", "color": "#86755d", "passable": false, "shootThrough": true, "footprint": {"shape": "rect", "w": 44, "h": 8}}
+      ]
+    },
+    {
+      "id": "firewood",
+      "label": "Firewood",
+      "types": [
+        {"id": "woodpile", "label": "Woodpile", "description": "Stack of split firewood. Solid: blocks walking and shots. For cottages, taverns and camps.", "color": "#90795d", "passable": false, "shootThrough": false, "footprint": {"shape": "rect", "w": 36, "h": 26}},
+        {"id": "log_pile", "label": "Log pile", "description": "Pile of whole tree logs. Solid: blocks walking and shots. For lumber camps.", "color": "#816b50", "passable": false, "shootThrough": false, "footprint": {"shape": "rect", "w": 34, "h": 24}},
+        {"id": "stump", "label": "Tree stump", "description": "Cut tree stump. Blocks walking, not shots. For clearings, lumber camps and forest edges.", "color": "#806d56", "passable": false, "shootThrough": true, "footprint": {"shape": "ellipse", "rx": 12, "ry": 6}}
+      ]
+    },
+    {
+      "id": "tree",
+      "label": "Trees",
+      "types": [
+        {"id": "tree", "label": "Tree", "description": "Tall slender leafy tree. The trunk blocks walking, shots pass. For roads, farms and forest edges.", "color": "#687249", "passable": false, "shootThrough": true, "footprint": {"shape": "ellipse", "rx": 12, "ry": 6}},
+        {"id": "great_oak", "label": "Great oak", "description": "Huge ancient landmark oak with a hollow trunk. One per map at most; the trunk blocks walking and shots.", "color": "#575944", "passable": false, "shootThrough": false, "footprint": {"shape": "ellipse", "rx": 41, "ry": 20}}
+      ]
+    }
+  ]
+}

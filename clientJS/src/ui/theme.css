@@ -1,0 +1,152 @@
+/* clientJS theme: the palette of clientGodot/ui/theme/game_theme.tres as custom properties, the base components
+   (button, panel, field) and the layout of the DOM lobby screens (login, characters, guest link, confirm).
+   Units: plain CSS px. The in-game interface is NOT here: it is drawn inside the Pixi canvas (src/gui, D21), because any DOM
+   element above the animated canvas hides it in Telegram's Android WebView. The palette tokens below are mirrored by
+   src/gui/core/theme.js for the canvas side. --ui-scale / --ui-w / --ui-h are still written by ui/viewport.js (the world and the gui read the
+   viewport object, not these). */
+
+:root {
+    --ui-scale: 1;
+    --ui-w: 100vw;
+    --ui-h: 100vh;
+    /* Telegram's safe area (ui/viewport.js writes --tg-safe-*) or the device cut-outs, whichever is larger. */
+    --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-top, 0px));
+    --safe-right: max(env(safe-area-inset-right, 0px), var(--tg-safe-right, 0px));
+    --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-bottom, 0px));
+    --safe-left: max(env(safe-area-inset-left, 0px), var(--tg-safe-left, 0px));
+
+    --paper: #d9b774;
+    --panel-hud: rgba(20, 18, 14, 0.85);
+    --panel-window: #161411;
+    --border: #6b5a34;
+    --border-dim: #4a3f2a;
+    --border-hover: #8a7541;
+    --gold: #d4b96a;
+    --text: #e8e2d0;
+    --text-strong: #f0e9d5;
+    --text-hud: #e8d9a8;
+    --text-hover: #fff2c8;
+    --text-dim: #b7ac8f;
+    --text-muted: #8f8567;
+    --btn: #2b2618;
+    --btn-hover: #3a3320;
+    --btn-pressed: #1d1911;
+    --danger-border: #7a3535;
+    --danger-text: #e8a8a8;
+    --danger-hover-text: #ffd0d0;
+    --danger-hover-bg: #3a2c20;
+    --danger-hover-border: #a04545;
+    --error: #e07070;
+    --banner: #7a1f1f;
+    --toast-text: #ffdada;
+    --input-bg: #17140f;
+    --input-placeholder: #7a6f56;
+    --cell: rgba(255, 255, 255, 0.03);
+    --cell-sel: rgba(212, 186, 107, 0.1);
+    --scrim: rgba(0, 0, 0, 0.65);
+
+    --font: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--paper);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+}
+
+#app { position: fixed; inset: 0; overflow: hidden; }
+.hidden { display: none !important; }
+
+/* ---- base components --------------------------------------------------------------------------------------------- */
+
+.btn {
+    font: inherit;
+    font-size: 14px;
+    color: var(--text-hud);
+    background: var(--btn);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    min-height: 40px;
+    padding: 6px 14px;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.btn:hover { background: var(--btn-hover); color: var(--text-hover); }
+.btn:active, .btn.lit { background: var(--btn-pressed); border-color: var(--gold); }
+.btn.primary { border-color: var(--gold); }
+.btn:disabled { opacity: 0.45; cursor: default; background: var(--btn); color: var(--text-hud); }
+.btn.danger { border-color: var(--danger-border); color: var(--danger-text); }
+.btn.danger:hover { background: var(--danger-hover-bg); color: var(--danger-hover-text); border-color: var(--danger-hover-border); }
+.btn.link { background: none; border: none; text-decoration: underline; min-height: 0; padding: 2px 4px; color: var(--gold); }
+
+.panel { background: var(--panel-window); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+
+.field {
+    width: 100%;
+    font: inherit;
+    font-size: 16px; /* 16 px keeps iOS from zooming the page when the field is focused */
+    color: var(--text);
+    background: var(--input-bg);
+    border: 1px solid var(--border-dim);
+    border-radius: 3px;
+    padding: 8px 10px;
+    min-height: 40px;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+}
+.field::placeholder { color: var(--input-placeholder); }
+.field:focus { border-color: var(--gold); }
+.field-label { display: block; font-size: 13px; color: var(--text-dim); margin: 10px 0 4px; }
+.error-line { min-height: 1.3em; margin: 8px 0 0; font-size: 13px; color: var(--error); text-align: center; }
+
+/* ---- lobby screens (plain CSS px, not scaled) -------------------------------------------------------------------- */
+
+.screen {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 12px) calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 12px);
+    background: linear-gradient(180deg, #23201a, #0c0d10);
+    overflow: auto;
+}
+.card { width: min(340px, 100%); padding: 22px 22px 18px; margin: auto; }
+.card h1 { margin: 0 0 4px; text-align: center; font-size: 24px; font-weight: 700; color: var(--gold); }
+.card .subtitle { margin: 0 0 8px; text-align: center; font-size: 13px; color: var(--text-muted); }
+.card .status-line { text-align: center; font-size: 15px; color: var(--text-dim); padding: 18px 0; }
+.card .row { display: flex; gap: 8px; margin-top: 12px; }
+.card .row > .btn { flex: 1; }
+.card .stack { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.card.wide { width: min(640px, 100%); }
+.card .message { font-size: 14px; line-height: 1.4; color: var(--text); margin: 8px 0 0; text-align: center; }
+
+.dialog-layer { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: calc(var(--safe-top) + 12px) 12px 12px; background: var(--scrim); overflow: auto; }
+
+.char-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 14px 0 4px; }
+.char-slot { width: 130px; height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; font: inherit; color: var(--text); background: var(--cell); border: 1px solid var(--border-dim); border-radius: 6px; cursor: pointer; touch-action: manipulation; }
+.char-slot:hover { border-color: var(--border-hover); }
+.char-slot.selected { background: var(--cell-sel); border: 2px solid var(--gold); }
+.char-slot .avatar { width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #6b5a34, #2b2618); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--gold); }
+.char-slot .c-name { font-size: 15px; font-weight: 700; color: var(--text-strong); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.char-slot .c-level { font-size: 12px; color: var(--text-dim); }
+.char-slot.empty { border-style: dashed; color: var(--text-muted); }
+.char-slot.empty .plus { font-size: 30px; line-height: 1; color: var(--gold); }
+
+.conn-banner { position: absolute; left: 0; right: 0; top: 0; z-index: 90; padding: calc(var(--safe-top) + 6px) 12px 6px; text-align: center; font-size: 14px; color: var(--toast-text); background: var(--banner); pointer-events: none; }
+
+/* ---- the canvas host and the one DOM notice for a world that could not start --------------------------------------------------- */
+
+#world { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+#world canvas { display: block; touch-action: none; }
+
+.world-notice { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 10px 18px; max-width: 90%; text-align: center; color: var(--text-dim); background: var(--panel-hud); border: 1px solid var(--border-dim); border-radius: 6px; pointer-events: none; z-index: 30; }

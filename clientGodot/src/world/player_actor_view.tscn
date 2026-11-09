@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/world/actor_view.tscn" id="1"]
+[ext_resource type="Script" path="res://src/world/player_actor_view.gd" id="2"]
+
+[node name="PlayerActorView" instance=ExtResource("1")]
+script = ExtResource("2")

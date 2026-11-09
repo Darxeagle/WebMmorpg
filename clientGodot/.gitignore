@@ -1,0 +1,9 @@
+# Godot import cache / editor state
+.godot/
+*.translation
+# Exports
+export/
+build/
+# Scratch output written by tools/screenshot.gd and friends
+tools/out*/
+*.log

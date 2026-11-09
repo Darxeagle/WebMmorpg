@@ -1,0 +1,13 @@
+Create a 2D game character sprite sheet of a NEW character, in exactly this art style (it replaces the art style of any reference picture, which counts ONLY for layout, poses and the character's design): soft hand-painted gouache. Layout: THERE IS NO REFERENCE PICTURE: invent the creature from the words below.
+
+THE CHARACTER: a lean grey wolf with a pale belly, yellow eyes and a bushy tail
+
+Do not use pink, purple or magenta anywhere on the character, and no semi-transparent cloth, glass or glow (the background is that colour).
+
+LAYOUT: one square image divided into an invisible 2x2 grid. The SAME character, the same fur and markings and the same colours in all 4 cells, always facing RIGHT (strict side profile), full body from the nose to the tail tip and down to the paws, one figure per cell, every figure fully inside its own cell and not touching the cell edges. The paws of all figures stand on the same horizontal line near the bottom of their cell, and the figures are drawn at the same scale. ATTACKS: the creature fights only with its teeth and claws; there is no weapon, no rider, no armour, no collar and no item of any kind. The head stays in clean profile with the eye, the ears and the muzzle visible (a paw or the tail never covers it). 'Forward' below means to the right, in the direction it faces.
+- top-left: standing alert on all four legs in strict side view, head held level, ears up, tail hanging low, the weight evenly on the four paws.
+- top-right: one step of a prowling walk forward: mid-stride, one front paw and the opposite hind paw lifted, head low, tail trailing behind.
+- bottom-left: attack frame 1, the wind-up: crouched low and coiled, front legs bent, haunches gathered under the body, head lowered with the lips drawn back from the fangs, ready to spring.
+- bottom-right: attack frame 2, the strike: a long leap forward, the body stretched out, the front legs reaching far to the right, the jaws wide open to bite, the hind paws still touching the feet line.
+
+BACKGROUND: one perfectly flat solid pure magenta (#FF00FF) background over the whole image, no gradient, no floor, no cast shadow, no glow, no grid lines, no frames, no text, no labels, no arrows, no motion lines, no effects (no sparks, no impact bursts, no light beams or speed lines; a weapon may simply glow); magenta must not appear anywhere on the character.

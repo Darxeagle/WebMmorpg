@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/world_view.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/world/ground_view.tscn" id="2"]
+[ext_resource type="Script" path="res://src/world/decals_layer.gd" id="3"]
+[ext_resource type="Script" path="res://src/world/effects_layer.gd" id="4"]
+[ext_resource type="Script" path="res://src/world/world_input.gd" id="5"]
+[ext_resource type="PackedScene" path="res://src/world/camera_rig.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://src/world/shadow_batch.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://src/world/world_overlay.tscn" id="8"]
+
+[node name="World" type="Node3D"]
+script = ExtResource("1")
+
+[node name="CameraRig" parent="." instance=ExtResource("6")]
+unique_name_in_owner = true
+
+[node name="Ground" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+
+[node name="Shadows" parent="." instance=ExtResource("7")]
+unique_name_in_owner = true
+
+[node name="ResourceNodes" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Decals" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3")
+
+[node name="GroundItems" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Npcs" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Players" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="SelfLayer" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Shots" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Effects" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("4")
+
+[node name="Overlay" parent="." instance=ExtResource("8")]
+unique_name_in_owner = true
+
+[node name="Input" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5")

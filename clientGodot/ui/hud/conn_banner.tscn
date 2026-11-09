@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[node name="ConnBanner" type="PanelContainer"]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 34.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"BannerPanel"
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BannerLabel"
+text = "Connection lost. Reconnecting…"
+horizontal_alignment = 1

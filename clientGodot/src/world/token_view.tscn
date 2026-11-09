@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/token_view.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/world/ground_marker.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://src/world/billboard_body.tscn" id="3"]
+
+[node name="TokenView" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Ring" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+
+[node name="Body" parent="." instance=ExtResource("3")]
+unique_name_in_owner = true

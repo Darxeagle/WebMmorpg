@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[node name="StageFrame" type="Control"]
+custom_minimum_size = Vector2(1280, 720)
+size_flags_horizontal = 0
+size_flags_vertical = 0
+clip_contents = true
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.09, 0.095, 0.11, 1)
+
+[node name="Border" type="ReferenceRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+border_color = Color(0.42, 0.35, 0.2, 0.8)
+editor_only = false

@@ -1,0 +1,45 @@
+{
+  "stems": [
+    "Al", "Ar", "Bael", "Bel", "Cael", "Cor", "Daer", "Dor", "Drak", "Eld",
+    "Elm", "Faer", "Fen", "Gael", "Gar", "Hael", "Isen", "Jar", "Kael", "Kor",
+    "Lir", "Lor", "Mael", "Mir", "Mor", "Nael", "Nor", "Wyr", "Pel", "Quin",
+    "Rael", "Rhen", "Sael", "Ser", "Sil", "Tael", "Thal", "Thor", "Val", "Vor"
+  ],
+  "endings": [
+    "aric", "dar", "win", "wyn", "ion", "ith", "mund", "grim",
+    "thar", "ulf", "var", "ros", "dan", "vin", "iel", "ek",
+    "eth", "ric", "wald", "born", "ane", "oth", "eon", "mar"
+  ],
+  "variantEndings": [
+    "or", "an", "ar", "el", "en", "on", "eth", "oth",
+    "ael", "eon", "ek", "wyn", "win", "ros", "ric", "thar",
+    "gar", "vin", "mar", "nor", "wen", "ras", "mir", "ond"
+  ],
+  "stoplist": [
+    "acolyte", "aldric", "alpha", "ansel", "aragorn", "archer", "arwen", "bandit",
+    "bat", "bear", "beekeeper", "bilbo", "black", "blighted", "boar", "bog",
+    "borin", "boromir", "brannoch", "branwen", "captain", "carpenter", "carrot", "cave",
+    "chaplain", "coal", "constable", "courier", "coven", "crawler", "cub", "cultist",
+    "cur", "deer", "deserter", "dorn", "drizzt", "drowned", "dunstan", "eastwood",
+    "edda", "edgewood", "edric", "elrond", "eowyn", "faramir", "farmer", "feral",
+    "field", "fisher", "fisherman", "foreman", "fox", "frodo", "gandalf", "garrick",
+    "garrison", "geralt", "ghost", "gimli", "glowcap", "gnawer", "golem", "granary",
+    "greywood", "guard", "hag", "hale", "half", "hare", "haunted", "hearthfield",
+    "hedda", "heron", "hill", "hob", "honeybee", "ilsa", "innkeeper", "joran",
+    "kaelthorn", "king", "lake", "leech", "legionnaire", "legolas", "lisbet", "logger",
+    "lurker", "lynx", "marsh", "marta", "master", "maud", "meadow", "merchant",
+    "mill", "miller", "mire", "mother", "nettle", "oathbreaker", "oathguard", "orchardkeeper", "orla",
+    "osk", "outskirts", "pasture", "perrin", "pilgrim", "pixie", "quartermaster", "queen",
+    "rabbit", "raider", "ram", "ranger", "rat", "reed", "reeve", "risen",
+    "roderic", "roe", "rotcrow", "rotwood", "rust", "sauron", "scarecrow", "scout",
+    "sheep", "shepherd", "shore", "skeletal", "skitterling", "smith", "soldier", "spore",
+    "stag", "stalker", "stone", "swarm", "tam", "thorin", "thornpig", "toad",
+    "tobin", "toll", "torvald", "trapper", "varg", "veteran", "vole", "warden",
+    "wat", "weaver", "wild", "wolf", "woodcutter", "wraith", "wynne", "yeva"
+  ],
+  "minLength": 3,
+  "maxLength": 16,
+  "maxAttempts": 5,
+  "tailDigits": 2,
+  "stoplistSubstringMinLength": 5
+}

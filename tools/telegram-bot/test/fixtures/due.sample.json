@@ -1,0 +1,9 @@
+{
+  "messages": [
+    { "id": 123, "telegramId": 777000111, "kind": "nudge", "variant": 777000111, "slots": {}, "group": "texts", "buttons": ["create", "enter", "mute"] },
+    { "id": 124, "telegramId": 777000222, "kind": "story", "variant": 777000222, "slots": { "hero": "Thorgrim", "kills": 31, "level": 6, "hours": 22 }, "group": "liveTexts", "buttons": ["enter", "mute"] },
+    { "id": 125, "telegramId": 777000333, "kind": "levelUp", "variant": 777000333, "slots": { "hero": "Kaelwen", "fromLevel": 3, "toLevel": 6, "skill": "Whirlwind Slash, Rallying Cry" }, "group": "texts", "buttons": ["enter", "mute"] },
+    { "id": 126, "telegramId": 777000444, "kind": "found", "variant": 777000444, "slots": { "hero": "Thorgrim", "level": 5, "kills": 612 }, "group": "texts", "buttons": ["enter", "mute"] }
+  ],
+  "pollAfterSeconds": 60
+}

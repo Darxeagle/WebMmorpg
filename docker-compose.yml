@@ -1,0 +1,41 @@
+# Fixed project name: containers/network/volumes keep the `webmmorpg_*` names no matter which folder this file is run
+# from, so the Postgres data volume (webmmorpg_pg_data) survives the stack being moved to another checkout of the repo.
+name: webmmorpg
+
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: webrpg
+      POSTGRES_USER: webrpg
+      POSTGRES_PASSWORD: webrpg
+    ports:
+      # Loopback only: the DB (default password) must not be reachable from the LAN. The release server uses the docker network, not this port.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  # The client host (:8080) and the game server (:5000) are the release stack now: release/docker-compose.yml (see the `publish` skill).
+
+  map-editor:
+    # Runs the same devserver.py used for local (non-docker) dev, instead of read-only nginx — that
+    # server's do_PUT is what lets the editor's Save/Compile buttons write straight back to
+    # shared/maps/<mapId>/... (see MapIO.js) rather than falling back to a browser download. nginx
+    # can't do this without a WebDAV module, so we run the Python server directly here too.
+    image: python:3-alpine
+    restart: unless-stopped
+    working_dir: /repo/tools/map-editor
+    command: ["python", "devserver.py", "8081"]
+    ports:
+      - "8081:8081"
+    volumes:
+      # Whole repo, read-write, so devserver.py's relative REPO_ROOT/MAPS_DIR resolution (three
+      # levels up from its own path) lands on the real shared/maps/ and can write to it — and so the
+      # world-layout.json sidecar (written next to devserver.py itself) is writable too.
+      - .:/repo
+
+volumes:
+  pg_data:

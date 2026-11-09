@@ -1,0 +1,694 @@
+[gd_scene format=3 uid="uid://pwxf5pwo6tbg"]
+
+[ext_resource type="Script" uid="uid://dm3y6kingkl5u" path="res://ui/ui_sheet.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/sheet/stage_frame.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/app_button.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/primary_button.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/secondary_button.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/danger_button.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/small_button.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/small_danger_button.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/menu_toggle_button.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/menu_row_button.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/close_button.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://ui/components/labeled_field.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://ui/components/labels/title_label.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://ui/components/labels/hint_label.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://ui/components/labels/error_label.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://ui/components/labels/note_label.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://ui/components/labels/stat_line.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://ui/components/info_icon.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://ui/components/bars/stat_bar.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://ui/components/bars/hp_row.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://ui/components/bars/mp_row.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://ui/components/bars/exp_row.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://ui/components/hotbar_slot.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://ui/components/item_cell.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://ui/components/equip_slot.tscn" id="25"]
+[ext_resource type="PackedScene" path="res://ui/components/character_slot.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://ui/components/list_row.tscn" id="27"]
+[ext_resource type="PackedScene" path="res://ui/components/quest_card.tscn" id="28"]
+[ext_resource type="PackedScene" path="res://ui/components/quest_tracker_entry.tscn" id="29"]
+[ext_resource type="PackedScene" path="res://ui/components/buff_chip.tscn" id="30"]
+[ext_resource type="PackedScene" path="res://ui/components/tooltip_box.tscn" id="31"]
+[ext_resource type="PackedScene" path="res://ui/components/modal_window.tscn" id="32"]
+[ext_resource type="PackedScene" path="res://ui/modals/inventory_modal.tscn" id="33"]
+[ext_resource type="PackedScene" path="res://ui/modals/shop_modal.tscn" id="34"]
+[ext_resource type="PackedScene" path="res://ui/modals/gossip_modal.tscn" id="35"]
+[ext_resource type="PackedScene" path="res://ui/modals/quest_dialogue_modal.tscn" id="36"]
+[ext_resource type="PackedScene" path="res://ui/modals/quest_log_modal.tscn" id="37"]
+[ext_resource type="PackedScene" path="res://ui/components/dialogs/dialog_card.tscn" id="38"]
+[ext_resource type="PackedScene" path="res://ui/components/confirm_dialog.tscn" id="39"]
+[ext_resource type="PackedScene" path="res://ui/hud/account_link_dialog.tscn" id="40"]
+[ext_resource type="PackedScene" path="res://ui/screens/new_character_dialog.tscn" id="41"]
+[ext_resource type="PackedScene" path="res://ui/hud/player_status.tscn" id="42"]
+[ext_resource type="PackedScene" path="res://ui/hud/buff_bar.tscn" id="43"]
+[ext_resource type="PackedScene" path="res://ui/hud/target_panel.tscn" id="44"]
+[ext_resource type="PackedScene" path="res://ui/hud/quest_tracker.tscn" id="45"]
+[ext_resource type="PackedScene" path="res://ui/hud/chat_panel.tscn" id="46"]
+[ext_resource type="PackedScene" path="res://ui/hud/hotbar.tscn" id="47"]
+[ext_resource type="PackedScene" path="res://ui/hud/guest_nag.tscn" id="48"]
+[ext_resource type="PackedScene" path="res://ui/hud/top_bar.tscn" id="49"]
+[ext_resource type="PackedScene" path="res://ui/hud/conn_banner.tscn" id="51"]
+[ext_resource type="PackedScene" path="res://ui/screens/login_screen.tscn" id="52"]
+[ext_resource type="PackedScene" path="res://ui/screens/character_select_screen.tscn" id="53"]
+[ext_resource type="PackedScene" path="res://ui/sheet/world_stage.tscn" id="54"]
+[ext_resource type="PackedScene" path="res://ui/components/joystick/on_screen_stick.tscn" id="55"]
+[ext_resource type="PackedScene" path="res://ui/hud/controls_panel.tscn" id="56"]
+[ext_resource type="PackedScene" path="res://ui/hud/autopilot_badge.tscn" id="57"]
+[ext_resource type="PackedScene" path="res://ui/modals/settings_modal.tscn" id="58"]
+[ext_resource type="PackedScene" path="res://ui/components/skill_check_row.tscn" id="59"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/auto_mode_button.tscn" id="60"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/secondary_toggle_button.tscn" id="61"]
+[ext_resource type="PackedScene" path="res://ui/components/toast_line.tscn" id="62"]
+[ext_resource type="PackedScene" path="res://ui/hud/hint_line.tscn" id="63"]
+[ext_resource type="PackedScene" path="res://ui/hud/skill_toast.tscn" id="64"]
+[ext_resource type="PackedScene" path="res://ui/modals/craft_modal.tscn" id="65"]
+[ext_resource type="PackedScene" path="res://ui/components/toggle_strip.tscn" id="66"]
+[ext_resource type="PackedScene" path="res://ui/components/log_card.tscn" id="67"]
+[ext_resource type="PackedScene" path="res://ui/modals/discovery_modal.tscn" id="68"]
+
+[node name="UISheet" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 2850.0
+offset_bottom = 3500.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.047, 0.051, 0.063, 1)
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Page" type="MarginContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 40
+
+[node name="VBox" type="VBoxContainer" parent="Scroll/Page"]
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="Title" type="Label" parent="Scroll/Page/VBox"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "UI Sheet"
+
+[node name="Intro" type="Label" parent="Scroll/Page/VBox"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Every UI prefab of the game, once. Plain texts are styled by the theme alone (ui/theme/game_theme.tres); everything else below is a scene - open it with the clapperboard icon in the Scene dock and the change reaches every screen that uses it. Buttons: ui/components/buttons, labels: ui/components/labels, bars: ui/components/bars, dialogs: ui/components/dialogs, windows: ui/modals, HUD: ui/hud, screens: ui/screens. Press F6 to fill the data-driven ones with sample values."
+autowrap_mode = 3
+
+[node name="TextSection" type="VBoxContainer" parent="Scroll/Page/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="Scroll/Page/VBox/TextSection"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "TEXT STYLES (theme variations only - not prefabs)"
+
+[node name="Flow" type="HFlowContainer" parent="Scroll/Page/VBox/TextSection"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 8
+
+[node name="L1" type="Label" parent="Scroll/Page/VBox/TextSection/Flow"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "TitleLabel"
+
+[node name="L2" type="Label" parent="Scroll/Page/VBox/TextSection/Flow"]
+layout_mode = 2
+theme_type_variation = &"ModalTitle"
+text = "ModalTitle"
+
+[node name="L3" type="Label" parent="Scroll/Page/VBox/TextSection/Flow"]
+layout_mode = 2
+text = "Label (default)"
+
+[node name="L4" type="Label" parent="Scroll/Page/VBox/TextSection/Flow"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "MutedLabel"
+
+[node name="L5" type="Label" parent="Scroll/Page/VBox/TextSection/Flow"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "DimLabel"
+
+[node name="L6" type="Label" parent="Scroll/Page/VBox/TextSection/Flow"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+text = "GoldLabel"
+
+[node name="L7" type="Label" parent="Scroll/Page/VBox/TextSection/Flow"]
+layout_mode = 2
+theme_type_variation = &"ErrorLabel"
+text = "ErrorLabel"
+
+[node name="L8" type="Label" parent="Scroll/Page/VBox/TextSection/Flow"]
+layout_mode = 2
+theme_type_variation = &"ItalicNote"
+text = "ItalicNote"
+
+[node name="L9" type="Label" parent="Scroll/Page/VBox/TextSection/Flow"]
+layout_mode = 2
+theme_type_variation = &"LevelLabel"
+text = "LevelLabel"
+
+[node name="L10" type="Label" parent="Scroll/Page/VBox/TextSection/Flow"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "SubHeader"
+
+[node name="L11" type="Label" parent="Scroll/Page/VBox/TextSection/Flow"]
+layout_mode = 2
+theme_type_variation = &"GlyphGold"
+text = "!  GlyphGold"
+
+[node name="L12" type="Label" parent="Scroll/Page/VBox/TextSection/Flow"]
+layout_mode = 2
+theme_type_variation = &"GlyphGray"
+text = "?  GlyphGray"
+
+[node name="ButtonSection" type="VBoxContainer" parent="Scroll/Page/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="Scroll/Page/VBox/ButtonSection"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "BUTTONS (ui/components/buttons - all inherit app_button.tscn: look from the theme, hover/press motion from ButtonFx)"
+
+[node name="Flow" type="HFlowContainer" parent="Scroll/Page/VBox/ButtonSection"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 10
+
+[node name="AppButton" parent="Scroll/Page/VBox/ButtonSection/Flow" instance=ExtResource("3")]
+layout_mode = 2
+text = "AppButton (base)"
+
+[node name="PrimaryButton" parent="Scroll/Page/VBox/ButtonSection/Flow" instance=ExtResource("4")]
+layout_mode = 2
+text = "PrimaryButton"
+
+[node name="SecondaryButton" parent="Scroll/Page/VBox/ButtonSection/Flow" instance=ExtResource("5")]
+layout_mode = 2
+text = "SecondaryButton"
+
+[node name="DangerButton" parent="Scroll/Page/VBox/ButtonSection/Flow" instance=ExtResource("6")]
+layout_mode = 2
+text = "DangerButton"
+
+[node name="SmallButton" parent="Scroll/Page/VBox/ButtonSection/Flow" instance=ExtResource("7")]
+layout_mode = 2
+text = "SmallButton"
+
+[node name="SmallDangerButton" parent="Scroll/Page/VBox/ButtonSection/Flow" instance=ExtResource("8")]
+layout_mode = 2
+text = "SmallDangerButton"
+
+[node name="MenuToggleButton" parent="Scroll/Page/VBox/ButtonSection/Flow" instance=ExtResource("9")]
+layout_mode = 2
+
+[node name="AutoModeButton" parent="Scroll/Page/VBox/ButtonSection/Flow" instance=ExtResource("60")]
+layout_mode = 2
+
+[node name="SecondaryToggleButton" parent="Scroll/Page/VBox/ButtonSection/Flow" instance=ExtResource("61")]
+layout_mode = 2
+
+[node name="MenuRowButton" parent="Scroll/Page/VBox/ButtonSection/Flow" instance=ExtResource("10")]
+layout_mode = 2
+text = "MenuRowButton"
+
+[node name="CloseButton" parent="Scroll/Page/VBox/ButtonSection/Flow" instance=ExtResource("11")]
+layout_mode = 2
+
+[node name="DisabledState" parent="Scroll/Page/VBox/ButtonSection/Flow" instance=ExtResource("5")]
+layout_mode = 2
+disabled = true
+text = "Disabled state"
+
+[node name="FieldSection" type="VBoxContainer" parent="Scroll/Page/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="Scroll/Page/VBox/FieldSection"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "FIELDS & LABELS (ui/components, ui/components/labels)"
+
+[node name="Flow" type="HFlowContainer" parent="Scroll/Page/VBox/FieldSection"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 10
+
+[node name="LabeledField" parent="Scroll/Page/VBox/FieldSection/Flow" instance=ExtResource("12")]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+label_text = "LabeledField"
+placeholder = "type here"
+
+[node name="TitleLabel" parent="Scroll/Page/VBox/FieldSection/Flow" instance=ExtResource("13")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="HintLabel" parent="Scroll/Page/VBox/FieldSection/Flow" instance=ExtResource("14")]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="ErrorLabel" parent="Scroll/Page/VBox/FieldSection/Flow" instance=ExtResource("15")]
+custom_minimum_size = Vector2(200, 16)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="NoteLabel" parent="Scroll/Page/VBox/FieldSection/Flow" instance=ExtResource("16")]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="StatLine" parent="Scroll/Page/VBox/FieldSection/Flow" instance=ExtResource("17")]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="InfoIcon" parent="Scroll/Page/VBox/FieldSection/Flow" instance=ExtResource("18")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="BarSection" type="VBoxContainer" parent="Scroll/Page/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="Scroll/Page/VBox/BarSection"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "BARS (ui/components/bars - stat_bar is one prefab; the target / quest-progress looks are picked per instance and show up in the HUD and windows below)"
+
+[node name="Flow" type="HFlowContainer" parent="Scroll/Page/VBox/BarSection"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 10
+
+[node name="StatBar" parent="Scroll/Page/VBox/BarSection/Flow" instance=ExtResource("19")]
+custom_minimum_size = Vector2(220, 8)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="HpRow" parent="Scroll/Page/VBox/BarSection/Flow" instance=ExtResource("20")]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="MpRow" parent="Scroll/Page/VBox/BarSection/Flow" instance=ExtResource("21")]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="ExpRow" parent="Scroll/Page/VBox/BarSection/Flow" instance=ExtResource("22")]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="SlotSection" type="VBoxContainer" parent="Scroll/Page/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="Scroll/Page/VBox/SlotSection"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "SLOTS & CELLS (ui/components)"
+
+[node name="Flow" type="HFlowContainer" parent="Scroll/Page/VBox/SlotSection"]
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 12
+
+[node name="HotbarSlot" parent="Scroll/Page/VBox/SlotSection/Flow" instance=ExtResource("23")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="ItemCell" parent="Scroll/Page/VBox/SlotSection/Flow" instance=ExtResource("24")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="EquipSlot" parent="Scroll/Page/VBox/SlotSection/Flow" instance=ExtResource("25")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="CharacterSlot" parent="Scroll/Page/VBox/SlotSection/Flow" instance=ExtResource("26")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="CardSection" type="VBoxContainer" parent="Scroll/Page/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="Scroll/Page/VBox/CardSection"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "ROWS, CARDS, BUFFS, TOOLTIP (ui/components)"
+
+[node name="Flow" type="HFlowContainer" parent="Scroll/Page/VBox/CardSection"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 14
+
+[node name="ListRow" parent="Scroll/Page/VBox/CardSection/Flow" instance=ExtResource("27")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="QuestCard" parent="Scroll/Page/VBox/CardSection/Flow" instance=ExtResource("28")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="TrackerEntry" parent="Scroll/Page/VBox/CardSection/Flow" instance=ExtResource("29")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="BuffChip" parent="Scroll/Page/VBox/CardSection/Flow" instance=ExtResource("30")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="SkillCheckRow" parent="Scroll/Page/VBox/CardSection/Flow" instance=ExtResource("59")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 34)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="ToastLine" parent="Scroll/Page/VBox/CardSection/Flow" instance=ExtResource("62")]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="HintLine" parent="Scroll/Page/VBox/CardSection/Flow" groups=["sheet_preview"] instance=ExtResource("63")]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="SkillToast" parent="Scroll/Page/VBox/CardSection/Flow" instance=ExtResource("64")]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="ToggleStrip" parent="Scroll/Page/VBox/CardSection/Flow" instance=ExtResource("66")]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="ChoiceA" parent="Scroll/Page/VBox/CardSection/Flow/ToggleStrip" instance=ExtResource("61")]
+layout_mode = 2
+text = "Choice A"
+
+[node name="ChoiceB" parent="Scroll/Page/VBox/CardSection/Flow/ToggleStrip" instance=ExtResource("61")]
+layout_mode = 2
+text = "Choice B"
+
+[node name="LogCard" parent="Scroll/Page/VBox/CardSection/Flow" instance=ExtResource("67")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="TooltipFrame" type="PanelContainer" parent="Scroll/Page/VBox/CardSection/Flow"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"TooltipSamplePanel"
+
+[node name="TooltipSample" parent="Scroll/Page/VBox/CardSection/Flow/TooltipFrame" instance=ExtResource("31")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="WindowSection" type="VBoxContainer" parent="Scroll/Page/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="Scroll/Page/VBox/WindowSection"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "WINDOWS (ui/modals - all inherit ui/components/modal_window.tscn, shown first)"
+
+[node name="Flow" type="HFlowContainer" parent="Scroll/Page/VBox/WindowSection"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 24
+
+[node name="ModalWindow" parent="Scroll/Page/VBox/WindowSection/Flow" groups=["sheet_preview"] instance=ExtResource("32")]
+visible = true
+custom_minimum_size = Vector2(420, 200)
+layout_mode = 2
+size_flags_vertical = 0
+title = "ModalWindow (base)"
+window_width = 420.0
+
+[node name="InventoryModal" parent="Scroll/Page/VBox/WindowSection/Flow" groups=["sheet_preview"] instance=ExtResource("33")]
+visible = true
+custom_minimum_size = Vector2(640, 520)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="ShopModal" parent="Scroll/Page/VBox/WindowSection/Flow" groups=["sheet_preview"] instance=ExtResource("34")]
+visible = true
+custom_minimum_size = Vector2(640, 400)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="CraftModal" parent="Scroll/Page/VBox/WindowSection/Flow" groups=["sheet_preview"] instance=ExtResource("65")]
+visible = true
+custom_minimum_size = Vector2(640, 300)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="GossipModal" parent="Scroll/Page/VBox/WindowSection/Flow" groups=["sheet_preview"] instance=ExtResource("35")]
+visible = true
+custom_minimum_size = Vector2(640, 260)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="QuestDialogueModal" parent="Scroll/Page/VBox/WindowSection/Flow" groups=["sheet_preview"] instance=ExtResource("36")]
+visible = true
+custom_minimum_size = Vector2(800, 640)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="QuestLogModal" parent="Scroll/Page/VBox/WindowSection/Flow" groups=["sheet_preview"] instance=ExtResource("37")]
+visible = true
+custom_minimum_size = Vector2(640, 340)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="SettingsModal" parent="Scroll/Page/VBox/WindowSection/Flow" groups=["sheet_preview"] instance=ExtResource("58")]
+unique_name_in_owner = true
+visible = true
+custom_minimum_size = Vector2(520, 420)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="DiscoveryModal" parent="Scroll/Page/VBox/WindowSection/Flow" groups=["sheet_preview"] instance=ExtResource("68")]
+unique_name_in_owner = true
+visible = true
+custom_minimum_size = Vector2(560, 420)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="DialogSection" type="VBoxContainer" parent="Scroll/Page/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="Scroll/Page/VBox/DialogSection"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "DIALOGS (ui/components/dialogs/dialog_card.tscn and the scenes that inherit it)"
+
+[node name="Flow" type="HFlowContainer" parent="Scroll/Page/VBox/DialogSection"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 24
+
+[node name="BaseStage" parent="Scroll/Page/VBox/DialogSection/Flow" instance=ExtResource("2")]
+custom_minimum_size = Vector2(520, 300)
+layout_mode = 2
+
+[node name="DialogCard" parent="Scroll/Page/VBox/DialogSection/Flow/BaseStage" groups=["sheet_preview"] instance=ExtResource("38")]
+visible = true
+layout_mode = 1
+title = "DialogCard (base)"
+
+[node name="ConfirmStage" parent="Scroll/Page/VBox/DialogSection/Flow" instance=ExtResource("2")]
+custom_minimum_size = Vector2(520, 300)
+layout_mode = 2
+
+[node name="ConfirmDialog" parent="Scroll/Page/VBox/DialogSection/Flow/ConfirmStage" groups=["sheet_preview"] instance=ExtResource("39")]
+visible = true
+layout_mode = 1
+
+[node name="LinkStage" parent="Scroll/Page/VBox/DialogSection/Flow" instance=ExtResource("2")]
+custom_minimum_size = Vector2(520, 460)
+layout_mode = 2
+
+[node name="AccountLinkDialog" parent="Scroll/Page/VBox/DialogSection/Flow/LinkStage" groups=["sheet_preview"] instance=ExtResource("40")]
+visible = true
+layout_mode = 1
+
+[node name="NewCharStage" parent="Scroll/Page/VBox/DialogSection/Flow" instance=ExtResource("2")]
+custom_minimum_size = Vector2(520, 300)
+layout_mode = 2
+
+[node name="NewCharacterDialog" parent="Scroll/Page/VBox/DialogSection/Flow/NewCharStage" groups=["sheet_preview"] instance=ExtResource("41")]
+visible = true
+layout_mode = 1
+
+[node name="HudSection" type="VBoxContainer" parent="Scroll/Page/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="Scroll/Page/VBox/HudSection"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "HUD (ui/hud - every piece placed by its own anchors on a 1280x720 screen)"
+
+[node name="Flow" type="HFlowContainer" parent="Scroll/Page/VBox/HudSection"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 24
+
+[node name="HudStage" parent="Scroll/Page/VBox/HudSection/Flow" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="PlayerStatus" parent="Scroll/Page/VBox/HudSection/Flow/HudStage" instance=ExtResource("42")]
+layout_mode = 1
+
+[node name="BuffBar" parent="Scroll/Page/VBox/HudSection/Flow/HudStage" instance=ExtResource("43")]
+layout_mode = 1
+
+[node name="TargetPanel" parent="Scroll/Page/VBox/HudSection/Flow/HudStage" groups=["sheet_preview"] instance=ExtResource("44")]
+visible = true
+layout_mode = 1
+
+[node name="QuestTracker" parent="Scroll/Page/VBox/HudSection/Flow/HudStage" instance=ExtResource("45")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="ChatPanel" parent="Scroll/Page/VBox/HudSection/Flow/HudStage" instance=ExtResource("46")]
+layout_mode = 1
+
+[node name="Hotbar" parent="Scroll/Page/VBox/HudSection/Flow/HudStage" instance=ExtResource("47")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="GuestNag" parent="Scroll/Page/VBox/HudSection/Flow/HudStage" groups=["sheet_preview"] instance=ExtResource("48")]
+visible = true
+layout_mode = 1
+
+[node name="TopBar" parent="Scroll/Page/VBox/HudSection/Flow/HudStage" instance=ExtResource("49")]
+layout_mode = 1
+
+[node name="Stick" parent="Scroll/Page/VBox/HudSection/Flow/HudStage" instance=ExtResource("55")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="AutopilotBadge" parent="Scroll/Page/VBox/HudSection/Flow/HudStage" instance=ExtResource("57")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="ControlsPanel" parent="Scroll/Page/VBox/HudSection/Flow/HudStage" instance=ExtResource("56")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="SideStages" type="VBoxContainer" parent="Scroll/Page/VBox/HudSection/Flow"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="BannerStage" parent="Scroll/Page/VBox/HudSection/Flow/SideStages" instance=ExtResource("2")]
+custom_minimum_size = Vector2(520, 60)
+layout_mode = 2
+
+[node name="ConnBanner" parent="Scroll/Page/VBox/HudSection/Flow/SideStages/BannerStage" groups=["sheet_preview"] instance=ExtResource("51")]
+visible = true
+layout_mode = 1
+
+[node name="WorldSection" type="VBoxContainer" parent="Scroll/Page/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="Scroll/Page/VBox/WorldSection"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "WORLD TOKENS (ui/sheet/world_stage.tscn - the real world scene on a throwaway session in a SubViewport: ground and a wall, NPCs friendly / neutral / hostile / selected, four animated ones on a synthetic 8-direction sprite set (walking, winding up an attack, gathering, looking at screen-left), the local player and another, an available and a depleted node, loot, a shot, an AoE ring and the aim reticle; press F6 to fill it)"
+
+[node name="Flow" type="HFlowContainer" parent="Scroll/Page/VBox/WorldSection"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 24
+
+[node name="WorldStage" parent="Scroll/Page/VBox/WorldSection/Flow" instance=ExtResource("54")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ScreenSection" type="VBoxContainer" parent="Scroll/Page/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="Scroll/Page/VBox/ScreenSection"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "SCREENS (ui/screens)"
+
+[node name="Flow" type="HFlowContainer" parent="Scroll/Page/VBox/ScreenSection"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 24
+
+[node name="LoginStage" parent="Scroll/Page/VBox/ScreenSection/Flow" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="LoginScreen" parent="Scroll/Page/VBox/ScreenSection/Flow/LoginStage" groups=["sheet_preview"] instance=ExtResource("52")]
+visible = true
+layout_mode = 1
+
+[node name="CharacterStage" parent="Scroll/Page/VBox/ScreenSection/Flow" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="CharacterSelectScreen" parent="Scroll/Page/VBox/ScreenSection/Flow/CharacterStage" groups=["sheet_preview"] instance=ExtResource("53")]
+unique_name_in_owner = true
+visible = true
+layout_mode = 1
+
+[node name="MenuDropdown" parent="Scroll/Page/VBox/HudSection/Flow/HudStage/TopBar" index="1" groups=["sheet_preview"]]
+visible = true
+
+[node name="HintLine" parent="Scroll/Page/VBox/HudSection/Flow/HudStage/Hotbar" index="0" groups=["sheet_preview"]]
+visible = true
+
+[node name="Flash" parent="Scroll/Page/VBox/HudSection/Flow/HudStage/Hotbar" index="1" groups=["sheet_preview"]]
+visible = true
+
+[editable path="Scroll/Page/VBox/HudSection/Flow/HudStage/TopBar"]
+[editable path="Scroll/Page/VBox/HudSection/Flow/HudStage/Hotbar"]

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "webmmorpg-headless-client": {
+      "command": "node",
+      "args": ["headlessClient/src/mcpServer.js"]
+    },
+    "webmmorpg-js-client": {
+      "command": "node",
+      "args": ["clientJS/tools/agent/mcpServer.mjs"]
+    },
+    "webmmorpg-map-agent": {
+      "command": "node",
+      "args": ["tools/map-agent/mcp/server.js"]
+    }
+  }
+}

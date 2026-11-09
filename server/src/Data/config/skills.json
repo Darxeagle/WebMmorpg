@@ -1,0 +1,552 @@
+[
+  {
+    "triggers": [
+      {
+        "type": "OnTargetHit",
+        "effects": [
+          {
+            "type": "Damage",
+            "damage": "30 \u002B 80 AD",
+            "tags": [
+              "Physical"
+            ],
+            "category": "Primary",
+            "target": "Other"
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [],
+    "id": "heroic_strike"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnTargetHit",
+        "effects": [
+          {
+            "type": "Damage",
+            "damage": "15 \u002B 40 AD",
+            "tags": [
+              "Physical"
+            ],
+            "category": "Primary",
+            "target": "Other"
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [],
+    "id": "whirlwind_slash"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnTargetHit",
+        "effects": [
+          {
+            "type": "Damage",
+            "damage": "20 \u002B 30 AD",
+            "tags": [
+              "Physical"
+            ],
+            "category": "Primary",
+            "target": "Other"
+          },
+          {
+            "type": "Knockback",
+            "distance": "120",
+            "speed": "240",
+            "category": "Secondary",
+            "target": "Other"
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [],
+    "id": "charge"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnCast",
+        "effects": [
+          {
+            "type": "Buff",
+            "buff_id": "rallying_cry_buff",
+            "stacks": "1",
+            "duration": "8",
+            "power": "1",
+            "category": "Secondary",
+            "target": "Self"
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [
+      {
+        "id": "rallying_cry_buff",
+        "is_unique": true,
+        "stacks_max": 1,
+        "stats_base": {
+          "attack_damage": 20,
+          "armor": 15
+        },
+        "stats_per_stack": {},
+        "triggers": [],
+        "subjects": []
+      }
+    ],
+    "id": "rallying_cry"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnTargetHit",
+        "effects": [
+          {
+            "type": "Damage",
+            "damage": "20 \u002B 40 AD",
+            "tags": [
+              "Physical"
+            ],
+            "category": "Primary",
+            "target": "Other"
+          },
+          {
+            "type": "HealthCondition",
+            "health_percent": 0.3,
+            "less_than": true,
+            "category": "Secondary",
+            "target": "Other",
+            "sub_effects": [
+              {
+                "type": "Damage",
+                "damage": "60 \u002B 120 AD",
+                "tags": [
+                  "Physical"
+                ],
+                "category": "Primary",
+                "target": "Other"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [],
+    "id": "execute"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnTargetHit",
+        "effects": [
+          {
+            "type": "Damage",
+            "damage": "40 \u002B 80 AP",
+            "tags": [
+              "Magical",
+              "Fire"
+            ],
+            "category": "Primary",
+            "target": "Other"
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [],
+    "id": "fireball"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnTargetHit",
+        "effects": [
+          {
+            "type": "Damage",
+            "damage": "20 \u002B 40 AP",
+            "tags": [
+              "Magical",
+              "Cold"
+            ],
+            "category": "Primary",
+            "target": "Other"
+          },
+          {
+            "type": "Buff",
+            "buff_id": "root",
+            "stacks": "1",
+            "duration": "1.5",
+            "power": "1",
+            "category": "Secondary",
+            "target": "Other"
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [],
+    "id": "frost_nova"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnTargetHit",
+        "effects": [
+          {
+            "type": "Damage",
+            "damage": "25 \u002B 50 AP",
+            "tags": [
+              "Magical"
+            ],
+            "category": "Primary",
+            "target": "Other"
+          },
+          {
+            "type": "Buff",
+            "buff_id": "arcane_mark",
+            "stacks": "1",
+            "duration": "6",
+            "power": "1",
+            "tags": [
+              "Magical"
+            ],
+            "category": "Secondary",
+            "target": "Other"
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [
+      {
+        "id": "arcane_mark",
+        "is_unique": true,
+        "stacks_max": 5,
+        "stats_base": {},
+        "stats_per_stack": {},
+        "triggers": [
+          {
+            "type": "OnTick",
+            "effects": [
+              {
+                "type": "Damage",
+                "damage": "5 \u002B 10 AP",
+                "category": "BuffPrimary",
+                "target": "Self",
+                "tags": [
+                  "Magical"
+                ]
+              }
+            ]
+          }
+        ],
+        "subjects": []
+      }
+    ],
+    "id": "arcane_missiles"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnCast",
+        "effects": [
+          {
+            "type": "Buff",
+            "buff_id": "arcane_barrier_buff",
+            "stacks": "1",
+            "duration": "8",
+            "power": "1",
+            "category": "Secondary",
+            "target": "Self"
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [
+      {
+        "id": "arcane_barrier_buff",
+        "is_unique": true,
+        "stacks_max": 1,
+        "stats_base": {
+          "magic_resist": 25,
+          "armor": 10
+        },
+        "stats_per_stack": {},
+        "triggers": [],
+        "subjects": []
+      }
+    ],
+    "id": "arcane_barrier"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnCast",
+        "effects": [
+          {
+            "type": "Teleport",
+            "max_distance": "250",
+            "category": "Primary",
+            "target": "Self"
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [],
+    "id": "blink"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnTargetHit",
+        "effects": [
+          {
+            "type": "Damage",
+            "damage": "12",
+            "tags": [
+              "Physical"
+            ],
+            "category": "Primary",
+            "target": "Other"
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [],
+    "id": "gore_charge"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnTargetHit",
+        "effects": [
+          {
+            "type": "Damage",
+            "damage": "4",
+            "tags": [
+              "Physical"
+            ],
+            "category": "Primary",
+            "target": "Other"
+          },
+          {
+            "type": "Buff",
+            "buff_id": "venom_sting_poison",
+            "stacks": "1",
+            "duration": "6",
+            "power": "1",
+            "category": "Secondary",
+            "target": "Other"
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [
+      {
+        "id": "venom_sting_poison",
+        "is_unique": true,
+        "stacks_max": 1,
+        "stats_base": {},
+        "stats_per_stack": {},
+        "triggers": [
+          {
+            "type": "OnTick",
+            "effects": [
+              {
+                "type": "Damage",
+                "damage": "3",
+                "category": "BuffPrimary",
+                "target": "Self",
+                "tags": [
+                  "Physical"
+                ]
+              }
+            ]
+          }
+        ],
+        "subjects": []
+      }
+    ],
+    "id": "venom_sting"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnTargetHit",
+        "effects": [
+          {
+            "type": "Damage",
+            "damage": "14",
+            "tags": [
+              "Physical"
+            ],
+            "category": "Primary",
+            "target": "Other"
+          },
+          {
+            "type": "Buff",
+            "buff_id": "cripple_slash_debuff",
+            "stacks": "1",
+            "duration": "6",
+            "power": "1",
+            "category": "Secondary",
+            "target": "Other"
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [
+      {
+        "id": "cripple_slash_debuff",
+        "is_unique": true,
+        "stacks_max": 1,
+        "stats_base": {
+          "armor": -10
+        },
+        "stats_per_stack": {},
+        "triggers": [],
+        "subjects": []
+      }
+    ],
+    "id": "cripple_slash"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnTargetHit",
+        "effects": [
+          {
+            "type": "Damage",
+            "damage": "14",
+            "tags": [
+              "Physical"
+            ],
+            "category": "Primary",
+            "target": "Other"
+          },
+          {
+            "type": "HealthCondition",
+            "health_percent": 0.9,
+            "less_than": false,
+            "category": "Secondary",
+            "target": "Other",
+            "sub_effects": [
+              {
+                "type": "Damage",
+                "damage": "20",
+                "tags": [
+                  "Physical"
+                ],
+                "category": "Primary",
+                "target": "Other"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [],
+    "id": "ambush_strike"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnTargetHit",
+        "effects": [
+          {
+            "type": "Damage",
+            "damage": "30",
+            "tags": [
+              "Physical"
+            ],
+            "category": "Primary",
+            "target": "Other"
+          },
+          {
+            "type": "Knockback",
+            "distance": "60",
+            "category": "Secondary",
+            "target": "Other"
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [],
+    "id": "brutal_slam"
+  },
+  {
+    "triggers": [
+      {
+        "type": "OnTargetHit",
+        "effects": [
+          {
+            "type": "Damage",
+            "damage": "16",
+            "tags": [
+              "Physical"
+            ],
+            "category": "Primary",
+            "target": "Other"
+          },
+          {
+            "type": "Buff",
+            "buff_id": "root",
+            "stacks": "1",
+            "duration": "2",
+            "power": "1",
+            "category": "Secondary",
+            "target": "Other"
+          }
+        ]
+      }
+    ],
+    "subjects": [],
+    "required_buffs": [],
+    "id": "bog_snare"
+  },
+  {
+    "triggers": [],
+    "subjects": [],
+    "required_buffs": [],
+    "id": "auto_attack_melee"
+  },
+  {
+    "triggers": [],
+    "subjects": [],
+    "required_buffs": [],
+    "id": "auto_attack_ranged"
+  },
+  {
+    "triggers": [],
+    "subjects": [],
+    "required_buffs": [
+      {
+        "id": "pixies_grace",
+        "is_unique": true,
+        "stacks_max": 1,
+        "stats_base": {
+          "move_speed_bonus": 20
+        },
+        "stats_per_stack": {},
+        "triggers": [],
+        "subjects": []
+      }
+    ],
+    "id": "pixies_grace_aura"
+  }
+]

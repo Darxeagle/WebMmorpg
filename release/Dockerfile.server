@@ -1,0 +1,27 @@
+# The game server (server/src) as an image. Build context = a clean export of the release branch (release/publish.ps1), repo root layout.
+#
+# The server reads its map sources at ContentRootPath/../../shared/maps (Program.cs), so the image keeps that shape:
+#   /app/server/src          the published server (ContentRoot, with Data/config/*.json next to the dll)
+#   /app/shared/maps         the maps without the client-only `.bake` tiles
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY shared/GameData.Contracts shared/GameData.Contracts
+COPY shared/BattleSystem shared/BattleSystem
+COPY server/src server/src
+RUN dotnet publish server/src/WebMmorpg.Server.csproj -c Release -o /out
+
+# Maps in their own stage: the baked tiles (hundreds of MB of webp) only matter to the client image.
+FROM alpine:3.20 AS maps
+COPY shared/maps /maps
+RUN find /maps -type d -name '*.bake' -prune -exec rm -rf {} + && rm -rf /maps/archive
+
+FROM mcr.microsoft.com/dotnet/aspnet:9.0
+WORKDIR /app/server/src
+COPY --from=build /out .
+COPY --from=maps /maps /app/shared/maps
+# The engagement rules and the hero-name parts (bot-engagement DECISIONS D8, D10): the server reads them from Engagement:DataPath (messages.json is the bot's).
+COPY shared/bot/engagement/rules.json shared/bot/engagement/names.json /app/engagement-data/
+ENV Engagement__DataPath=/app/engagement-data
+ENV ASPNETCORE_URLS=http://+:5000
+EXPOSE 5000
+ENTRYPOINT ["dotnet", "WebMmorpg.Server.dll"]

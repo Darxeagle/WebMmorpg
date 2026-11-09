@@ -1,0 +1,59 @@
+# The release stack: the game server (:5000), the Telegram bot (no port) and the client host (:8080). The published clients (Telegram Mini App,
+# webrpg.darxeagle.com) talk to THIS server; the dev servers (server-test on 5099 + clientjs on 8200, launch.json) are for development only.
+# Images are built from the release branch by release/publish.ps1 (the `publish` skill); do not `up --build` by hand.
+# Every secret and setting below comes from the environment of the publish run (publish.ps1 reads `dotnet user-secrets` of server/src into
+# TELEGRAM_BOT_TOKEN, JWT_SECRET, BOT_INTERNAL_SECRET, BOT_USERNAME, ENGAGEMENT_MODE, ENGAGEMENT_ALLOWLIST, ENGAGEMENT_BANNER_ENABLED,
+# ENGAGEMENT_ALLOW_SUFFICES); an unset one is empty or its default (JWT_SECRET is never empty: the script generates it). No secret value is written in this file.
+# The server's /internal/bot (bot -> server, behind X-Bot-Secret) is reachable over this file's default network only: the client host proxies /api/ and /ws.
+# Postgres is not part of this file: it is the long-running `webmmorpg-postgres-1` of the root docker-compose.yml (database `webrpg`,
+# volume webmmorpg_pg_data); the server reaches it as `postgres` over that stack's network. Never run this with --remove-orphans.
+name: webrpg-release
+
+services:
+  server:
+    image: webrpg-server:release
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=postgres;Database=webrpg;Username=webrpg;Password=webrpg"
+      # Only ever read from the environment of the publish run (release/publish.ps1 takes it from `dotnet user-secrets`), never from a file in the repo.
+      Telegram__BotToken: "${TELEGRAM_BOT_TOKEN:-}"
+      # The key that signs the players' login tokens (JWT), same source. publish.ps1 always supplies a good one (it generates and stores one in
+      # `dotnet user-secrets` when missing); empty here means the server's Production startup guard refuses to start (the placeholder in appsettings.json is public).
+      Jwt__Secret: "${JWT_SECRET:-}"
+      # Bot engagement (.claude/design/bot-engagement/DECISIONS.md D5), same source. Bot__InternalSecret is the secret of /internal/bot, shared with the bot
+      # service below (empty = the server answers 503 there); Bot__Username only builds the t.me Start link. Engagement__Mode is off | allowlist | on.
+      # An empty value means "the server's own default" (BotOptions.cs: mode off, banner on, allow suffices); the defaults live ONLY in the server.
+      # Engagement__AllowlistTelegramIds is a comma-separated list, empty = nobody.
+      Bot__InternalSecret: "${BOT_INTERNAL_SECRET:-}"
+      Bot__Username: "${BOT_USERNAME:-}"
+      Engagement__Mode: "${ENGAGEMENT_MODE:-}"
+      Engagement__AllowlistTelegramIds: "${ENGAGEMENT_ALLOWLIST:-}"
+      Engagement__BannerEnabled: "${ENGAGEMENT_BANNER_ENABLED:-}"
+      Engagement__AllowSuffices: "${ENGAGEMENT_ALLOW_SUFFICES:-}"
+    networks: [default, game_db]
+
+  # The Telegram bot (tools/telegram-bot): answers /start, /play, /help with the Play button. Long polling, so no port; it reaches
+  # api.telegram.org and, over the compose network, the game server (/internal/bot: it reports Starts and blocks). Same token as the server,
+  # from the publish run's environment. ONE poller per token: do not also run bot.mjs by hand.
+  bot:
+    image: webrpg-bot:release
+    restart: unless-stopped
+    environment:
+      Telegram__BotToken: "${TELEGRAM_BOT_TOKEN:-}"
+      Bot__InternalSecret: "${BOT_INTERNAL_SECRET:-}"
+      WEBRPG_SERVER_URL: "http://server:5000"
+    depends_on: [server]
+
+  client:
+    image: webrpg-client:release
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on: [server]
+
+networks:
+  game_db:
+    external: true
+    name: webmmorpg_default

@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/components/modal_window.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/modals/discovery_modal.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/toggle_strip.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/secondary_toggle_button.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/components/bars/exp_row.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://ui/components/log_card.tscn" id="6"]
+
+[node name="DiscoveryModal" instance=ExtResource("1")]
+script = ExtResource("2")
+title = "Журнал"
+window_width = 560.0
+
+[node name="Tabs" parent="VBox/Scroll/Body" instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BtnDiscoveries" parent="VBox/Scroll/Body/Tabs" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Открытия"
+
+[node name="BtnAchievements" parent="VBox/Scroll/Body/Tabs" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Достижения"
+
+[node name="Progress" parent="VBox/Scroll/Body" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="List" type="VBoxContainer" parent="VBox/Scroll/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SampleCard" parent="VBox/Scroll/Body/List" instance=ExtResource("6")]
+layout_mode = 2

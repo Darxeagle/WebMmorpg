@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "colors": [
+    {
+      "id": "meadow",
+      "label": "Meadow",
+      "color": "#6f8a51",
+      "note": "mid green: grass, lawns, common ground",
+      "feather": 96,
+      "edge": 0.38,
+      "shade": "Soft, wide edge. Build a meadow from 3-4 close greens (about 10% lightness apart) instead of one flat wash, a little darker toward forests. Stays at height 0 like ordinary ground."
+    },
+    {
+      "id": "dry_grass",
+      "label": "Dry grass",
+      "color": "#d4aa67",
+      "note": "straw yellow: dry grass, steppe, hay",
+      "feather": 96,
+      "edge": 0.42,
+      "shade": "Soft edge. Warm patches laid over meadow, one tone lighter in the middle than at the rim."
+    },
+    {
+      "id": "crop_green",
+      "label": "Green crop",
+      "color": "#648645",
+      "note": "fresh green: crops, young fields",
+      "feather": 48,
+      "edge": 0.5,
+      "shade": "Medium edge. Draw furrows as thin strips 10-30% darker than the field."
+    },
+    {
+      "id": "packed_earth",
+      "label": "Packed earth",
+      "color": "#93816a",
+      "note": "grey-brown: yards, trampled earth, bare ground",
+      "feather": 64,
+      "edge": 0.65,
+      "shade": "Medium edge with a visible darker rim; keep the worn centre a little lighter."
+    },
+    {
+      "id": "field_soil",
+      "label": "Field soil",
+      "color": "#be9f66",
+      "note": "warm tan: ploughed fields, furrows",
+      "feather": 64,
+      "edge": 0.65,
+      "shade": "Medium edge. Furrows as thin darker strips; ochre and tan fields side by side read well."
+    },
+    {
+      "id": "dirt_road",
+      "label": "Dirt road",
+      "color": "#c19667",
+      "note": "light brown: roads and paths",
+      "feather": 56,
+      "edge": 1.0,
+      "shade": "Strongest dark edge. Stack 2-3 washes: a wide darker one, a narrower lighter one on top. Roads stay lighter than the ground around them."
+    },
+    {
+      "id": "cobble",
+      "label": "Cobble",
+      "color": "#ad9f89",
+      "note": "warm grey: cobbled streets and squares",
+      "feather": 28,
+      "edge": 0.7,
+      "shade": "Firm edge with a dark pooled rim. One step lighter than the road it borders."
+    },
+    {
+      "id": "flagstone",
+      "label": "Flagstone",
+      "color": "#969086",
+      "note": "cool grey: flagstones, stone floors",
+      "feather": 28,
+      "edge": 0.28,
+      "shade": "Crisp, pale edge. Use one colour for neighbouring paving zones so seams disappear. Laid raised as rock or a cliff face (height +400..+800, a cool grey a little darker than this) it casts a shadow on the lower ground on its south-east side."
+    },
+    {
+      "id": "wood_planks",
+      "label": "Wood planks",
+      "color": "#815b3e",
+      "note": "dark brown: wooden floors, boards, docks",
+      "feather": 4,
+      "edge": 0.8,
+      "shade": "Crisp edge with a thin dark line (feather 4). Floors inside buildings."
+    },
+    {
+      "id": "leaf_litter",
+      "label": "Fallen leaves",
+      "color": "#62593b",
+      "note": "olive brown: forest floor, fallen leaves",
+      "feather": 96,
+      "edge": 0.45,
+      "shade": "Very soft. Mottle two browns, darker toward the trees."
+    },
+    {
+      "id": "undergrowth",
+      "label": "Undergrowth",
+      "color": "#263a1a",
+      "note": "very dark green: dense forest floor, shade",
+      "feather": 96,
+      "edge": 0.5,
+      "shade": "Very soft and darkest. Under forests and as 8-12 darker rings toward the territory edge."
+    },
+    {
+      "id": "pebble_bank",
+      "label": "Pebble bank",
+      "color": "#c1b294",
+      "note": "pale sandy grey: shores, gravel, beaches",
+      "feather": 40,
+      "edge": 0.55,
+      "shade": "Medium edge. A narrow band between water and meadow, lighter than the soil."
+    },
+    {
+      "id": "water",
+      "label": "Water",
+      "color": "#3f849e",
+      "note": "blue-teal: lakes, rivers, ponds",
+      "feather": 40,
+      "edge": 0.8,
+      "height": -200,
+      "shade": "Firm dark rim; a lighter strip in the middle reads as shallows, a darker one as deep water. Sunken (height -100..-300; -150..-300 for the sea): the inner edge on the light side (upper-left) is shaded, so the water reads as a basin. Keep every water zone of one body at the same colour, feather, edge, height and order so they merge into one region."
+    }
+  ],
+  "note": "Optional per-zone fields (colorZone, road): `feather` = softness / bleed width in px (0..255, 0 = crisp), `edge` = strength of the dark pigment pooled along the edge (0..1.2). Leave them out and the client uses the numbers of the nearest palette colour (see feather / edge here); set them to override. `shade` is advice in words. Relief (colorZone, road): `height` = centimetres above (> 0) or below (< 0) the ground, -2000..2000, default 0 (ground and meadow stay 0); a colour may list a recommended `height` here (water -200). A raised zone (a rock +200..+400, a cliff +600..+1000) casts a shadow whose shape is the blob itself on the lower ground to its south-east; a sunken zone (a descent, a pit, the sea -150..-300) is shaded inside on the side towards the light (upper-left). Zones are painted lowest first. Zones with the same colour, feather, edge, height and order merge into one watercolour region, so reuse one tuple for zones that should read as one. `order` = integer -1000..1000, default 0: it sorts zones of ONE height (a higher order lies on top); equal height and order fall back to the order the zones were added. Steps of 100-200 between terraces read well."
+}

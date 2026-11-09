@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "note": "The 9 archetype reference sheets: each is one of the owner's hero sheets in sources/heroes/ (2x2, facing right: idle, step, windup, strike). Words ported from RpgGodot backend/hero_forge/references.json (read-only). The sheet gives the new character its shape, pose staging, size and line weight; the text describes what the sheet shows so the prompt can say 'do not copy this'.",
+  "archetypes": [
+    {
+      "id": "human_warrior",
+      "sheet": "human_warrior_1.png",
+      "race": "human",
+      "class": "warrior",
+      "summary": "a sturdy human swordsman in quilted armour with a two-handed longsword",
+      "build": "medium-tall, solid and square-shouldered; a compact upright silhouette that gets longer only through the blade",
+      "look": "short orange hair, a quilted gambeson under a steel breastplate, a red scarf, leather gloves and bracers, brown trousers and boots",
+      "weapon": "a long two-handed steel sword, always held in both hands",
+      "fighting_style": "a plain, disciplined melee fighter: overhead cuts and committed thrusts, feet planted wide",
+      "poses": {
+        "idle": "wide guard stance, knees bent, the sword raised diagonally over the right shoulder with both hands",
+        "walk": "a stride forward, the sword carried low and angled across the body, torso upright",
+        "windup": "the sword lifted high, pointing straight up beside the head, feet wide apart, weight on the back leg",
+        "strike": "a deep lunge forward, both arms driving the sword out horizontally to the right: a very long reach, the blade far in front of the front foot"
+      },
+      "reach": "long: a horizontal blade in the strike",
+      "best_for": [
+        "armoured melee fighter",
+        "knight, soldier, guard, paladin, duelist with a single heavy blade",
+        "human or humanoid in practical armour",
+        "swords, long blades, maces and hammers held with two hands"
+      ],
+      "weapon_kinds": [
+        "sword",
+        "hammer"
+      ],
+      "not_for": "agile dual-wielders, huge brutes, anything ranged"
+    },
+    {
+      "id": "human_ranger",
+      "sheet": "human_ranger_1.png",
+      "race": "human",
+      "class": "ranger",
+      "summary": "a slim human gunslinger with a pair of flintlock pistols",
+      "build": "slender and long-legged, light and narrow; a thin silhouette with small props",
+      "look": "red ponytail, a loose white blouse with a strap harness, very long thigh-high boots",
+      "weapon": "two flintlock pistols, one in each hand (small, short weapons)",
+      "fighting_style": "a quick mid-range shooter: stands side-on, aims, fires; no big swings",
+      "poses": {
+        "idle": "relaxed side-on stance, one pistol lifted beside the shoulder pointing up and forward, the other hanging low at the hip",
+        "walk": "a walking step, the front arm holding a pistol out forward, the other pistol low behind",
+        "windup": "the front arm straight out aiming a pistol forward at chest height, the other pistol held low",
+        "strike": "both pistols raised and levelled: one aimed forward, the other higher; feet apart in a firm firing stance"
+      },
+      "reach": "short: pistols a bit more than an arm's length in front",
+      "best_for": [
+        "gunslinger, pirate, rogue with small firearms",
+        "slim, quick, light-armoured or unarmoured fighters",
+        "crossbow or hand-gun users, gadgeteers with small devices",
+        "dual small weapons used at range"
+      ],
+      "weapon_kinds": [
+        "gun",
+        "dagger",
+        "whip"
+      ],
+      "not_for": "heavy melee, large two-handed weapons, long spears and staves"
+    },
+    {
+      "id": "human_mage",
+      "sheet": "human_mage_1.png",
+      "race": "human",
+      "class": "mage",
+      "summary": "a slim human scholar-mage who casts from an open spellbook with her bare hand",
+      "build": "slender and upright, medium height; a compact silhouette with NO long weapon",
+      "look": "red hair in a feathered bun, round glasses, a burgundy waistcoat over a white shirt, brown shorts, striped stockings, a satchel belt",
+      "weapon": "a small open book held in one hand; the other hand casts bare, no staff at all",
+      "fighting_style": "a caster who gestures: reads, points, throws the spell from an open palm",
+      "poses": {
+        "idle": "standing tall, the book held open at shoulder height in one hand, the other hand open at the waist as if ready to gesture",
+        "walk": "a light step, the book raised close to the shoulder, the free arm swinging out",
+        "windup": "knees bent, the book pulled in against the body, the free hand raised beside the head gathering the spell",
+        "strike": "the casting arm thrust straight out forward with the palm open, the book held low in the other hand, a long diagonal lean"
+      },
+      "reach": "arm's length: the spell leaves the open hand",
+      "best_for": [
+        "scholar, alchemist, witch, bard-like caster with a hand-held focus (book, orb, lantern, instrument, wand, flask)",
+        "any caster who gestures instead of swinging a weapon",
+        "compact, human-sized humanoids"
+      ],
+      "weapon_kinds": [
+        "book",
+        "orb",
+        "wand",
+        "other"
+      ],
+      "not_for": "long staves or spears, melee brutes"
+    },
+    {
+      "id": "elf_warrior",
+      "sheet": "elf_warrior_1.png",
+      "race": "elf",
+      "class": "warrior",
+      "summary": "a light, agile elven duelist fighting with two swords",
+      "build": "slim and tall with very long legs, light and graceful; a wide, airy silhouette",
+      "look": "white hair in a bun, tanned skin, a chainmail vest over a white shirt, steel greaves and high boots, a hip belt",
+      "weapon": "two straight swords, one in each hand",
+      "fighting_style": "fast, acrobatic cuts and lunges with both blades, always moving; precision rather than weight",
+      "poses": {
+        "idle": "an upright stance with long legs apart, one sword raised overhead, the other pointing down and back",
+        "walk": "a graceful stride, both swords drawn, one angled forward and one trailing",
+        "windup": "a deep crouch, one sword lifted high overhead, the other held low across the body",
+        "strike": "a very wide low lunge, the front sword thrust out horizontally to the right, the other raised behind"
+      },
+      "reach": "long: a horizontal blade, plus a very wide stance",
+      "best_for": [
+        "duelist, fencer, assassin, acrobat, ninja, samurai with fast blades",
+        "two weapons or one light blade",
+        "slim agile characters who dodge and cut"
+      ],
+      "weapon_kinds": [
+        "sword",
+        "dagger"
+      ],
+      "not_for": "heavy armour, huge two-handed weapons, ranged attackers"
+    },
+    {
+      "id": "elf_ranger",
+      "sheet": "elf_ranger_1.png",
+      "race": "elf",
+      "class": "ranger",
+      "summary": "a slender elven archer with a tall longbow",
+      "build": "slim and tall, light; the silhouette is dominated by the big arc of the bow",
+      "look": "a high white ponytail, tanned skin, a brown bodice and white sleeves, a short teal skirt, blue leg wraps, a quiver",
+      "weapon": "a tall recurve longbow and arrows (the bow is as tall as she is)",
+      "fighting_style": "a patient long-range archer: draws, aims, looses",
+      "poses": {
+        "idle": "an easy stance, the bow held low at the side with an arrow in the other hand, the bow arcing wide",
+        "walk": "a walking step, the bow carried at the side, the quiver visible",
+        "windup": "the bow raised and drawn: both arms out in a line holding the nocked arrow, the bow standing upright",
+        "strike": "the full draw at its peak, torso twisted, the bow tilted up and back, just before releasing the arrow"
+      },
+      "reach": "very long: ranged, the arrow leaves from the front of the bow",
+      "best_for": [
+        "archer, hunter, scout, ranger with a bow",
+        "slim light characters at long range",
+        "crossbow-like or sling-like ranged weapons held out in front"
+      ],
+      "weapon_kinds": [
+        "bow"
+      ],
+      "not_for": "melee, casters, thrown axes"
+    },
+    {
+      "id": "elf_mage",
+      "sheet": "elf_mage_1.png",
+      "race": "elf",
+      "class": "mage",
+      "summary": "a tall elven martial caster in flowing robes with a crystal-tipped staff",
+      "build": "tall and lean; long robes and wide sleeves make a broad flowing silhouette, and the staff is longer than he is",
+      "look": "white hair in a top bun, tanned skin, a long turquoise coat with a white collar and wide sleeves, a white sash, dark baggy trousers",
+      "weapon": "a long wooden staff with a blue crystal head, held with one or two hands like a spear",
+      "fighting_style": "a disciplined staff fighter who channels magic through the crystal: sweeps and thrusts",
+      "poses": {
+        "idle": "a wide ready stance, the staff carried diagonally behind the body with the crystal near the hip",
+        "walk": "a stride forward, the staff held horizontally in front at waist height",
+        "windup": "a low lunge, the staff pulled level and extended forward in one hand, the other hand flared behind",
+        "strike": "a thrust forward and slightly up, the staff pointing diagonally ahead with the crystal blazing, the other arm swept back"
+      },
+      "reach": "long: a staff longer than the hero",
+      "best_for": [
+        "staff or wand mage, monk, priest, sage, druid",
+        "robed casters with a long focus",
+        "any character carrying a long staff, pole, crook or spear-like focus",
+        "elegant tall humanoids"
+      ],
+      "weapon_kinds": [
+        "staff",
+        "spear"
+      ],
+      "not_for": "armoured fighters, short or bare-handed casters"
+    },
+    {
+      "id": "orc_warrior",
+      "sheet": "orc_warrior_1.png",
+      "race": "orc",
+      "class": "warrior",
+      "summary": "a hulking shirtless orc brute with a huge double-bladed battle axe",
+      "build": "enormous and broad: massive shoulders and back, thick arms, a heavy bulky silhouette much wider than the others",
+      "look": "green dreadlocks and a green scarf, a bare muscular torso with a rope harness, baggy purple trousers, white bandaged shins, bare feet",
+      "weapon": "a giant two-handed battle axe with a wide double blade",
+      "fighting_style": "brutal, wide, committed swings; raw strength, no finesse",
+      "poses": {
+        "idle": "a wide low stance seen half from behind, the axe held across the body at hip height",
+        "walk": "a heavy stride, the axe carried low and forward in both hands",
+        "windup": "the axe heaved up over and behind the head with both arms, back arched, legs braced",
+        "strike": "a lunge forward, the axe swung down and out to the right in a wide arc, the blade far in front"
+      },
+      "reach": "long and wide: a big axe head in a sweeping arc",
+      "best_for": [
+        "barbarian, berserker, ogre, giant, gladiator, brute",
+        "huge two-handed axes, hammers, greatswords, clubs",
+        "very strong, heavy, bare-chested or lightly clad fighters"
+      ],
+      "weapon_kinds": [
+        "axe",
+        "hammer",
+        "fists"
+      ],
+      "not_for": "slim or agile characters, ranged attackers, casters"
+    },
+    {
+      "id": "orc_ranger",
+      "sheet": "orc_ranger_1.png",
+      "race": "orc",
+      "class": "ranger",
+      "summary": "a muscular orc hunter with a hatchet in each hand, throwing them",
+      "build": "broad and muscular but shorter-armed than the brute; a stocky, strong silhouette with small weapons",
+      "look": "a green braided topknot, a green scarf, a bare muscular torso with a rope harness, a purple kilt, leather bracers and boots",
+      "weapon": "two hatchets, one per hand (thrown or used at close range)",
+      "fighting_style": "a hunter who throws: winds up a hatchet overhead and hurls it, the second one ready in the other hand",
+      "poses": {
+        "idle": "a guarded, upright stance, both hatchets held up at chest height",
+        "walk": "a stride forward, one hatchet raised near the shoulder, the other hanging",
+        "windup": "one hatchet raised high overhead for the throw, the other low at the hip, weight back",
+        "strike": "a lunge forward with the throwing arm fully extended after the release, the other hatchet drawn back"
+      },
+      "reach": "medium: thrown tools; the arm extends forward",
+      "best_for": [
+        "hunter, trapper, pirate, tribal thrower, bounty hunter",
+        "dual hatchets, knives, throwing weapons, boomerangs, small tools thrown at range",
+        "muscular, rugged fighters who are not casters"
+      ],
+      "weapon_kinds": [
+        "thrown",
+        "axe",
+        "dagger"
+      ],
+      "not_for": "bows, very long weapons, spellcasters"
+    },
+    {
+      "id": "orc_mage",
+      "sheet": "orc_mage_1.png",
+      "race": "orc",
+      "class": "mage",
+      "summary": "a lithe tribal orc shaman with a very long spear-staff",
+      "build": "tall, slim and sinewy; a light, barefoot silhouette crossed by a spear that is taller than she is",
+      "look": "long green braids, a purple halter top and short skirt, bandage wraps up the legs, bare feet, tribal wraps and tokens",
+      "weapon": "a very long wooden spear with a leaf-shaped head, used as a shaman's staff",
+      "fighting_style": "a quick, low, lunging spear fighter who channels spirit magic through the point",
+      "poses": {
+        "idle": "an easy side-on stance, the spear held in one hand angled down behind her with the point rising ahead",
+        "walk": "a light barefoot step, the spear carried level in front",
+        "windup": "knees bent in a wide stance, the spear drawn back level, ready to thrust",
+        "strike": "a long low lunge, the spear driven straight forward to the right at hip height with the arm extended"
+      },
+      "reach": "very long: a spear much longer than the hero",
+      "best_for": [
+        "tribal or nature caster, shaman, witch doctor, druid with a spear or pole",
+        "light barefoot or lightly clad characters with a very long weapon",
+        "spear fighters, pole-arm users, javelin throwers"
+      ],
+      "weapon_kinds": [
+        "spear",
+        "staff"
+      ],
+      "not_for": "heavy armour, bare-handed casters, bows"
+    }
+  ]
+}

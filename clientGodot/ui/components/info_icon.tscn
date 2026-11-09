@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/info_icon.gd" id="1"]
+
+[node name="InfoIcon" type="PanelContainer"]
+custom_minimum_size = Vector2(15, 15)
+mouse_default_cursor_shape = 16
+theme_type_variation = &"InfoIcon"
+script = ExtResource("1")
+
+[node name="Glyph" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.83, 0.73, 0.42, 1)
+theme_override_font_sizes/font_size = 10
+text = "i"
+horizontal_alignment = 1
+vertical_alignment = 1

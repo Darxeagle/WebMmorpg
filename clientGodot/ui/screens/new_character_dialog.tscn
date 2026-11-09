@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/components/dialogs/dialog_card.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/screens/new_character_dialog.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/labeled_field.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/components/labels/error_label.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/primary_button.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/secondary_button.tscn" id="6"]
+
+[node name="NewCharacterDialog" instance=ExtResource("1")]
+script = ExtResource("2")
+title = "New Character"
+card_width = 320.0
+
+[node name="NewName" parent="Center/Panel/Content" index="1" instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Character Name"
+max_length = 16
+
+[node name="CreateError" parent="Center/Panel/Content" index="2" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/Content" index="3"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BtnCreate" parent="Center/Panel/Content/Buttons" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Create"
+
+[node name="BtnCancel" parent="Center/Panel/Content/Buttons" instance=ExtResource("6")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancel"

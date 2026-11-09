@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/ground_marker.gd" id="1"]
+[ext_resource type="Shader" path="res://src/world/shaders/ground_marker.gdshader" id="2"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_flat"]
+orientation = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_marker"]
+shader = ExtResource("2")
+
+[node name="GroundMarker" type="MeshInstance3D"]
+visible = false
+mesh = SubResource("QuadMesh_flat")
+material_override = SubResource("ShaderMaterial_marker")
+cast_shadow = 0
+script = ExtResource("1")

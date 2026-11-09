@@ -1,0 +1,11 @@
+{
+  "name": "map-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Toolkit for AI agents to design WebMmorpg maps at the data/polygon level (apply, validate, query, preview, compile, publish).",
+  "type": "module",
+  "scripts": {
+    "test": "node ../map-editor/node_modules/vitest/vitest.mjs run",
+    "map": "node bin/map-agent.mjs"
+  }
+}

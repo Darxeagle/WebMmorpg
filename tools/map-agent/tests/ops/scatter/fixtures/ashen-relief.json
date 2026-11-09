@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "map": "demo",
+  "label": "ashen relief (golden)",
+  "seed": 3,
+  "ops": [
+    { "op": "colorZone.add", "as": "wash", "name": "Ground wash", "shape": { "type": "territory" }, "color": "#6f8a45" },
+    { "op": "spawn.set", "as": "spawn", "at": [-150, 1380] },
+    { "op": "road.add", "as": "road-main", "name": "Main road", "path": [[-150, 1380], [-100, 700], [100, 100], [-300, -250], [-600, -900]], "width": 44, "color": "#b59b6a", "smooth": true },
+    { "op": "road.add", "as": "road-east", "name": "East road", "path": [[100, 100], [700, 80], [1400, 150], [1900, 100]], "width": 44, "color": "#b59b6a", "smooth": true },
+    { "op": "zone.add", "as": "camp-east", "name": "Ashen Camp East", "shape": { "type": "ragged", "of": { "type": "ellipse", "cx": 1300, "cy": 800, "rx": 200, "ry": 150 }, "amp": 18, "scale": 90, "seed": 4 } },
+    { "op": "zone.add", "as": "camp-west", "name": "Ashen Camp West", "shape": { "type": "ragged", "of": { "type": "ellipse", "cx": -1100, "cy": 200, "rx": 170, "ry": 150 }, "amp": 18, "scale": 90, "seed": 5 } },
+
+    { "op": "polygon.add", "as": "ring", "kind": "Cliff", "color": "#6a6054",
+      "shape": { "type": "arc", "at": [0, 150], "r": 800, "width": 150, "gates": [ { "cross": "@road-main" }, { "cross": "@road-east" }, { "deg": 220, "width": 120 } ], "seed": 5 } },
+    { "op": "polygon.add", "as": "crescent", "kind": "Cliff", "color": "#5f564b",
+      "shape": { "type": "arc", "at": [-950, -1000], "r": 430, "width": 120, "from": 190, "to": 340, "taper": 0.8, "seed": 6 } },
+    { "op": "polygon.add", "as": "spur", "kind": "Cliff", "color": "#6a6054",
+      "shape": { "type": "ridge", "path": [[-1850, -150], [-1500, 250], [-1250, 700], [-1250, 1100]], "width": 150, "waver": 0.4, "seed": 14 } },
+    { "op": "polygon.add", "as": "belt-nw", "kind": "Cliff", "color": "#5f564b",
+      "shape": { "type": "edgeBand", "depth": 110, "window": { "from": 205, "to": 265, "feather": 12 }, "seed": 7 } },
+    { "op": "polygon.add", "as": "belt-ne", "kind": "Cliff", "color": "#5f564b",
+      "shape": { "type": "edgeBand", "depth": 100, "window": { "from": 295, "to": 350, "feather": 12 }, "seed": 8 } },
+    { "op": "polygon.add", "as": "belt-s", "kind": "Cliff", "color": "#5f564b",
+      "shape": { "type": "edgeBand", "depth": 90, "window": { "at": [500, 1750], "radius": 800, "feather": 400 }, "seed": 9 } },
+    { "op": "polygon.add", "as": "tors", "kind": "Cliff", "color": "#6a6054",
+      "shape": { "type": "massif", "cx": 1000, "cy": 1250, "rx": 150, "ry": 110, "rot": -30, "satellites": 4, "seed": 12 } },
+
+    { "op": "scatter", "as": "boulders", "name": "Boulder {n}", "count": 110, "gap": 75,
+      "avoid": ["roads", "zones", "points"],
+      "density": { "noise": { "scale": 700, "seed": 3 } },
+      "templates": [
+        { "weight": 5, "kind": "polygon", "obstacleKind": "Rock", "shape": { "type": "blob", "rx": [26, 52], "ryK": [0.6, 0.9], "rot": "any", "roughness": 0.35, "octaves": 3, "n": 20 }, "color": ["#6a6054", "#5f564b", "#756b5e"] },
+        { "weight": 1, "kind": "polygon", "obstacleKind": "Rock", "shape": { "type": "massif", "rx": [70, 110], "ry": [50, 80], "rot": "any", "satellites": 3 }, "color": { "base": "#6a6054", "variants": 3 } }
+      ] },
+    { "op": "scatter", "as": "canopy", "name": "Canopy shade {n}", "count": 70, "order": { "above": "@wash" }, "edgeMargin": 60,
+      "avoid": [ { "class": "roads", "margin": 30 } ],
+      "density": { "noise": { "scale": 600, "seed": 9 } },
+      "template": { "kind": "colorZone", "shape": { "type": "blob", "rx": [50, 110], "ryK": [0.6, 0.95], "rot": "any", "roughness": 0.38, "n": 22 }, "color": ["#4b6a2f", "#3f5e28", "#557435"], "colorBy": "noise" } }
+  ]
+}

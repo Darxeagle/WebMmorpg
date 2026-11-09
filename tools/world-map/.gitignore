@@ -1,0 +1,2 @@
+# Worlds hold generated pictures (tens of MB): not committed by default. Commit a finished world on purpose with `git add -f tools/world-map/worlds/<id>`.
+worlds/

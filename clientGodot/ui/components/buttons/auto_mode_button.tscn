@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/components/buttons/menu_toggle_button.tscn" id="1"]
+
+[node name="AutoModeButton" instance=ExtResource("1")]
+custom_minimum_size = Vector2(140, 56)
+focus_mode = 0
+theme_type_variation = &"AutoModeToggle"
+toggle_mode = true
+text = "Auto mode"

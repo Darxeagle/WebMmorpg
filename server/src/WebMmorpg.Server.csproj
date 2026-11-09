@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>WebMmorpg.Server</RootNamespace>
+    <!-- `dotnet user-secrets set "Telegram:BotToken" "<token>"` (run in this folder) stores the Telegram bot token outside the repo. -->
+    <UserSecretsId>webmmorpg-server-1d6f3a52-7c0e-4b8a-9e41-5a3f2b7d9c10</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.6" />
+    <PackageReference Include="NetTopologySuite" Version="2.6.0" />
+    <PackageReference Include="NetTopologySuite.IO.GeoJSON" Version="4.0.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.6" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.3.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.6">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\GameData.Contracts\GameData.Contracts.csproj" />
+    <ProjectReference Include="..\..\shared\BattleSystem\BattleSystem.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Data\config\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <!-- Map sources live in shared/maps/ (see MapData.cs) and are read from there directly at
+       ContentRootPath-relative runtime paths, not copied into this project's own output — they're
+       shared with the editor and (eventually) a compiled client artifact, not server-owned data.
+       A real `dotnet publish` deployment would need to ship shared/maps alongside the server output
+       separately; there's no publish pipeline yet, so that's not wired up here. -->
+
+
+</Project>

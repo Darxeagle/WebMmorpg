@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/components/modal_window.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/modals/craft_modal.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/list_row.tscn" id="3"]
+
+[node name="CraftModal" instance=ExtResource("1")]
+script = ExtResource("2")
+title = "Crafting"
+
+[node name="RecipeList" type="VBoxContainer" parent="VBox/Scroll/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SampleRecipeRow" parent="VBox/Scroll/Body/RecipeList" instance=ExtResource("3")]
+layout_mode = 2

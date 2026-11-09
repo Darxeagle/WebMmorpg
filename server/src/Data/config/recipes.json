@@ -1,0 +1,123 @@
+[
+  {
+    "TemplateId": 2000001,
+    "Name": "Wooden Shield",
+    "ResultItemTemplateId": 2000012,
+    "OreCost": 0,
+    "CoalCost": 0,
+    "CraftMs": 0,
+    "Ingredients": "2000014:6",
+    "StationNpcTemplateId": 2000006,
+    "MinLevel": 0
+  },
+  {
+    "TemplateId": 2000002,
+    "Name": "Iron Helmet",
+    "ResultItemTemplateId": 2000013,
+    "OreCost": 0,
+    "CoalCost": 0,
+    "CraftMs": 0,
+    "Ingredients": "2000015:5,2000016:3",
+    "StationNpcTemplateId": 2000006,
+    "MinLevel": 7
+  },
+  {
+    "TemplateId": 2000003,
+    "Name": "Iron Sword",
+    "ResultItemTemplateId": 2000005,
+    "OreCost": 0,
+    "CoalCost": 0,
+    "CraftMs": 0,
+    "Ingredients": "2000015:3,2000016:1,2000014:2",
+    "StationNpcTemplateId": 2000006,
+    "MinLevel": 5
+  },
+  {
+    "TemplateId": 2000004,
+    "Name": "Warden\u0027s Draught",
+    "ResultItemTemplateId": 2000043,
+    "OreCost": 0,
+    "CoalCost": 0,
+    "CraftMs": 0,
+    "Ingredients": "2000040:2",
+    "StationNpcTemplateId": 2000016,
+    "MinLevel": 6
+  },
+  {
+    "TemplateId": 2000005,
+    "Name": "Watchfire Mantle",
+    "ResultItemTemplateId": 2000042,
+    "OreCost": 0,
+    "CoalCost": 0,
+    "CraftMs": 0,
+    "Ingredients": "2000040:10",
+    "StationNpcTemplateId": 2000016,
+    "MinLevel": 8
+  },
+  {
+    "TemplateId": 2000006,
+    "Name": "Warden\u0027s Falchion",
+    "ResultItemTemplateId": 2000041,
+    "OreCost": 0,
+    "CoalCost": 0,
+    "CraftMs": 0,
+    "Ingredients": "2000040:14",
+    "StationNpcTemplateId": 2000016,
+    "MinLevel": 8
+  },
+  {
+    "TemplateId": 2000007,
+    "Name": "Copper Buckler",
+    "ResultItemTemplateId": 2000077,
+    "OreCost": 0,
+    "CoalCost": 0,
+    "CraftMs": 0,
+    "Ingredients": "2000062:4,2000014:2",
+    "StationNpcTemplateId": 2000006,
+    "MinLevel": 6
+  },
+  {
+    "TemplateId": 2000008,
+    "Name": "Silver-Edged Sword",
+    "ResultItemTemplateId": 2000078,
+    "OreCost": 0,
+    "CoalCost": 0,
+    "CraftMs": 0,
+    "Ingredients": "2000015:3,2000063:4,2000016:2",
+    "StationNpcTemplateId": 2000006,
+    "MinLevel": 9
+  },
+  {
+    "TemplateId": 2000009,
+    "Name": "Jeweled Helm",
+    "ResultItemTemplateId": 2000079,
+    "OreCost": 0,
+    "CoalCost": 0,
+    "CraftMs": 0,
+    "Ingredients": "2000015:6,2000064:2,2000016:3",
+    "StationNpcTemplateId": 2000006,
+    "MinLevel": 10
+  },
+  {
+    "TemplateId": 2000010,
+    "Name": "Quilted Wool Coat",
+    "ResultItemTemplateId": 2000080,
+    "OreCost": 0,
+    "CoalCost": 0,
+    "CraftMs": 0,
+    "Ingredients": "2000054:8,2000053:2",
+    "StationNpcTemplateId": 2000007,
+    "MinLevel": 5
+  },
+  {
+    "TemplateId": 2000011,
+    "Name": "Honey Salve",
+    "ResultItemTemplateId": 2000081,
+    "OreCost": 0,
+    "CoalCost": 0,
+    "CraftMs": 0,
+    "Ingredients": "2000052:2,2000053:1",
+    "StationNpcTemplateId": 2000007,
+    "MinLevel": 7
+  }
+]

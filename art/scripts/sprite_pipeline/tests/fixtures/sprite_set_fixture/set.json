@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "id": "synthetic_hero",
+  "scale": 1.0,
+  "cell": [128, 112],
+  "pivot": [64, 104],
+  "pick": [-10, 0, 20, 59],
+  "plate_height": 56,
+  "footprint": 8,
+  "face": {
+    "stored": ["S", "SE", "E", "NE", "N"],
+    "mirror": {
+      "SW": "SE",
+      "W": "E",
+      "NW": "NE"
+    }
+  },
+  "sheets": [
+    {
+      "file": "synthetic_hero.da02aca6.png",
+      "size": [768, 560],
+      "poses": ["idle", "step_a", "step_b", "windup", "strike", "hit"]
+    }
+  ],
+  "clips": {
+    "idle": {
+      "frames": ["idle"],
+      "fps": 1,
+      "loop": true
+    },
+    "walk": {
+      "frames": ["step_a", "idle", "step_b", "idle"],
+      "fps": 8,
+      "loop": true,
+      "ref_speed": 55
+    },
+    "attack": {
+      "frames": ["windup", "strike"],
+      "fps": 10,
+      "loop": false,
+      "strike": 1
+    },
+    "hit": {
+      "frames": ["hit"],
+      "fps": 6,
+      "loop": false
+    }
+  },
+  "skills": {
+    "default": "attack",
+    "class": {},
+    "skill": {}
+  },
+  "motion": {
+    "idle_bob_px": 1.0,
+    "idle_bob_hz": 0.7,
+    "walk_bob_px": 3.0
+  },
+  "meta": {
+    "master": "art/sprites/masters/synthetic_hero/master.json",
+    "master_sha256": "5a46c4dfb8b62519d0896005ff2f39d50282fd0bbd1cb86e2f20af92a7e22aa6",
+    "k": 2,
+    "generator": "synthetic",
+    "quality": "none",
+    "pipeline": "sprite_pipeline 1"
+  }
+}

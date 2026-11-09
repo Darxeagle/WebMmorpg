@@ -1,0 +1,115 @@
+{
+  "seed": 52,
+  "cellSize": 6000,
+  "locations": [
+    {
+      "id": "0957ed92-6611-4e86-a89f-c36446a67b68",
+      "name": "Hearthfield"
+    }
+  ],
+  "assignments": {
+    "0": "0957ed92-6611-4e86-a89f-c36446a67b68",
+    "1": "0957ed92-6611-4e86-a89f-c36446a67b68",
+    "2": "0957ed92-6611-4e86-a89f-c36446a67b68"
+  },
+  "zones": {
+    "0": {
+      "type": "city",
+      "city": {
+        "name": "Dion Town",
+        "wallDistances": [
+          520,
+          480,
+          560,
+          500,
+          470,
+          540
+        ],
+        "wallThickness": 30,
+        "wallColor": "#8a8a8a",
+        "gateEdges": [
+          1,
+          4
+        ],
+        "gateWidth": 200,
+        "towers": true,
+        "houseDistance": 300,
+        "houseSize": 220,
+        "plazaSize": 320,
+        "plazaColor": "#d8c398",
+        "plazaPavementColor": "#c9b380",
+        "outskirtsColor": "#4a6b3d",
+        "buildings": {
+          "builder_house": 2,
+          "hunter_house": 2,
+          "elder_house": 1
+        }
+      }
+    },
+    "1": {
+      "type": "city",
+      "city": {
+        "name": "Alderguard Outpost",
+        "wallDistances": [
+          560,
+          520,
+          500,
+          540,
+          480,
+          510
+        ],
+        "wallThickness": 30,
+        "wallColor": "#6f6f6f",
+        "gateEdges": [
+          0,
+          3
+        ],
+        "gateWidth": 200,
+        "towers": true,
+        "houseDistance": 300,
+        "houseSize": 220,
+        "plazaSize": 320,
+        "plazaColor": "#c8b98a",
+        "plazaPavementColor": "#b8a97a",
+        "outskirtsColor": "#3d5a2f",
+        "buildings": {
+          "ranger_house": 1,
+          "trapper_house": 2,
+          "guard_house": 2
+        }
+      }
+    },
+    "2": {
+      "type": "city",
+      "city": {
+        "name": "Black Spire",
+        "wallDistances": [
+          500,
+          470,
+          520,
+          490,
+          460,
+          500
+        ],
+        "wallThickness": 35,
+        "wallColor": "#555560",
+        "gateEdges": [
+          4
+        ],
+        "gateWidth": 220,
+        "towers": true,
+        "houseDistance": 280,
+        "houseSize": 220,
+        "plazaSize": 320,
+        "plazaColor": "#9a9aa4",
+        "plazaPavementColor": "#7f7f8a",
+        "outskirtsColor": "#40403a",
+        "buildings": {
+          "scout_house": 1,
+          "smuggler_house": 1,
+          "garrison_house": 3
+        }
+      }
+    }
+  }
+}

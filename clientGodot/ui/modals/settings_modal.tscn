@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/components/modal_window.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/modals/settings_modal.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/secondary_toggle_button.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/components/skill_check_row.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/secondary_button.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://ui/components/toggle_strip.tscn" id="7"]
+
+[node name="SettingsModal" instance=ExtResource("1")]
+script = ExtResource("2")
+title = "Settings"
+window_width = 520.0
+
+[node name="ControlsHeader" type="Label" parent="VBox/Scroll/Body"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "Controls"
+
+[node name="SchemeRow" parent="VBox/Scroll/Body" instance=ExtResource("7")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BtnMouse" parent="VBox/Scroll/Body/SchemeRow" instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Mouse"
+
+[node name="BtnJoystick" parent="VBox/Scroll/Body/SchemeRow" instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Joystick"
+
+[node name="SchemeHint" type="Label" parent="VBox/Scroll/Body"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Mouse: click to select, right-click to move and act. Joystick: an on-screen stick, the Auto-attack and Auto-battle buttons, and WASD or the arrow keys to steer."
+autowrap_mode = 3
+
+[node name="Separator" type="HSeparator" parent="VBox/Scroll/Body"]
+layout_mode = 2
+
+[node name="SkillsHeader" type="Label" parent="VBox/Scroll/Body"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "Auto-battle skills"
+
+[node name="SkillsHint" type="Label" parent="VBox/Scroll/Body"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Tick the skills Auto-battle may cast, in slot order, whenever they are ready. With none ticked it only attacks. Runs on the server and keeps going while you are offline."
+autowrap_mode = 3
+
+[node name="SkillList" type="VBoxContainer" parent="VBox/Scroll/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="SampleRow" parent="VBox/Scroll/Body/SkillList" instance=ExtResource("5")]
+layout_mode = 2
+
+[node name="HintsSeparator" type="HSeparator" parent="VBox/Scroll/Body"]
+layout_mode = 2
+
+[node name="HintsHeader" type="Label" parent="VBox/Scroll/Body"]
+layout_mode = 2
+theme_type_variation = &"SubHeader"
+text = "Подсказки"
+
+[node name="HintsNote" type="Label" parent="VBox/Scroll/Body"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Короткие советы появляются по одному, пока вы осваиваетесь, и каждый — только один раз."
+autowrap_mode = 3
+
+[node name="ShowHintsRow" parent="VBox/Scroll/Body" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Показывать подсказки"
+button_pressed = true
+
+[node name="BtnResetHints" parent="VBox/Scroll/Body" instance=ExtResource("6")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Сбросить подсказки"

@@ -1,0 +1,5 @@
+{
+  "1": { "class_type": "LoadImage", "_meta": { "title": "decor cut-out 2026-10-19: decor_lib.cutout fills <input> (the raw 1024 uploaded to ComfyUI's input folder as decor_<name>.png) and <name>; BiRefNet_toonout (ComfyUI-RMBG), Alpha output, no mask offset/blur, no refine (report 03 section 3.1)" }, "inputs": { "image": "<input>" } },
+  "2": { "class_type": "BiRefNetRMBG", "inputs": { "image": ["1", 0], "model": "BiRefNet_toonout", "background": "Alpha", "mask_blur": 0, "mask_offset": 0, "invert_output": false, "refine_foreground": false, "background_color": "#222222" } },
+  "3": { "class_type": "SaveImage", "inputs": { "images": ["2", 0], "filename_prefix": "decor_cut_<name>" } }
+}

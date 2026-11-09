@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/skill_check_row.gd" id="1"]
+
+[node name="SkillCheckRow" type="CheckBox"]
+custom_minimum_size = Vector2(0, 34)
+text = "Fireball"
+script = ExtResource("1")

@@ -1,0 +1,11 @@
+{
+  "1": { "class_type": "UNETLoader", "inputs": { "unet_name": "z_image_turbo_bf16.safetensors", "weight_dtype": "default" } },
+  "2": { "class_type": "CLIPLoader", "inputs": { "clip_name": "qwen_3_4b.safetensors", "type": "qwen_image" } },
+  "3": { "class_type": "VAELoader", "inputs": { "vae_name": "z-image-ae.safetensors" } },
+  "4": { "class_type": "TextEncodeZImageOmni", "inputs": { "clip": ["2", 0], "prompt": "Full-body board-game token illustration of a <CHARACTER>, in the style of Final Fantasy and Lineage 2 JRPG concept art, semi-realistic anime character design, normal heroic body proportions (not chibi, not big head), detailed elegant armor/costume design, dynamic standing pose, front-facing, painterly anime line art, thick clean black ink outline traced around the entire silhouette like a die-cut cardboard cutout sticker, rich detailed flat-cel shading, isolated on plain flat white background, centered, no scenery, no shadow, no photorealistic rendering, no 3D render, sharp clean linework, game map token icon", "auto_resize_images": true } },
+  "5": { "class_type": "TextEncodeZImageOmni", "inputs": { "clip": ["2", 0], "prompt": "", "auto_resize_images": true } },
+  "6": { "class_type": "EmptyLatentImage", "inputs": { "width": 832, "height": 1216, "batch_size": 1 } },
+  "7": { "class_type": "KSampler", "inputs": { "model": ["1", 0], "positive": ["4", 0], "negative": ["5", 0], "latent_image": ["6", 0], "seed": 123456, "steps": 10, "cfg": 1, "sampler_name": "dpmpp_sde", "scheduler": "beta", "denoise": 1 } },
+  "8": { "class_type": "VAEDecode", "inputs": { "samples": ["7", 0], "vae": ["3", 0] } },
+  "9": { "class_type": "SaveImage", "inputs": { "images": ["8", 0], "filename_prefix": "token_<name>_ff_l2" } }
+}

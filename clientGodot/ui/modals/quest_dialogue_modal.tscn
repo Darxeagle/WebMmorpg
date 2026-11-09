@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/components/modal_window.tscn" id="1"]
+[ext_resource type="Script" path="res://ui/modals/quest_dialogue_modal.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/bars/stat_bar.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/secondary_button.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/components/buttons/danger_button.tscn" id="5"]
+
+[node name="QuestDialogueModal" instance=ExtResource("1")]
+custom_minimum_size = Vector2(800, 0)
+script = ExtResource("2")
+title = "NPC"
+window_width = 800.0
+max_height_ratio = 0.92
+
+[node name="Hero" type="VBoxContainer" parent="VBox/Scroll/Body" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Image" type="TextureRect" parent="VBox/Scroll/Body/Hero"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 280)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="QuestName" type="Label" parent="VBox/Scroll/Body/Hero"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"QuestOfferName"
+text = "Keltir Hunt"
+
+[node name="Tag" type="Label" parent="VBox/Scroll/Body/Hero"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Повторяемое"
+
+[node name="Objective" type="Label" parent="VBox/Scroll/Body/Hero"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"QuestOfferObjective"
+text = "Kill: Keltir"
+
+[node name="FlavorText" type="Label" parent="VBox/Scroll/Body/Hero"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"QuestFlavor"
+text = "The keltir came down from the ridge at dusk, and they haven't stopped since."
+autowrap_mode = 3
+
+[node name="Desc" type="Label" parent="VBox/Scroll/Body/Hero"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"QuestOfferDesc"
+text = "Thin out the keltir pack to the east of the village."
+autowrap_mode = 3
+
+[node name="Progress" type="VBoxContainer" parent="VBox/Scroll/Body/Hero"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ProgressLabel" type="Label" parent="VBox/Scroll/Body/Hero/Progress"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "1/3"
+
+[node name="ProgressBar" parent="VBox/Scroll/Body/Hero/Progress" instance=ExtResource("3")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+theme_type_variation = &"QuestProgressBar"
+value = 0.33
+
+[node name="ReportHint" type="Label" parent="VBox/Scroll/Body/Hero"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Report to Weaver Edda"
+autowrap_mode = 3
+
+[node name="RewardLine" type="HSeparator" parent="VBox/Scroll/Body/Hero"]
+layout_mode = 2
+theme_type_variation = &"DimSeparator"
+
+[node name="Reward" type="Label" parent="VBox/Scroll/Body/Hero"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"QuestOfferReward"
+text = "Reward: 50 exp, 20 gold"
+
+[node name="ActionsLine" type="HSeparator" parent="VBox/Scroll/Body/Hero"]
+layout_mode = 2
+
+[node name="Actions" type="VBoxContainer" parent="VBox/Scroll/Body/Hero"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AcceptButton" parent="VBox/Scroll/Body/Hero/Actions" instance=ExtResource("4")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Accept"
+
+[node name="AbandonButton" parent="VBox/Scroll/Body/Hero/Actions" instance=ExtResource("5")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Abandon"

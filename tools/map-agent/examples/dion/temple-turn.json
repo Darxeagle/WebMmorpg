@@ -1,0 +1,1 @@
+{"version":1,"map":"dion_world","label":"temple-turn","ops":[{"op":"shape.rotate","target":"@temple","deg":6,"pivot":[-1616,-1385]}]}

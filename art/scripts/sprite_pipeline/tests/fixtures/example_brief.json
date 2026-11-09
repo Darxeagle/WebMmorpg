@@ -1,0 +1,27 @@
+{
+  "id": "example",
+  "name": "Example Knight",
+  "character": "a broad-shouldered human knight in battered light-grey steel plate armour over a deep red tabard with a clean white cross, an open-faced steel helm with a short red plume, black leather gloves and tall black boots, a brown cloak clasped at the left shoulder and a round steel shield with a gold boss strapped to the left forearm. Short brown hair, a trimmed beard and a calm, stern face. He fights with a one-handed longsword gripped in his right hand.",
+  "archetype": "human_warrior",
+  "palette": {
+    "colours": {
+      "armour": "#9aa4b0",
+      "tabard": "#a3202a",
+      "plume": "#c8352f",
+      "cloak": "#6b4a2b",
+      "gold": "#d8a928",
+      "leather": "#2a2420"
+    },
+    "notes": "The steel is a cool light grey, the tabard a saturated deep red, the gold a warm yellow; the cloak is plain brown."
+  },
+  "weapon": {
+    "hand": "right",
+    "kind": "longsword",
+    "note": "The round shield stays strapped to the LEFT forearm in every cell."
+  },
+  "poses": {
+    "windup": "attack frame 1, the wind-up: knees bent, weight on the back leg, the sword arm drawn back behind the shoulder, the shield held up in front of the chest",
+    "strike": "attack frame 2, the strike: a deep lunge forward, the sword arm thrust far out in front with the blade at its tip, the shield pulled back, the cloak flaring behind"
+  },
+  "key_colour": "cyan"
+}

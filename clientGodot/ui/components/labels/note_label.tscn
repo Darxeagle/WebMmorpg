@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/labels/note_label.gd" id="1"]
+
+[node name="NoteLabel" type="Label"]
+theme_type_variation = &"DimLabel"
+text = "Nothing here"
+autowrap_mode = 3
+script = ExtResource("1")

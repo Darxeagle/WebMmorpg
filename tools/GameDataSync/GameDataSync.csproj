@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\GameData.Contracts\GameData.Contracts.csproj" />
+    <!-- ReadEquipment deserializes the Equipment tab's Stats JSON column directly into the engine's own Stats struct. -->
+    <ProjectReference Include="..\..\shared\BattleSystem\BattleSystem.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\SheetRows.cs" Link="Shared\SheetRows.cs" />
+    <Compile Include="..\LocationSync\SheetIo.cs" Link="Shared\SheetIo.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Apis.Sheets.v4" Version="1.75.0.4178" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="service-account.json" Condition="Exists('service-account.json')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

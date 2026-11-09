@@ -1,0 +1,8 @@
+{
+  "generatedAtUtc": "2026-11-06T10:00:00Z",
+  "now": { "contacts": 120, "reachable": 45, "reachableByAllow": 30, "reachableByStart": 15, "notReachable": 75, "blocked": 3, "muted": 1 },
+  "days": [
+    { "date": "2026-11-04", "logins": 40, "loginsWithoutWriteAccess": 25, "firstLoginsWithoutWriteAccess": 12, "cohortReachableNow": 4, "cohortStillNot": 8, "becameReachable": 3, "becameReachableByAllow": 2, "becameReachableByStart": 1, "blocked": 0 },
+    { "date": "2026-11-05", "logins": 128, "loginsWithoutWriteAccess": 90, "firstLoginsWithoutWriteAccess": 31, "cohortReachableNow": 7, "cohortStillNot": 24, "becameReachable": 9, "becameReachableByAllow": 6, "becameReachableByStart": 3, "blocked": 2 }
+  ]
+}

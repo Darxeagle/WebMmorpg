@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/components/buttons/app_button.tscn" id="1"]
+
+[node name="MenuToggleButton" instance=ExtResource("1")]
+custom_minimum_size = Vector2(40, 40)
+theme_type_variation = &"MenuToggle"
+text = "☰"

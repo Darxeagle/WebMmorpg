@@ -1,0 +1,137 @@
+{
+  "assets_root": "D:/Projects/Claude/assets/3d_animation_packs",
+  "bodies": {
+    "mannequin": "pack_ual1/x/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+    "mannequin_f": "pack_ual2/x/Universal Animation Library 2[Standard]/Female Mannequin/Unreal-Godot/Mannequin_F.glb",
+    "superhero_m": "pack_base_characters/x/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf",
+    "superhero_f": "pack_base_characters/x/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.gltf"
+  },
+  "animation_files": [
+    "pack_ual1/x/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+    "pack_ual2/x/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb"
+  ],
+  "body": "mannequin",
+  "body_color": [
+    0.62,
+    0.64,
+    0.68
+  ],
+  "prop_colors": {
+    "blade": [
+      0.85,
+      0.85,
+      0.9
+    ],
+    "grip": [
+      0.35,
+      0.22,
+      0.12
+    ]
+  },
+  "cell": 704,
+  "dirs": [
+    "S",
+    "E",
+    "N"
+  ],
+  "camera": {
+    "elevation": 25.0,
+    "ortho_scale": 2.6,
+    "target_z": 0.85
+  },
+  "sword": {
+    "blade_len": 0.85,
+    "scabbard": false,
+    "hand_offset": {
+      "fist": true,
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rot": [
+        90.0,
+        0.0,
+        0.0
+      ],
+      "shift": 0.04
+    },
+    "hip_offset": {
+      "loc": [
+        0.19,
+        0.06,
+        0.0
+      ],
+      "rot": [
+        -153.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "poses": {
+    "idle": {
+      "retarget": {
+        "source": "kaykit",
+        "action": "Idle_A",
+        "frame": 0
+      },
+      "sword": "drawn"
+    },
+    "walk": {
+      "action": "Walk_Loop",
+      "frame": 0,
+      "sword": "drawn",
+      "arms_from": {
+        "source": "kaykit",
+        "action": "Idle_A",
+        "frame": 0
+      }
+    },
+    "windup": {
+      "retarget": {
+        "source": "kaykit",
+        "action": "Melee_1H_Attack_Chop",
+        "frame": 9
+      },
+      "sword": "drawn"
+    },
+    "strike": {
+      "retarget": {
+        "source": "kaykit",
+        "action": "Melee_1H_Attack_Chop",
+        "frame": 15
+      },
+      "sword": "drawn",
+      "by_dir": {
+        "S": {
+          "retarget": {
+            "source": "kaykit",
+            "action": "Melee_1H_Attack_Slice_Horizontal",
+            "frame": 12
+          }
+        },
+        "N": {
+          "retarget": {
+            "source": "kaykit",
+            "action": "Melee_1H_Attack_Slice_Horizontal",
+            "frame": 12
+          }
+        }
+      }
+    }
+  },
+  "retarget_sources": {
+    "kaykit": {
+      "file": "pack_kaykit_anims/x/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_CombatMelee.glb",
+      "extra_files": [
+        "pack_kaykit_anims/x/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+        "pack_kaykit_anims/x/KayKit_Character_Animations_1.1/Animations/gltf/Rig_Medium/Rig_Medium_MovementBasic.glb"
+      ],
+      "fingers_from": {
+        "action": "Sword_Regular_A",
+        "frame": 0
+      }
+    }
+  }
+}
