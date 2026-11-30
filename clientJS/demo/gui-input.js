@@ -3,6 +3,8 @@
 // stick (drives the camera), and the on-screen keyboard that opens for every field. The physical keyboard works too (Enter focuses the chat).
 // Query: ?perf=1 (overlay), &n=<sprites>, &scale=<render resolution>, &stick=0 (start without the joystick scheme).
 import { initPerf, perf } from '../src/perf/perf.js';
+import { initLocale } from '../src/i18n/index.js';
+import localeLoaders from '../src/i18n/loaders.js';
 import { Camera } from '../src/world/camera.js';
 import { createViewport } from '../src/ui/viewport.js';
 import { Emitter } from '../src/core/emitter.js';
@@ -43,6 +45,7 @@ class FakeControls extends Emitter {
 }
 
 async function main() {
+    await initLocale({ win: window, loaders: localeLoaders, markMissing: true }); // the texts of the gui come from locales/ui.csv; ?lang=xx shows the pseudo-language
     const { createWorldRenderer, createDrawList, resetDrawList } = await import('../src/render/index.js');
     const gui = await import('../src/gui/index.js');
     const { createGui, Panel, Label, Button, Flow, theme } = gui;

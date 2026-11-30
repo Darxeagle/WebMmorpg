@@ -26,6 +26,7 @@ export async function startStubGameServer({ secret = STUB_SECRET, stats = sample
   let echoInError = false;
   let createHeroAnswer = (body) => ({ ...sampleCreateHero.created, heroName: body.name }); // the hero is made with the name that was sent
   let nameOptionsAnswer = sampleNameOptions.options;
+  let startedAnswer = (body) => ({ reachable: false, firstStart: true, canCreate: false }); // the shape of docs/PROTOCOL.md; a stub for a server that lets nobody create a hero
   const server = createServer(async (req, res) => {
     let raw = '';
     for await (const chunk of req) raw += chunk;
@@ -38,7 +39,7 @@ export async function startStubGameServer({ secret = STUB_SECRET, stats = sample
     if (given !== secret) return reply(401, { error: echoInError ? `unauthorized ${given}` : 'unauthorized' });
     const failure = failures.findIndex((f) => !f.path || f.path === url.pathname);
     if (failure >= 0) return reply(failures.splice(failure, 1)[0].status, { error: 'server_busy' });
-    if (req.method === 'POST' && url.pathname === '/internal/bot/started') return reply(200, { reachable: false, firstStart: true });
+    if (req.method === 'POST' && url.pathname === '/internal/bot/started') return reply(200, typeof startedAnswer === 'function' ? await startedAnswer(record.body) : startedAnswer);
     if (req.method === 'POST' && url.pathname === '/internal/bot/blocked') return reply(200, { ok: true });
     if (req.method === 'GET' && url.pathname === '/internal/bot/stats') return reply(200, stats);
     if (req.method === 'GET' && url.pathname === '/internal/bot/due') return reply(200, dueAnswers.shift() ?? { messages: [], pollAfterSeconds: sampleDue.pollAfterSeconds });
@@ -69,6 +70,8 @@ export async function startStubGameServer({ secret = STUB_SECRET, stats = sample
     setCreateHeroAnswer: (answer) => { createHeroAnswer = answer; },
     /** what POST /internal/bot/name-options answers from now on (default: three names, sampleNameOptions.options): a body, or an (async) function of the request body that returns one */
     setNameOptionsAnswer: (answer) => { nameOptionsAnswer = answer; },
+    /** what POST /internal/bot/started answers from now on (default: {reachable: false, firstStart: true, canCreate: false}): a body, or an (async) function of the request body that returns one (to hold the answer back) */
+    setStartedAnswer: (answer) => { startedAnswer = answer; },
     /** the server's 401 body repeats the secret it was given (a hostile or sloppy server) */
     echoSecretInErrors: () => { echoInError = true; },
     /** resolves once `count` requests to `path` were made */

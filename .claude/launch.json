@@ -1,0 +1,78 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "server",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "server/src"
+      ],
+      "port": 5000,
+      "autoPort": false
+    },
+    {
+      "name": "server-https",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "server/src",
+        "--",
+        "--urls",
+        "http://0.0.0.0:5000;https://0.0.0.0:5443",
+        "--Kestrel:Certificates:Default:Path=C:/Projects/WebMmorpgGodot_worktrees/walled-town/clientGodot/build/certs/dev.pfx",
+        "--Kestrel:Certificates:Default:Password=webrpg-dev"
+      ],
+      "port": 5000,
+      "autoPort": false
+    },
+    {
+      "name": "map-editor",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "tools/map-editor/devserver.py",
+        "8081"
+      ],
+      "port": 8081,
+      "autoPort": false
+    },
+    {
+      "name": "server-test",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "server/src",
+        "--",
+        "--urls",
+        "http://127.0.0.1:5099",
+        "--ConnectionStrings:DefaultConnection=Host=localhost;Database=webrpg_agent;Username=webrpg;Password=webrpg"
+      ],
+      "port": 5099,
+      "autoPort": false
+    },
+    {
+      "name": "clientjs",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "clientJS/tools/dev.mjs",
+        "8200",
+        "--server=127.0.0.1:5099"
+      ],
+      "port": 8200,
+      "autoPort": false
+    },
+    {
+      "name": "world-map",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        ".claude/worktrees/world-map/tools/world-map/server.py",
+        "--fake"
+      ],
+      "port": 8765,
+      "autoPort": false
+    }
+  ]
+}

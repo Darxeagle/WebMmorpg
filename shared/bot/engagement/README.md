@@ -7,6 +7,7 @@ Written by the Game Designer, read as data by the code (DECISIONS D8). Russian i
 | `messages.json` | every text and button label the bot and the banner show | the bot (round 2-3), the client banner (a generated copy, `clientJS/tools/syncBotBanner.mjs`) |
 | `rules.json` | numbers only: send window, nudge delay, caps, back-offs, thresholds | the server (round 2-3), the client (`banner`) |
 | `names.json` | stems + endings, stoplist, limits for the generated hero names; `variantEndings` for the variants of the player's own name (round 4) | the server (round 2, round 4) |
+| `messages.en.json` | the English texts and labels of the first-message flow only (first-message brief, "Languages"): the kinds `createDone`, `createExists`, `createFail`, `namePrompt`, `nameTaken`, `nameInvalid`, `nameLost` (same slots and variant counts as the Russian ones) and the buttons `create`, `enter`, `useName`, `random`. The bot picks English for every Telegram `language_code` except `ru`, and falls back to `messages.json` per key; nudges, stories and the other kinds stay Russian. `shared/bot/texts.en.json` holds `welcome`, `welcomePlayOnly`, `playButton` | the bot |
 
 ## Check
 
@@ -21,7 +22,7 @@ Telegram 4096 with the longest slot values), Latin words other than the product 
 judgements, any drop, a stop reason after a restart, "still fighting" outside its flagged group, a death penalty, invented rewards...), rules out of range or inconsistent,
 generated names that break the server rule, repeat, hit the stoplist or contain a bad word, and (with the location data at hand) a stoplist that misses an NPC name.
 Round 4 (name choice) adds: the four name kinds; `nameInvalid` must state the two length limits of the game's name rule as its only digits (every other kind may carry none); the validator reads them out of its `SERVER_NAME_RE` line (the server's `[A-Za-z0-9_]{3,16}`), not from `names.json`, whose `minLength` / `maxLength` bound only the generated names and `variantEndings` and name the rule's words
-(Latin letters, digits, underscore); each name reply must point at the buttons below ("ниже"); no name text or nudge may promise a rename or say the bot picks the name; no name reply may promise strength;
+(Latin letters, digits, underscore); each name text must tell the player what to do (choose or type a name; it need not say where the buttons are); no name text or nudge may promise a rename or say the bot picks the name; no name reply may promise strength;
 `variantEndings` must be at least 10 lowercase `[a-z]{1,4}` endings, no repeat, none a stoplisted word, none leaving no room for a name of `minLength`, and none may turn one of ~190 typical first names
 (`TYPICAL_NAMES` in the script: Anna, Maksim, Gleb, Ruslan, Artur...) into a name that holds a bad word ("Gleb" + "al" = "Glebal").
 
@@ -47,7 +48,7 @@ the texts never decline a noun after a number ("побед в бою — {kills}
 
 ## When each kind is used (the conditions the round 2-3 code must honour)
 
-* `nudge`: reachable, not muted, no hero (never created, or left). Buttons: create, enter, mute. Every text names «Создать героя за меня».
+* `nudge`: reachable, not muted, no hero (never created, or left). Buttons: create, enter. Every text names the `create` button by its label («Создай за меня», `messages.buttons.create`).
 * `story`: away at least `story.minAwayHours` with at least `story.minKills` kills, no recorded stop reason. Three groups, one is chosen at send time:
   * `texts`: no claim about the hero's state; usable when nothing was checked.
   * `liveTexts`: ONLY when the server checked at send time that the hero is still in the world with auto-battle on. They say "still in battle".
@@ -60,15 +61,20 @@ the texts never decline a noun after a number ("побед в бою — {kills}
   These four replace that day's story and wait for the window (dropped after `events.dropAfterHours`).
 * `createDone`: right after the server created the hero AND switched auto-battle on (it says so). Since the nettle patch variant no. 1 says the hero hits the nettle and promises "Как выпадет, я напишу": that
   promise is kept by the `found` stop and ships only with it. `createFail`: any other outcome of the tap.
-* `namePrompt`, `nameTaken`, `nameInvalid`, `nameLost` (round 4, DECISIONS N1/N5; no slots): "create for me" no longer makes the hero at once. The `create` tap on a player without a hero is answered by `namePrompt` with
-  three buttons that are names (own name, a second variant, a random heroic name) and the chat waits for a name. A tapped or typed name that the server refuses as taken gets `nameLost` (tapped) or
-  `nameTaken` (typed); a typed name that breaks the rule gets `nameInvalid`; each of the three comes with a fresh set of three buttons. A made hero gets `createDone`. Each text invites the player to tap a name below or
-  type another; none promises strength, a reward or a rename (there is none); `namePrompt` asks for the name in Latin letters because the server's rule is `[A-Za-z0-9_]{3,16}`; `nameInvalid` states that rule with its
-  real limits (3 and 16 today, checked against `SERVER_NAME_RE` in the validator). The three nudge texts say the bot offers names (also from the player's own name) or the player types their own: the bot no longer picks the name.
+* `namePrompt`, `nameTaken`, `nameInvalid`, `nameLost` (round 4, DECISIONS N1/N5; first-message brief 2026-11-09; no slots): "create for me" no longer makes the hero at once. The `create` tap on a player without a hero is answered by
+  the picture of the client's name window with one proposed name typed in; the caption is the text of `namePrompt`, an empty line and the proposed name in bold (the bot adds the name: no text holds one), the buttons are
+  `buttons.useName` and `buttons.random`, and the chat waits for a typed name. A tapped or typed name that the server refuses as taken gets `nameLost` (tapped) or `nameTaken` (typed); a typed name that breaks the rule
+  gets `nameInvalid`; each of the three is the caption of a fresh proposal. A made hero gets `createDone`. In the text fallback (no picture) the same texts travel with three name buttons, so they say "выбери из предложенных"
+  and never "the name below". Each text invites the player to choose a proposal or type a name; none promises strength, a reward or a rename (there is none); `namePrompt` is the owner's one sentence («Введи имя или выбери
+  из предложенных», one variant on purpose, so the validator warns "1 variant(s)") and does not name the Latin rule: `nameInvalid` states it with its real limits (3 and 16 today, checked against `SERVER_NAME_RE` in the validator)
+  when a typed name breaks it. The three nudge texts say the bot offers a name (also from the player's own) that the player takes, rerolls with «Случайное» or replaces with their own: the bot no longer picks the name.
 * `createExists`: the tap found a hero already there (`create-hero` answers `created: false` with the hero's name), for example a second tap on an old nudge or a hero the player made in the game.
   Slot `hero` only. It says that the player has this hero and that the game is one tap away (the bot adds the «Войти в игру» button, like `createDone`); it never says the hero is fighting,
   where it stands or what it will do, because a hero the player controls can be in any state.
-* `muteDone` / `unmuteDone`: answers to the mute button and `/notify`. `/notify` turns the news back on; every bot-started message carries the mute button («Не писать мне»).
+* `muteDone` / `unmuteDone`: answers to an OLD message's mute button still in a chat (`muteDone`) and to `/notify` (`unmuteDone`). There is no mute button any more (owner, 2026-11-09): no message carries it, the
+  `buttons.mute` label is deleted (the validator accepts a file with or without it) and no text may offer it. `muteDone` still tells the player that `/notify` brings the news back; `unmuteDone` may point at Telegram's own
+  mute of the chat, the only way left to stop the messages besides blocking the bot.
+* Button labels (`buttons`): `create` («Создай за меня», the welcome's and the nudge's button), `enter`, `useName` («Использовать это») and `random` («Случайное») of the name step, `allow` and `openBot` of the canvas banner.
 * `banner`: canvas strip, one text per player (client's choice), with the two buttons allow / openBot. Pressing either turns it into the quest-tracker prompt for the rest of that launch; the next launch starts with the strip again.
 * `bannerQuest`: the one-line title of the prompt that takes the strip's place after a press, as the FIRST row of the HUD quest tracker (owner's wording, 2026-11-06), until the bot can write to the
   player; a tap on it asks again. Drawn by the client only, never sent through the bot.

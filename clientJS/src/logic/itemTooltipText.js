@@ -1,5 +1,6 @@
 import { formatStats } from './statsFormat.js';
 import { num } from './fmt.js';
+import { t } from '../i18n/index.js';
 
 /**
  * Pure content for an item's hover tooltip (name + price meta + stat / description lines), free of UI: a function builds
@@ -17,7 +18,7 @@ export function buildItemTooltipContent(item) {
     const price = Number(item.price ?? 0);
     return {
         name: String(item.name ?? ''),
-        meta: price > 0 ? `${num(price)} gold` : '',
+        meta: price > 0 ? t('item.price', { price: num(price) }) : '',
         lines,
     };
 }

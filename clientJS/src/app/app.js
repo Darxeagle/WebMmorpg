@@ -23,10 +23,11 @@ import { createLoginScreen } from '../ui/screens/login.js';
 import { createCharacterSelectScreen } from '../ui/screens/characterSelect.js';
 import { createGuestClaimDialog } from '../ui/screens/guestClaim.js';
 import {
-    OFFLINE_TEXT, SESSION_REPLACED_TEXT, RECONNECT_FAILED_TEXT, REGISTERED_TEXT, WORLD_MISSING_TEXT,
+    sessionReplacedText, reconnectFailedText, registeredText, worldMissingText,
     telegramFailureText, connectFailureText, claimDecision, telegramInitDataToUse, directEntryId, safeLocalStorage,
 } from './appFlow.js';
 import { intId as wireId, text as wireText } from '../model/read.js';
+import { t } from '../i18n/index.js';
 
 const defaultLoadGame = () => import('./gameModules.js');
 const defaultLoadWorld = () => import('../world/gameWorld.js');
@@ -87,7 +88,7 @@ export class App {
     async start() {
         const session = this.session;
         // The first thing on screen is a status line; Telegram's script may take a moment (4 s at most).
-        this.login.openStatus('Loading...');
+        this.login.openStatus(t('status.loading'));
         if (this.shell && this.shell.ready) await this.shell.ready;
         // The first screen (the status line) is up: Telegram may drop its own loading placeholder now.
         if (this.shell && this.shell.appReady) this.shell.appReady();
@@ -96,7 +97,7 @@ export class App {
         if (initData !== '') {
             await this._startTelegram(initData);
         } else if (session.auth.hasSession()) {
-            this.login.openStatus('Connecting...');
+            this.login.openStatus(t('status.connecting'));
             if (!(await this._connectAndList())) {
                 // Only a session the server REJECTED is worth forgetting; if it was merely unreachable the stored login is still good.
                 if (!this._lastOffline) session.auth.logout();
@@ -128,7 +129,7 @@ export class App {
         session.on('characterList', (list) => { this._lastCharacters = list; });
         session.on('characterSelected', (info) => this._onCharacterSelected(info));
         session.on('sessionRejected', () => this._showLogin());
-        session.on('sessionReplaced', () => this._showLogin(SESSION_REPLACED_TEXT));
+        session.on('sessionReplaced', () => this._showLogin(sessionReplacedText()));
         session.on('connectionClosed', () => { if (this.game) this.game.state.closeWindows(); });
 
         const rc = session.reconnector;
@@ -169,7 +170,7 @@ export class App {
         this._directEntryPending = false;
         if (direct !== null) {
             this._lastCharacters = res.characters;
-            this.login.openStatus('Entering the game...');
+            this.login.openStatus(t('status.entering'));
             const entered = await this._tryEnter(direct);
             if (entered.ok) return true;
             this._showLobby(res.characters, entered.error); // it did not work: the lobby is the honest place, with the reason
@@ -228,7 +229,7 @@ export class App {
             await this._ensureGame();
         } catch (e) {
             this.log.error('could not load the game', e);
-            return { ok: false, error: 'Could not load the game. Check your connection and try again.' };
+            return { ok: false, error: t('error.load_game') };
         }
         const res = await this.session.enterGame(characterId);
         return { ok: res.ok, error: res.ok ? '' : res.error };
@@ -292,7 +293,7 @@ export class App {
             if (this.banner.isShown() && hud.showBanner()) this.banner.hide();
         } catch (e) {
             this.log.error('world not available', e);
-            if (generation === this._worldGeneration) this._showNotice(WORLD_MISSING_TEXT);
+            if (generation === this._worldGeneration) this._showNotice(worldMissingText());
         }
     }
 
@@ -339,7 +340,7 @@ export class App {
         this._hideBanner();
         if (this.mode === 'game' && !reentered) {
             // The socket is back but the character could not be re-entered: the lobby is the honest place to be.
-            this._showLobby(this._lastCharacters, 'Could not return to your character. Choose it again.');
+            this._showLobby(this._lastCharacters, t('error.return_to_character'));
         } else if (this.mode === 'lobby') {
             this._showLobby(this._lastCharacters);
         }
@@ -354,7 +355,7 @@ export class App {
             return;
         }
         this.session.auth.logout();
-        this._showLogin(RECONNECT_FAILED_TEXT);
+        this._showLogin(reconnectFailedText());
     }
 
     // --- Telegram ---------------------------------------------------------------------------------------------------
@@ -368,7 +369,7 @@ export class App {
         this.mode = 'login';
         this._teardownGame();
         this.characters.hide();
-        this.login.openStatus('Telegram login...');
+        this.login.openStatus(t('status.telegram_login'));
         const tgUser = telegramEnv.user(telegramEnv.readTg(this.win));
         const res = await this.session.auth.loginTelegram(initData, telegramEnv.userId(tgUser));
         if (!res.ok) {
@@ -406,7 +407,7 @@ export class App {
         if (!res.ok) this.login.setError(res.error);
         else if (!AuthClient.hasSessionIn(res.body)) {
             // The ordinary non-guest case: the server answers a bare {message: "registered"} with no session.
-            this.login.setError(REGISTERED_TEXT);
+            this.login.setError(registeredText());
         } else if (await this._completeAuthClaim(res.body)) {
             if (!(await this._connectAndList())) this.login.setError(connectFailureText(this._lastError, this._lastOffline));
         }
@@ -431,7 +432,7 @@ export class App {
         const chars = this.characters;
         chars.setCreateError('');
         if (name === '') {
-            chars.setCreateError('Enter a name');
+            chars.setCreateError(t('create.enter_name'));
             return;
         }
         chars.setCreateBusy(true);
@@ -439,7 +440,7 @@ export class App {
         if (!res.ok) {
             chars.setCreateError(res.error);
         } else if (res.value.success !== true) {
-            chars.setCreateError(wireText(res.value, 'message', 'Could not create character'));
+            chars.setCreateError(wireText(res.value, 'message', t('create.failed')));
         } else {
             chars.closeCreate();
             const list = await this.session.requestCharacterList();
@@ -463,7 +464,7 @@ export class App {
     async _completeAuthClaim(body) {
         const decision = claimDecision(AuthClient.claimInfo(body));
         if (decision.confirm) {
-            if (!(await this.confirm.ask(decision.confirmText, 'Continue'))) return false;
+            if (!(await this.confirm.ask(decision.confirmText, t('common.continue')))) return false;
             await this.session.auth.logoutServer();
             this.session.auth.saveTokens(body);
             this.win.location.reload();
@@ -484,7 +485,7 @@ export class App {
         this.claim.setError('');
         this.claim.setBusy(true);
         const res = await this.session.auth.register(email, password);
-        if (res.ok && !AuthClient.hasSessionIn(res.body)) this.claim.setError('Registered, but the guest could not be linked. Log in instead.');
+        if (res.ok && !AuthClient.hasSessionIn(res.body)) this.claim.setError(t('claim.registered_not_linked'));
         else await this._finishAccountLink(res);
         this.claim.setBusy(false);
     }

@@ -32,6 +32,7 @@ import { defaultTimers } from './timers.js';
 import { onWake } from './wake.js';
 import { intId as wireId, text as wireText } from '../model/read.js';
 import { BotReachabilityModel } from '../model/botReachability.js';
+import { t } from '../i18n/index.js';
 
 export const CONNECT_TIMEOUT_MS = 10000;
 
@@ -104,12 +105,12 @@ export class Session extends Emitter {
 
         let timer = null;
         if (!this.net.connect(this.config.wsUrl)) {
-            this._rejectAll('could not connect', true);
+            this._rejectAll(t('net.could_not_connect'), true);
         } else {
             // A server that never answers (down, firewalled) would otherwise leave the socket CONNECTING for ages.
             timer = this.timers.setTimeout(() => {
                 if (generation === this._connectGeneration && this._authSlot.pending) {
-                    this._authSlot.reject('connection timed out', true);
+                    this._authSlot.reject(t('net.connection_timed_out'), true);
                     this.net.disconnect();
                 }
             }, CONNECT_TIMEOUT_MS);
@@ -153,7 +154,7 @@ export class Session extends Emitter {
         const res = await this._request(this._selectSlot, () => this.net.selectCharacter(characterId));
         if (!res.ok) return { ok: false, characterId: null, mapId: '', error: res.error };
         const msg = res.value;
-        if (msg.success !== true) return { ok: false, characterId: null, mapId: '', error: wireText(msg, 'message', 'Failed to select character') };
+        if (msg.success !== true) return { ok: false, characterId: null, mapId: '', error: wireText(msg, 'message', t('net.select_failed')) };
         return { ok: true, characterId: this.characterId, mapId: this.mapId, error: '' };
     }
 
@@ -194,7 +195,7 @@ export class Session extends Emitter {
 
     _request(slot, send) {
         const pending = slot.begin();
-        if (!send()) slot.reject('not connected', true);
+        if (!send()) slot.reject(t('net.not_connected'), true);
         return pending;
     }
 
@@ -207,7 +208,7 @@ export class Session extends Emitter {
     /** Closes the socket on purpose and fails whatever was waiting on it. */
     _closeSocket() {
         this.net.disconnect();
-        this._rejectAll('connection closed', true);
+        this._rejectAll(t('net.connection_closed'), true);
     }
 
     _rejectAll(error, offline = false) {
@@ -225,7 +226,7 @@ export class Session extends Emitter {
     }
 
     _onClosed(intentional) {
-        this._rejectAll('connection closed', true);
+        this._rejectAll(t('net.connection_closed'), true);
         if (this.state !== 'idle') this._setState('idle');
         this.emit('connectionClosed', intentional);
     }
@@ -237,9 +238,9 @@ export class Session extends Emitter {
             this.emit('authResult', msg);
             if (this._authSlot.pending) {
                 if (msg.success === true) this._authSlot.resolve();
-                else this._authSlot.reject(wireText(msg, 'message', 'auth failed'));
+                else this._authSlot.reject(wireText(msg, 'message', t('net.auth_failed')));
             } else if (msg.success !== true) {
-                this.emit('sessionRejected', wireText(msg, 'message', 'session expired'));
+                this.emit('sessionRejected', wireText(msg, 'message', t('net.session_expired')));
             }
         });
         this.router.on('CharacterList', (payload) => {

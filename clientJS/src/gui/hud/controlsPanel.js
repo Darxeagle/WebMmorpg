@@ -11,7 +11,8 @@
 import { Flow } from '../core/widget.js';
 import { Button } from '../render/button.js';
 import { textStyle, palette, metrics } from '../core/theme.js';
-import { AutoMode, MODES } from '../../model/controlSettings.js';
+import { AutoMode, labelOf } from '../../model/controlSettings.js';
+import { t } from '../../i18n/index.js';
 import { createBinds } from './binds.js';
 import { TrackerNote } from './questTracker.js';
 
@@ -41,7 +42,7 @@ export function createControlsPanel({ controls }) {
     for (const mode of [AutoMode.ATTACK, AutoMode.BATTLE]) {
         const b = new PressButton({ text: MODE_GLYPH[mode], textStyle: ICON_STYLE, pill: true, onPress: () => controls.toggleAutoMode(mode) });
         b.setSquare(true);
-        b.tooltip = () => ({ name: MODES[mode].label, meta: '', lines: [] });
+        b.tooltip = () => ({ name: labelOf(mode), meta: '', lines: [] });
         buttons.set(mode, b);
         row.add(b);
     }
@@ -71,7 +72,7 @@ export function createControlsPanel({ controls }) {
 export function createGuestNag({ state, events, onChange = null }) {
     const binds = createBinds();
     const note = new TrackerNote({ onTap: () => events.emit('link_account') });
-    note.label.setText('Log in to save your progress');
+    note.label.setText(t('hud.guest_nag'));
     function render() {
         const show = Boolean(state.isGuest);
         const changed = note.visible !== show;

@@ -4,26 +4,28 @@
 import { isMobileDevice } from '../core/device.js';
 import { SCHEME_JOYSTICK, SCHEME_MOUSE } from '../model/controlSettings.js';
 import { intId as wireId } from '../model/read.js';
+import { t, tn } from '../i18n/index.js';
 
-export const OFFLINE_TEXT = 'Cannot reach the server. Check your connection and try again.';
-export const SESSION_REPLACED_TEXT = 'This character was logged in from another place, so this session was closed.';
-export const RECONNECT_FAILED_TEXT = 'Failed to restore the connection. Please log in again.';
-export const REGISTERED_TEXT = 'Registration successful, please log in';
-export const WORLD_MISSING_TEXT = 'The world is not available yet.';
+// The texts are functions, not constants: the language tables are loaded after the modules are evaluated (see i18n/index.js).
+export const offlineText = () => t('error.offline');
+export const sessionReplacedText = () => t('error.session_replaced');
+export const reconnectFailedText = () => t('error.reconnect_failed');
+export const registeredText = () => t('login.registered');
+export const worldMissingText = () => t('error.world_missing');
 
 /** The line the login screen shows when the automatic Telegram login did not work (the plain forms stay usable). */
 export function telegramFailureText(status, serverMessage = '') {
     switch (Number(status)) {
-        case 0: return OFFLINE_TEXT;
-        case 503: return 'Telegram login is not set up on this server. Use email or guest.';
-        case 401: return 'Telegram login was refused (open the game again from Telegram). Use email or guest.';
-        default: return `Telegram login failed (${serverMessage !== '' ? serverMessage : `error ${status}`}). Use email or guest.`;
+        case 0: return offlineText();
+        case 503: return t('error.telegram_not_set_up');
+        case 401: return t('error.telegram_refused');
+        default: return t('error.telegram_failed', { detail: serverMessage !== '' ? serverMessage : t('error.status', { status }) });
     }
 }
 
 /** The text for a failed connect: "unreachable" gets the friendly line, a rejection keeps the server's own message. */
 export function connectFailureText(error, offline) {
-    return offline ? OFFLINE_TEXT : String(error || OFFLINE_TEXT);
+    return offline ? offlineText() : String(error || offlineText());
 }
 
 /**
@@ -37,7 +39,7 @@ export function claimDecision(info) {
         outcome,
         count,
         confirm: outcome === 'switched',
-        confirmText: `You have ${count} guest character(s) that will be left behind if you switch accounts. Continue?`,
+        confirmText: tn('claim.switch_confirm', count),
     };
 }
 

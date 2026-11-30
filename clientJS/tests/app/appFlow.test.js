@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
     telegramFailureText, connectFailureText, claimDecision, telegramInitDataToUse, directEntryId, defaultControlScheme, safeLocalStorage,
-    OFFLINE_TEXT,
+    offlineText,
 } from '../../src/app/appFlow.js';
 
 describe('telegramFailureText (app.gd telegram_failure_text)', () => {
     it('maps the statuses', () => {
-        expect(telegramFailureText(0)).toBe(OFFLINE_TEXT);
+        expect(telegramFailureText(0)).toBe(offlineText());
         expect(telegramFailureText(503)).toContain('not set up');
         expect(telegramFailureText(401)).toContain('refused');
         expect(telegramFailureText(500, 'boom')).toBe('Telegram login failed (boom). Use email or guest.');
@@ -16,7 +16,7 @@ describe('telegramFailureText (app.gd telegram_failure_text)', () => {
 
 describe('connectFailureText', () => {
     it('is friendly for unreachable and verbatim for a rejection', () => {
-        expect(connectFailureText('x', true)).toBe(OFFLINE_TEXT);
+        expect(connectFailureText('x', true)).toBe(offlineText());
         expect(connectFailureText('Invalid session', false)).toBe('Invalid session');
     });
 });
@@ -25,7 +25,8 @@ describe('claimDecision', () => {
     it('asks for confirmation only for "switched"', () => {
         const d = claimDecision({ outcome: 'switched', guestCharacterCount: 3 });
         expect(d.confirm).toBe(true);
-        expect(d.confirmText).toBe('You have 3 guest character(s) that will be left behind if you switch accounts. Continue?');
+        expect(d.confirmText).toBe('You have 3 guest characters that will be left behind if you switch accounts. Continue?');
+        expect(claimDecision({ outcome: 'switched', guestCharacterCount: 1 }).confirmText).toContain('You have 1 guest character that');
         expect(claimDecision({ outcome: 'merged', guestCharacterCount: 1 }).confirm).toBe(false);
         expect(claimDecision({ outcome: '' }).confirm).toBe(false);
     });

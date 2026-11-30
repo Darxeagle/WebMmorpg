@@ -8,7 +8,7 @@
 //
 // Server-authoritative: it only displays the Inventory packet and sends equipItem / unequipItem / useItem. A tap on a cell (bag or an equipped one)
 // selects it (a second tap deselects); the detail bar shows picture, name ("x3" for stacks), stats and lore, the sell price and one action: Unequip for a
-// worn item, Equip for gear, "Использовать" for an item with `use` parameters. A selection whose item disappeared (sold, used up) is dropped on the next
+// worn item, Equip for gear, "Use" for an item with `use` parameters. A selection whose item disappeared (sold, used up) is dropped on the next
 // build. Bag cells show their tooltip on mouse hover only (the detail bar is the touch path); the equipped cells also open it by tap (D15).
 //
 // The window is rebuilt on every Inventory change / selection while it is open (cheap: text comes from the shared cache); the scroll position and the
@@ -24,13 +24,16 @@ import { formatStats } from '../../logic/statsFormat.js';
 import { buildItemTooltipContent } from '../../logic/itemTooltipText.js';
 import { planInventory, gridCellCount, PAPER_DOLL, REAL_SLOTS, TAB_H, DETAIL_H, FOOTER_H, SB_RESERVE } from '../../logic/inventoryLayout.js';
 import { num } from '../../logic/fmt.js';
-import { BUTTON_LABEL, buttonText } from '../../logic/itemUseText.js';
+import { useButtonLabel, buttonText } from '../../logic/itemUseText.js';
 import { InventoryModel } from '../../model/inventoryModel.js';
 import { intId } from '../../model/read.js';
-import { TEXT, actionButton } from './parts.js';
+import { TEXT, actionButton, caption as sectionCaption } from './parts.js';
+import { t, tn, tid } from '../../i18n/index.js';
 
 export const EQUIP_SLOTS = REAL_SLOTS;
-export const NO_BONUSES_TEXT = 'No equipment bonuses';
+/** The equipment slots the paper doll names (the server's enum names) -> the string id of their caption; a slot that is not listed shows its own name. */
+const SLOT_IDS = Object.freeze({ Weapon: tid('inventory.slot.weapon'), Armor: tid('inventory.slot.armor') });
+const slotName = (slot) => (Object.hasOwn(SLOT_IDS, slot) ? t(SLOT_IDS[slot]) : slot);
 /** How often the Use button's countdown is re-read while a cooldown runs (the text only changes when a whole second passes). */
 export const USE_TICK_MS = 250;
 const CELL_RADIUS = 6; // the 'itemCell' / 'itemCellSel' panel styles' corner radius (gui/core/theme.js)
@@ -72,7 +75,7 @@ class ItemCell extends Panel {
             }
             this.tooltip = () => (this._mouse || this._tipOnTouch ? buildItemTooltipContent(item) : null);
         } else if (caption) {
-            const label = new Label({ text: caption, style: SLOT_CAPTION, w: size, h: size, valign: 'middle' });
+            const label = new Label({ text: caption, style: SLOT_CAPTION, w: size, h: size, valign: 'middle', maxW: size - 6, maxLines: 1, fitMin: 7 });
             this.add(label);
         }
     }
@@ -126,7 +129,7 @@ export function createInventoryWindow({ gui, state, commands, manager, clock = n
 
     const win = manager.createWindow({
         id: 'inventory',
-        title: 'Inventory',
+        title: t('window.inventory.title'),
         build: (w, innerW, availH) => build(innerW, availH),
         onOpen: () => { gridOffset = 0; },
         onClose: () => { gridSv = null; levelLabel = null; goldLabel = null; },
@@ -152,7 +155,7 @@ export function createInventoryWindow({ gui, state, commands, manager, clock = n
         PAPER_DOLL.forEach((rowSlots, r) => rowSlots.forEach((slot, c) => {
             const item = slot ? inv.equippedInSlot(slot) : null;
             const cell = new ItemCell({
-                item, size: plan.cell, selected: item !== null && idOf(item) === selectedId, ghost: !slot, caption: slot && !item ? slot : '', tipOnTouch: true, onSelect: select,
+                item, size: plan.cell, selected: item !== null && idOf(item) === selectedId, ghost: !slot, caption: slot && !item ? slotName(slot) : '', tipOnTouch: true, onSelect: select,
             });
             cell.setPos(c * step, r * step);
             doll.add(cell);
@@ -163,14 +166,14 @@ export function createInventoryWindow({ gui, state, commands, manager, clock = n
     function buildStats(w, h) {
         const panel = new Panel({ style: 'cell', w, h });
         levelLabel = new Label({ text: String(state.selfPlayer ? state.selfPlayer.level : 1), style: LEVEL_NUM });
-        const caption = new Label({ text: 'LEVEL', style: TEXT.caption });
+        const caption = sectionCaption(t('inventory.level'));
         caption.setPos(10, 8);
         levelLabel.setPos(10 + caption.w + 8, 6);
         panel.add(caption, levelLabel);
         const lines = formatStats(inv.stats);
         let y = 8 + Math.max(caption.h, levelLabel.h) + 8;
         const room = h - y - 6;
-        const texts = lines.length === 0 ? [NO_BONUSES_TEXT] : lines;
+        const texts = lines.length === 0 ? [t('inventory.no_bonuses')] : lines;
         let used = 0;
         for (const line of texts) {
             const l = new Label({ text: line, style: lines.length === 0 ? TEXT.hint : TEXT.small, maxW: w - 20 });
@@ -187,8 +190,8 @@ export function createInventoryWindow({ gui, state, commands, manager, clock = n
     function buildTabs(w) {
         const strip = new Widget({ w, h: TAB_H });
         const tab = new Panel({ style: 'cellSel', w: 84, h: TAB_H });
-        tab.add(new Label({ text: 'Item', style: TAB_STYLE, w: 84, h: TAB_H, valign: 'middle' }));
-        const count = new Label({ text: `${inv.bagItems().length} items`, style: COUNT_NOTE, w: w - 84 - 8, h: TAB_H, valign: 'middle' });
+        tab.add(new Label({ text: t('inventory.tab_item'), style: TAB_STYLE, w: 84, h: TAB_H, valign: 'middle', fitMin: 9 }));
+        const count = new Label({ text: tn('inventory.item_count', inv.bagItems().length), style: COUNT_NOTE, w: w - 84 - 8, h: TAB_H, valign: 'middle', fitMin: 9 });
         count.setPos(84 + 8, 0);
         strip.add(tab, count);
         return strip;
@@ -224,7 +227,7 @@ export function createInventoryWindow({ gui, state, commands, manager, clock = n
         const remaining = () => inv.cooldownRemainingMs(item, now());
         const ms = remaining();
         const longest = Math.max(ms, Number(InventoryModel.useOf(item).cooldownMs ?? 0));
-        const probeIdle = actionButton(BUTTON_LABEL, { kind: 'primary' });
+        const probeIdle = actionButton(useButtonLabel(), { kind: 'primary' });
         const probeBusy = actionButton(buttonText(longest), { kind: 'primary' });
         const w = Math.max(probeIdle.w, probeBusy.w);
         probeIdle.destroy();
@@ -243,8 +246,8 @@ export function createInventoryWindow({ gui, state, commands, manager, clock = n
     }
 
     function actionFor(item, bar) {
-        if (hasText(item.slot)) return actionButton('Unequip', { kind: 'primary', onTap: () => commands.unequipItem(String(item.slot)) });
-        if (hasText(item.equipSlot)) return actionButton('Equip', { kind: 'primary', onTap: () => { if (selectedId !== null) commands.equipItem(selectedId); } });
+        if (hasText(item.slot)) return actionButton(t('inventory.unequip'), { kind: 'primary', onTap: () => commands.unequipItem(String(item.slot)) });
+        if (hasText(item.equipSlot)) return actionButton(t('inventory.equip'), { kind: 'primary', onTap: () => { if (selectedId !== null) commands.equipItem(selectedId); } });
         if (inv.isUsable(item)) return buildUseButton(item, bar);
         return null;
     }
@@ -252,7 +255,7 @@ export function createInventoryWindow({ gui, state, commands, manager, clock = n
     function buildDetail(item, w) {
         const bar = new Panel({ style: 'cell', w, h: DETAIL_H });
         if (!item) {
-            bar.add(new Label({ text: 'Tap an item', style: HINT_CENTER, w, h: DETAIL_H, valign: 'middle' }));
+            bar.add(new Label({ text: t('inventory.tap_an_item'), style: HINT_CENTER, w, h: DETAIL_H, valign: 'middle' }));
             return bar;
         }
         const iconSize = DETAIL_H - 16;
@@ -262,12 +265,12 @@ export function createInventoryWindow({ gui, state, commands, manager, clock = n
         const equip = actionFor(item, bar);
         const mainW = w - mainX - 8 - (equip ? equip.w + 8 : 0);
         const count = Math.trunc(Number(item.count ?? 1));
-        const nameText = item.stackable && count > 1 ? `${item.name ?? ''} x${count}` : String(item.name ?? '');
+        const nameText = item.stackable && count > 1 ? t('item.stack', { name: item.name ?? '', count }) : String(item.name ?? '');
         const price = Number(item.price ?? 0);
         const name = new Label({ text: nameText, style: TEXT.strongBold, maxW: mainW });
         const parts = formatStats(item.itemStats);
         if (hasText(item.description)) parts.push(String(item.description));
-        if (price > 0) parts.push(`${num(price)} gold`);
+        if (price > 0) parts.push(t('item.price', { price: num(price) }));
         const desc = parts.length > 0 ? new Label({ text: parts.join(' — '), style: TEXT.smallDim, maxW: mainW, maxLines: 2 }) : null;
         const textH = name.h + (desc ? 2 + desc.h : 0);
         let y = Math.max(4, Math.round((DETAIL_H - textH) / 2));
@@ -287,7 +290,7 @@ export function createInventoryWindow({ gui, state, commands, manager, clock = n
         coin.setPos(12, Math.round((FOOTER_H - 16) / 2));
         goldLabel = new Label({ text: num(state.selfPlayer ? state.selfPlayer.gold : 0), style: GOLD_NUM });
         goldLabel.setPos(12 + 16 + 8, Math.round((FOOTER_H - goldLabel.h) / 2));
-        const caption = new Label({ text: 'Gold', style: textStyle({ size: metrics.fsSm, color: palette.textMuted, align: 'right' }), w: w - 12, h: FOOTER_H, valign: 'middle' });
+        const caption = new Label({ text: t('inventory.gold'), style: textStyle({ size: metrics.fsSm, color: palette.textMuted, align: 'right' }), w: w - 12, h: FOOTER_H, valign: 'middle', fitMin: 9 });
         bar.add(coin, goldLabel, caption);
         return bar;
     }

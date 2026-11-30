@@ -30,6 +30,8 @@ import { measureTextUi } from '../keyboard/textMeasure.js';
 import { ChatFeed } from './chatFeed.js';
 import { SendButton } from './sendButton.js';
 import { SHORT_UI_HEIGHT, TIGHT_UI_HEIGHT } from '../../ui/viewport.js';
+import { LETTER_LAYOUTS } from '../keyboard/layouts.js';
+import { t, currentLanguage } from '../../i18n/index.js';
 
 export const MAX_LINES = 100;
 export const MAX_LENGTH = 200;
@@ -122,7 +124,7 @@ export class Chat extends Widget {
         this.onCompose = null;
         this.logPanel = new Panel({ style: 'log', w: this.w, h: LOG_HEIGHT });
         this.log = new ScrollView({ w: this.w, h: LOG_HEIGHT, gap: 1, padding: { l: LOG_PAD_X, r: LOG_PAD_X, t: LOG_PAD_Y, b: LOG_PAD_Y } });
-        this.input = new TextField({ kind: 'chat', placeholder: 'Press Enter to chat', locale: this._locale(), onSubmit: (text) => this._send(text) });
+        this.input = new TextField({ kind: 'chat', placeholder: t('chat.placeholder_enter'), locale: this._locale(), onSubmit: (text) => this._send(text) });
         this.feed = new ChatFeed({ w: 200, h: 120 });
         this.feed.visible = false;
         this.send = new SendButton({ onTap: () => this.input.submit() });
@@ -136,8 +138,9 @@ export class Chat extends Widget {
     }
 
     _locale() {
-        const nav = globalThis.navigator;
-        return nav && /^ru/i.test(String(nav.language || '')) ? 'ru' : 'en';
+        // The typing layout the on-screen keyboard opens with follows the interface language (a layout the keyboard has, else English).
+        const lang = currentLanguage();
+        return LETTER_LAYOUTS.includes(lang) ? lang : 'en';
     }
 
     // ---- messages ---------------------------------------------------------------------------------------------------------------------
@@ -305,7 +308,7 @@ export class Chat extends Widget {
         this.input.padX = 14;
         this.input.keyboardPreview = false; // the bar itself rides above the keys: no second echo row
         this.input.panel.setStyle(this.input.isFocused ? 'pillFieldFocus' : 'pillField');
-        this.input.setPlaceholder(this._locale() === 'ru' ? 'Сообщение' : 'Message');
+        this.input.setPlaceholder(t('chat.placeholder_portrait'));
         this.feed.visible = !this.composing;
         this.logPanel.visible = this.composing;
         this.log.visible = this.composing;
@@ -320,7 +323,7 @@ export class Chat extends Widget {
         this.input.keyboardPreview = true;
         this.send.visible = false;
         this.input.panel.setStyle(this.input.isFocused ? 'fieldFocus' : 'field');
-        this.input.setPlaceholder('Press Enter to chat');
+        this.input.setPlaceholder(t('chat.placeholder_enter'));
         this.feed.visible = false;
         this.logPanel.visible = true;
         this.log.visible = true;

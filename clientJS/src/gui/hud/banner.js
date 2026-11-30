@@ -10,8 +10,8 @@ import { Rect } from '../render/rect.js';
 import { Label } from '../render/label.js';
 import { textStyle, palette, metrics } from '../core/theme.js';
 import { ctx } from '../core/context.js';
+import { t } from '../../i18n/index.js';
 
-export const DEFAULT_TEXT = 'Connection lost. Reconnecting...';
 const PAD_Y = 6;
 const TEXT_STYLE = textStyle({ size: metrics.fsLg, color: palette.toastText, align: 'center' });
 
@@ -19,7 +19,7 @@ class BannerWidget extends Widget {
     constructor() {
         super({ name: 'ConnBanner', visible: false });
         this.back = new Rect({ color: palette.banner });
-        this.label = new Label({ text: DEFAULT_TEXT, style: TEXT_STYLE, maxW: 600 });
+        this.label = new Label({ text: t('net.reconnecting'), style: TEXT_STYLE, maxW: 600 });
         this.add(this.back, this.label);
         this.setAnchor({ h: 'stretch', v: 'top' });
     }
@@ -43,7 +43,7 @@ class BannerWidget extends Widget {
     }
 }
 
-export function createBanner({ layer, defaultText = DEFAULT_TEXT } = {}) {
+export function createBanner({ layer, defaultText = t('net.reconnecting') } = {}) {
     const widget = new BannerWidget();
     if (layer) layer.add(widget);
     return {

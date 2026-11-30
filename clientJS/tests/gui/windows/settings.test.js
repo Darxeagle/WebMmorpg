@@ -2,6 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { listedSkills } from '../../../src/gui/windows/settings.js';
 import { SCHEME_MOUSE, SCHEME_JOYSTICK } from '../../../src/model/controlSettings.js';
 import { makeHarness, findAll, labelWith, labels, buttonWith, tap } from './harness.js';
+import { Label } from '../../../src/gui/render/label.js';
+import { TEXT } from '../../../src/gui/windows/parts.js';
+import { useLanguage } from '../../helpers/locale.js';
 
 let t;
 beforeEach(() => { t = makeHarness(); });
@@ -90,6 +93,35 @@ describe('settings window', () => {
         expect(joystick.lit).toBe(false);
     });
 
+    it('every section header is in capitals, in every language (one rule, made by the code)', () => {
+        for (const lang of ['en', 'ru', 'xx']) {
+            t.dispose();
+            useLanguage(lang);
+            t = makeHarness();
+            open();
+            const headers = findAll(panel(), (w) => w instanceof Label && w.style === TEXT.caption).map((l) => l.text);
+            expect(headers.length, lang).toBeGreaterThanOrEqual(4); // controls, auto-battle skills, hints, language
+            for (const text of headers) expect(text, lang).toBe(text.toLocaleUpperCase(lang));
+        }
+    });
+
+    it('the language strip shows the language in use as the lit, ticked button and the others as plain buttons', () => {
+        open();
+        const strip = findAll(panel(), (w) => w.buttons && w.selected !== undefined).pop();
+        expect(strip.buttons.map((b) => b.label.text)).toEqual(['✓ English', 'Русский']);
+        expect(strip.buttons.map((b) => b.lit)).toEqual([true, false]);
+        expect(strip.buttons.every((b) => b.enabled)).toBe(true); // neither looks switched off
+    });
+
+    it('in the pseudo-language (not in the list) no language button is lit', () => {
+        t.dispose();
+        useLanguage('xx');
+        t = makeHarness();
+        open();
+        const strip = findAll(panel(), (w) => w.buttons && w.selected !== undefined).pop();
+        expect(strip.buttons.map((b) => b.lit)).toEqual([false, false]);
+    });
+
     it('explains both sections', () => {
         open();
         expect(labelWith(panel(), 'CONTROLS')).toBeTruthy();
@@ -107,7 +139,7 @@ describe('settings window', () => {
     it('has a Show hints tick and a Reset hints button that drive the hint store', () => {
         t.state.hints.bind(7);
         open();
-        expect(labels(panel())).toEqual(expect.arrayContaining(['Подсказки', 'Показывать подсказки', 'Сбросить подсказки']));
+        expect(labels(panel())).toEqual(expect.arrayContaining(['HINTS', 'Show hints', 'Reset hints']));
         const tick = findAll(panel(), (w) => w.setChecked && w.templateId === undefined)[0];
         expect(tick._checked).toBe(true);
         tap(t, tick);
@@ -116,7 +148,7 @@ describe('settings window', () => {
         t.state.hints.setEnabled(true); // the model moves: the open window follows
         expect(tick._checked).toBe(true);
         t.state.hints.markSeen('first_move');
-        tap(t, buttonWith(panel(), 'Сбросить подсказки'));
+        tap(t, buttonWith(panel(), 'Reset hints'));
         expect(t.state.hints.seenIds().length).toBe(0);
     });
 });

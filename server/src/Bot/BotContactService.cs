@@ -10,8 +10,8 @@ public sealed record BotReachState(bool Reachable, bool Blocked);
 /// <summary>What the WebSocket handshake tells the client about the bot (<c>AuthResult.botReachable</c> / <c>botBlocked</c> / <c>botStartUrl</c>); see <see cref="BotContactService.GetAuthFieldsAsync"/>.</summary>
 public sealed record BotAuthFields(bool? BotReachable, string? BotStartUrl, bool BotBlocked = false);
 
-/// <summary>The answer to the bot's "started" report.</summary>
-public sealed record BotStartedResult(bool Reachable, bool FirstStart);
+/// <summary>The answer to the bot's "started" report. <paramref name="CanCreate"/>: the server would answer this contact's "create for me" (<see cref="EngagementPolicy.IsEnabledFor"/>), so the bot knows whether to offer the button.</summary>
+public sealed record BotStartedResult(bool Reachable, bool FirstStart, bool CanCreate);
 
 /// <summary>
 /// One message the bot is to send, as <c>GET /internal/bot/due</c> hands it out; the property order is the JSON order of the bot's fixture <c>due.sample.json</c>. <see cref="Id"/> is the id of
@@ -142,7 +142,7 @@ public sealed class BotContactService
                 AddEvent(db, contact, BotEventKinds.Started, at);
             }
             SetBlocked(db, contact, false, at);
-            return new BotStartedResult(IsReachable(contact, _engagement), first);
+            return new BotStartedResult(IsReachable(contact, _engagement), first, EngagementPolicy.IsEnabledFor(telegramId, _engagement));
         });
     }
 

@@ -1,10 +1,12 @@
 // Layer B of the onboarding port: the inventory Use button's cooldown countdown and the repeatable-quest states of the quest windows.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { buttonText, BUTTON_LABEL } from '../../../src/logic/itemUseText.js';
-import { REPEATABLE_TAG, REPEATABLE_DONE_TODAY, timesCompletedLine } from '../../../src/logic/questObjectiveText.js';
+import { buttonText, useButtonLabel } from '../../../src/logic/itemUseText.js';
+import { timesCompletedLine } from '../../../src/logic/questObjectiveText.js';
 import { USE_TICK_MS } from '../../../src/gui/windows/inventory.js';
 import { makeHarness, findAll, labelWith, labels, tap, item } from './harness.js';
 
+const REPEATABLE_TAG = 'Repeatable';
+const REPEATABLE_DONE_TODAY = 'Done today';
 let t;
 let now;
 beforeEach(() => { now = 1000; t = makeHarness({ clock: { now: () => now } }); });
@@ -16,7 +18,7 @@ describe('inventory Use button cooldown', () => {
     const open = () => t.hudEvents.emit('openWindow', 'inventory');
     const use = { healHp: 50, healPct: 0, cooldownMs: 15000, cooldownGroup: 'potion' };
     const potion = () => item({ objectId: 11, name: 'Health Potion', stackable: true, count: 3, use });
-    const useButton = () => findAll(win(), (w) => w.label && w.label.text.startsWith(BUTTON_LABEL))[0] || null;
+    const useButton = () => findAll(win(), (w) => w.label && w.label.text.startsWith(useButtonLabel()))[0] || null;
     const ticker = () => findAll(win(), (w) => w.name === 'UseTicker')[0] || null;
     const elapse = (ms) => { now += ms; t.gui.update(Math.max(ms, USE_TICK_MS)); };
 
@@ -33,7 +35,7 @@ describe('inventory Use button cooldown', () => {
         expect(useButton().label.text).toBe(buttonText(10000));
         expect(useButton().enabled).toBe(false);
         elapse(10000);
-        expect(useButton().label.text).toBe(BUTTON_LABEL);
+        expect(useButton().label.text).toBe(useButtonLabel());
         expect(useButton().enabled).toBe(true);
         tap(t, useButton());
         expect(t.commands.of('useItem')).toEqual([[11]]);
@@ -71,7 +73,7 @@ describe('inventory Use button cooldown', () => {
         t.state.inventory.noteUsed('Health Potion', 'potion', 15000, 1000);
         open();
         tap(t, cells()[1]);
-        expect(useButton().label.text).toBe(BUTTON_LABEL);
+        expect(useButton().label.text).toBe(useButtonLabel());
         expect(useButton().enabled).toBe(true);
     });
 });

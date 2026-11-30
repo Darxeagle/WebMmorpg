@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ListRow, ToggleStrip } from '../../../src/gui/windows/parts.js';
-import { LogCard, DIM_ALPHA, JOURNAL_TITLE, SECTION_LABELS, SECTION_ACHIEVEMENTS, SECTION_DISCOVERIES } from '../../../src/gui/windows/journal.js';
-import { recipeDetails, NOTHING_TO_CRAFT } from '../../../src/gui/windows/craft.js';
+import { LogCard, DIM_ALPHA, SECTION_ACHIEVEMENTS, SECTION_DISCOVERIES } from '../../../src/gui/windows/journal.js';
+import { recipeDetails } from '../../../src/gui/windows/craft.js';
 import { Bar } from '../../../src/gui/render/bar.js';
-import { EMPTY_DISCOVERIES, EMPTY_ACHIEVEMENTS } from '../../../src/logic/discoveryText.js';
+import { emptyDiscoveriesText, emptyAchievementsText } from '../../../src/logic/discoveryText.js';
+import { useLanguage } from '../../helpers/locale.js';
 import { makeHarness, findAll, find, labelWith, labels, buttonWith, tap } from './harness.js';
 
 let t;
@@ -73,7 +74,7 @@ describe('craft window', () => {
 
     it('says so when the NPC teaches nothing, falls back to a generic title, and closes with the model', () => {
         t.state.craft.setData({ npcId: -9, recipes: [] });
-        expect(labels(panel('craft'))).toContain(NOTHING_TO_CRAFT);
+        expect(labels(panel('craft'))).toContain('Nothing to craft here');
         expect(labelWith(panel('craft'), 'Crafting')).toBeTruthy();
         t.state.craft.clear();
         expect(win('craft').isOpen()).toBe(false);
@@ -112,38 +113,42 @@ describe('journal window', () => {
         t.state.discovery.setAchievementLog({ entries: ACHIEVEMENTS });
     };
 
-    it('is opened (and closed again) by the openWindow journal intent and is titled "Журнал"', () => {
+    it('is opened (and closed again) by the openWindow journal intent and is titled "Journal" ("Журнал" in Russian)', () => {
         openJournal();
         expect(win('journal').isOpen()).toBe(true);
-        expect(JOURNAL_TITLE).toBe('Журнал');
-        expect(labelWith(panel('journal'), 'Журнал')).toBeTruthy();
+        expect(labelWith(panel('journal'), 'Journal')).toBeTruthy();
         openJournal();
         expect(win('journal').isOpen()).toBe(false);
+        t.dispose(); // a language is chosen before the windows are mounted (a change restarts the page)
+        useLanguage('ru');
+        t = makeHarness();
+        openJournal();
+        expect(labelWith(panel('journal'), 'Журнал')).toBeTruthy();
     });
 
     it('shows the strip, the N/total bar and one card per discovery in the server order; unearned ones are dimmed but named', () => {
         feed();
         openJournal();
-        expect(strip().buttons.map((b) => b.label.text)).toEqual(SECTION_LABELS);
+        expect(strip().buttons.map((b) => b.label.text)).toEqual(['Discoveries', 'Achievements']);
         expect(strip().selected).toBe(SECTION_DISCOVERIES);
         const bar = find(panel('journal'), (w) => w instanceof Bar);
         expect(bar.label.text).toBe('1/2');
         expect(bar.ratio).toBeCloseTo(0.5);
         expect(cards().map((c) => c.nameLabel.text)).toEqual(['Wolf Den', 'Old Well']);
-        expect(cards().map((c) => c.stateLabel.text)).toEqual(['Открыто · +60 XP', 'Не открыто · +25 XP']);
+        expect(cards().map((c) => c.stateLabel.text)).toEqual(['Discovered · +60 XP', 'Not discovered · +25 XP']);
         expect(cards().map((c) => c.alpha)).toEqual([1, DIM_ALPHA]);
     });
 
-    it('the toggle switches to the achievements: description, the title line, "Получено" / "Не получено", its own N/total', () => {
+    it('the toggle switches to the achievements: description, the title line, "Unlocked" / "Locked", its own N/total', () => {
         feed();
         openJournal();
         tap(t, strip().buttons[1]);
         expect(t.windows.windows.journal.section()).toBe(SECTION_ACHIEVEMENTS);
         expect(strip().selected).toBe(SECTION_ACHIEVEMENTS);
         expect(cards().map((c) => c.nameLabel.text)).toEqual(['First Blood', 'Explorer']);
-        expect(cards().map((c) => c.stateLabel.text)).toEqual(['Получено', 'Не получено']);
-        expect(labels(panel('journal'))).toEqual(expect.arrayContaining(['Win a fight.', 'Титул: Hunter', 'See every place.']));
-        expect(labels(panel('journal')).filter((s) => s.startsWith('Титул'))).toHaveLength(1);
+        expect(cards().map((c) => c.stateLabel.text)).toEqual(['Unlocked', 'Locked']);
+        expect(labels(panel('journal'))).toEqual(expect.arrayContaining(['Win a fight.', 'Title: Hunter', 'See every place.']));
+        expect(labels(panel('journal')).filter((s) => s.startsWith('Title'))).toHaveLength(1);
         expect(cards().map((c) => c.alpha)).toEqual([1, DIM_ALPHA]);
         expect(find(panel('journal'), (w) => w instanceof Bar).label.text).toBe('1/2');
         tap(t, strip().buttons[1]); // pressing the lit one keeps it lit and the section
@@ -164,10 +169,10 @@ describe('journal window', () => {
 
     it('empty logs show their note and no bar', () => {
         openJournal();
-        expect(labels(panel('journal'))).toContain(EMPTY_DISCOVERIES);
+        expect(labels(panel('journal'))).toContain(emptyDiscoveriesText());
         expect(find(panel('journal'), (w) => w instanceof Bar)).toBe(null);
         tap(t, strip().buttons[1]);
-        expect(labels(panel('journal'))).toContain(EMPTY_ACHIEVEMENTS);
+        expect(labels(panel('journal'))).toContain(emptyAchievementsText());
     });
 
     it('re-renders in place while open when a log packet lands', () => {
@@ -177,6 +182,6 @@ describe('journal window', () => {
         t.state.discovery.setDiscoveryLog({ total: 3, discovered: 2, entries: [...DISCOVERIES, { id: 3, name: 'Hollow Oak', xp: 10, discovered: true }] });
         expect(cards().map((c) => c.nameLabel.text)).toEqual(['Wolf Den', 'Old Well', 'Hollow Oak']);
         expect(find(panel('journal'), (w) => w instanceof Bar).label.text).toBe('2/3');
-        expect(buttonWith(panel('journal'), SECTION_LABELS[0])).toBeTruthy();
+        expect(buttonWith(panel('journal'), 'Discoveries')).toBeTruthy();
     });
 });

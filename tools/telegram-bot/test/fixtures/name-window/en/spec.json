@@ -1,0 +1,34 @@
+{
+  "about": "SYNTHETIC fixture of the tests (the shape of shared/bot/assets/name-window/spec.json, other numbers and colours): 400x300, scale 1; the text is white, the caret pure red, so a test can tell them apart.",
+  "image": {
+    "width": 400,
+    "height": 300,
+    "scale": 1,
+    "template": "template.png"
+  },
+  "field": {
+    "x": 20,
+    "y": 120,
+    "width": 360,
+    "height": 60
+  },
+  "text": {
+    "font": "../NotoSans-Regular.ttf",
+    "sizePx": 32,
+    "color": "#ffffff",
+    "align": "left",
+    "x": 40,
+    "baselineY": 160,
+    "maxWidth": 300,
+    "minSizePx": 16,
+    "maxChars": 16,
+    "charset": "A-Za-z0-9_"
+  },
+  "caret": {
+    "color": "#ff0000",
+    "width": 2,
+    "height": 30,
+    "aboveBaseline": 25,
+    "gap": 2
+  }
+}

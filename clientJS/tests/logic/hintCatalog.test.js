@@ -3,6 +3,7 @@ import { HINT_ROWS, hintIds, textFor, ttlOf, priorityOf, DEFAULT_TTL } from '../
 import { HintDirector, EVENTS, CONDITIONS } from '../../src/app/hintDirector.js';
 import { GameState } from '../../src/model/gameState.js';
 import { SCHEME_MOUSE, SCHEME_JOYSTICK } from '../../src/model/controlSettings.js';
+import { useLanguage } from '../helpers/locale.js';
 
 const row = (id) => HINT_ROWS.find((r) => r.id === id);
 const hasCyrillic = (text) => /[А-Яа-я]/.test(text);
@@ -33,39 +34,58 @@ describe('hint catalog', () => {
         ]);
     });
 
-    it('every text is one short Russian line, in both control schemes', () => {
+    it.each([['en', false], ['ru', true]])('every text is one short line in %s, in both control schemes', (lang, cyrillic) => {
+        useLanguage(lang);
         for (const r of HINT_ROWS) {
             for (const scheme of [SCHEME_MOUSE, SCHEME_JOYSTICK]) {
                 const text = textFor(r, scheme);
                 expect(text.length, `${r.id}/${scheme}`).toBeGreaterThan(10);
                 expect(text.length, `${r.id}/${scheme}`).toBeLessThanOrEqual(90);
                 expect(text.includes('\n')).toBe(false);
-                expect(hasCyrillic(text)).toBe(true);
+                expect(text.includes('{'), `${r.id}/${scheme}: a placeholder left unfilled`).toBe(false);
+                expect(hasCyrillic(text)).toBe(cyrillic);
             }
         }
     });
 
     it('the movement hint names only the controls the client has', () => {
         const move = row('first_move');
-        expect(textFor(move, SCHEME_MOUSE)).toContain('правой кнопкой');
+        expect(textFor(move, SCHEME_MOUSE)).toContain('Right-click');
         const stick = textFor(move, SCHEME_JOYSTICK);
-        expect(stick).toContain('джойстик');
+        expect(stick).toContain('stick');
         expect(stick).toContain('WASD');
         expect(textFor(move, SCHEME_MOUSE)).not.toBe(stick);
+        useLanguage('ru');
+        expect(textFor(move, SCHEME_MOUSE)).toContain('правой кнопкой');
+        expect(textFor(move, SCHEME_JOYSTICK)).toContain('джойстик');
     });
 
     it('the skill hint names the number key on the mouse scheme only, the use hint names Q on the mouse scheme only', () => {
-        expect(textFor(row('skill_learned'), SCHEME_MOUSE)).toContain('клавишу');
-        expect(textFor(row('skill_learned'), SCHEME_JOYSTICK)).not.toContain('клавиш');
+        expect(textFor(row('skill_learned'), SCHEME_MOUSE)).toContain('number key');
+        expect(textFor(row('skill_learned'), SCHEME_JOYSTICK)).not.toContain('key');
         const use = row('usable_in_bag');
         expect(textFor(use, SCHEME_MOUSE)).toContain('Q');
-        expect(textFor(use, SCHEME_MOUSE)).toContain('«Использовать»');
+        expect(textFor(use, SCHEME_MOUSE)).toContain('"Use"');
         expect(textFor(use, SCHEME_JOYSTICK)).not.toContain('Q');
+        expect(textFor(use, SCHEME_JOYSTICK)).toContain('"Use"');
+        useLanguage('ru');
+        expect(textFor(row('skill_learned'), SCHEME_MOUSE)).toContain('клавишу');
+        expect(textFor(row('skill_learned'), SCHEME_JOYSTICK)).not.toContain('клавиш');
+        expect(textFor(use, SCHEME_MOUSE)).toContain('«Использовать»');
         expect(textFor(use, SCHEME_JOYSTICK)).toContain('«Использовать»');
     });
 
-    it('textFor reads a plain string as is and an unknown scheme as mouse; ttl and priority have defaults', () => {
-        expect(textFor({ text: 'abc' }, SCHEME_JOYSTICK)).toBe('abc');
+    it('a hint that names a button fills in the button\'s own label, in every language', () => {
+        expect(textFor(row('shop_opened'), SCHEME_MOUSE)).toBe('In the shop press Buy to buy and Sell to sell.');
+        expect(textFor(row('craft_opened'), SCHEME_MOUSE)).toContain('press Craft on');
+        expect(textFor(row('equipable_in_bag'), SCHEME_MOUSE)).toContain('press Equip.');
+        useLanguage('xx'); // the pseudo-language shows the labels as well: the hint and the button cannot drift apart
+        expect(textFor(row('shop_opened'), SCHEME_MOUSE)).toContain('[');
+        expect(textFor(row('shop_opened'), SCHEME_MOUSE)).not.toContain('{');
+    });
+
+    it('textFor reads a plain id and an unknown scheme as mouse; ttl and priority have defaults', () => {
+        expect(textFor({ text: 'hud.guest_nag' }, SCHEME_JOYSTICK)).toBe('Log in to save your progress');
         expect(textFor(row('first_move'), 'gamepad')).toBe(textFor(row('first_move'), SCHEME_MOUSE));
         expect(textFor({}, SCHEME_MOUSE)).toBe('');
         expect(ttlOf({})).toBe(DEFAULT_TTL);

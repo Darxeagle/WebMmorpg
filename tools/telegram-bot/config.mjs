@@ -13,11 +13,20 @@ export const DEFAULT_TEXTS_PATH = resolve(repoRoot, 'shared', 'bot', 'texts.json
 export const DEFAULT_ENGAGEMENT_DATA_DIR = resolve(repoRoot, 'shared', 'bot', 'engagement');
 /** The bot's final profile pictures (bot-profile.png, description-picture.png, miniapp-photo.png), set in BotFather by hand. */
 export const DEFAULT_ASSETS_DIR = resolve(repoRoot, 'shared', 'bot', 'assets');
+/**
+ * The animation the first message carries (the name window with a blinking caret) in each language, and the folder of the name picture: one subfolder per language
+ * (`en/`, `ru/`, each with template.png and spec.json) and the font once next to them, which each spec names by a path relative to its own folder. The bot image copies
+ * both to the same relative place.
+ */
+export const startGifPath = (lang, dir = DEFAULT_ASSETS_DIR) => resolve(dir, `start.${lang}.gif`);
+export const DEFAULT_NAME_WINDOW_DIR = resolve(DEFAULT_ASSETS_DIR, 'name-window');
 export const DEFAULT_API_BASE ='https://api.telegram.org';
 /** The game server as seen from the dev PC; inside the release compose network the bot gets WEBRPG_SERVER_URL=http://server:5000. */
 export const DEFAULT_SERVER_URL = 'http://localhost:5000';
 
 export const textsPath = (env = process.env) => env.WEBRPG_BOT_TEXTS || DEFAULT_TEXTS_PATH;
+/** The overlay of the texts pack for one language: `texts.json` -> `texts.en.json` in the same folder (another pack file gets its own `<name>.en.json`). */
+export const textsOverlayPath = (lang, env = process.env) => textsPath(env).replace(/(\.json)?$/i, `.${lang}.json`);
 export const engagementDataDir = (env = process.env) => env.WEBRPG_ENGAGEMENT_DATA || DEFAULT_ENGAGEMENT_DATA_DIR;
 export const miniAppUrl = (env = process.env) => env.WEBRPG_MINIAPP_URL || DEFAULT_MINIAPP_URL;
 export const apiBase = (env = process.env) => env.TELEGRAM_API_BASE || DEFAULT_API_BASE; // overridable: the tests talk to a local fake

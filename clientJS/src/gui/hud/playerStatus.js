@@ -17,6 +17,7 @@ import { requestOpen } from '../../perf/errorLog.js';
 import { createTapCounter } from '../../perf/tapCounter.js';
 import { createBinds } from './binds.js';
 import { FramePanel, HeadRow } from './framePanel.js';
+import { t } from '../../i18n/index.js';
 
 export const PANEL_WIDTH = 170;
 export const BAR_HEIGHT = 15;
@@ -139,7 +140,7 @@ export function createPlayerStatus({ state, onDebugOpen = requestOpen, tapCounte
     function render() {
         if (!player) return;
         name.setText(player.name);
-        level.setText(`Lvl ${player.level}`);
+        level.setText(t('hud.level', { level: player.level }));
         hp.setValue(player.hp, player.maxHp);
         if (player.hasMana && player.maxMp > 0) mp.setValue(player.mp, player.maxMp);
         else mp.setUnknown();

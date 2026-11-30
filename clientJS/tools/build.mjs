@@ -6,6 +6,7 @@ import { gzipSync, brotliCompressSync } from 'node:zlib';
 import { execSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { i18nPlugin } from './i18n/esbuildPlugin.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = process.env.CLIENTJS_OUT ? resolve(process.env.CLIENTJS_OUT) : join(root, 'dist');
@@ -38,6 +39,7 @@ const options = {
     chunkNames: 'chunk-[hash]',
     define: { 'process.env.NODE_ENV': dev ? '"development"' : '"production"', __BUILD_ID__: JSON.stringify(buildId()) },
     metafile: true,
+    plugins: [i18nPlugin()], // locales/ui.csv -> the per-language tables (tools/i18n)
     legalComments: 'none',
     logLevel: 'info',
 };
@@ -84,7 +86,7 @@ function report(result) {
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 if (watch) {
-    const ctx = await context({ ...options, plugins: [{ name: 'index', setup(b) { b.onEnd((r) => { if (r.metafile) writeIndex(r); }); } }] });
+    const ctx = await context({ ...options, plugins: [...options.plugins, { name: 'index', setup(b) { b.onEnd((r) => { if (r.metafile) writeIndex(r); }); } }] });
     await ctx.watch();
     console.log('watching src/ ...');
 } else {

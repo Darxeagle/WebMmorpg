@@ -236,13 +236,30 @@ public class BotContactServiceTests
         var first = await service.MarkStartedAsync(1001, "tester", T0);
         var second = await service.MarkStartedAsync(1001, "tester", T0.AddHours(1));
 
-        Assert.Equal(new BotStartedResult(Reachable: true, FirstStart: true), first);
-        Assert.Equal(new BotStartedResult(Reachable: true, FirstStart: false), second);
+        Assert.Equal(new BotStartedResult(Reachable: true, FirstStart: true, CanCreate: false), first);
+        Assert.Equal(new BotStartedResult(Reachable: true, FirstStart: false, CanCreate: false), second);
         var contact = Assert.IsType<TelegramContact>(await BotTestKit.ContactAsync(provider, 1001));
         Assert.Equal(T0.UtcDateTime, contact.StartedAtUtc); // the first one
         Assert.Equal("tester", contact.Username);
         Assert.Null(contact.AccountId); // a Start alone makes no account link
         Assert.Equal(BotEventKinds.Started, Assert.Single(await BotTestKit.EventsAsync(provider)).Kind);
+    }
+
+    [Theory]
+    [InlineData(EngagementMode.Off, 1001, false)]
+    [InlineData(EngagementMode.Allowlist, 1001, true)]
+    [InlineData(EngagementMode.Allowlist, 2002, false)]
+    [InlineData(EngagementMode.On, 1001, true)]
+    public async Task A_Start_says_whether_the_mode_lets_the_contact_create_a_hero(EngagementMode mode, long telegramId, bool canCreate)
+    {
+        var provider = BotTestKit.Provider();
+        var options = new EngagementOptions { Mode = mode, AllowlistTelegramIds = new HashSet<long> { 1001 } };
+        var service = BotTestKit.Service(provider, options);
+
+        var started = await service.MarkStartedAsync(telegramId, null, T0);
+
+        Assert.Equal(canCreate, started.CanCreate);
+        Assert.Equal(EngagementPolicy.IsEnabledFor(telegramId, options), started.CanCreate); // the rule name-options and create-hero apply
     }
 
     [Fact]
@@ -255,7 +272,7 @@ public class BotContactServiceTests
 
         var again = await service.MarkStartedAsync(1001, null, T0.AddHours(2));
 
-        Assert.Equal(new BotStartedResult(Reachable: true, FirstStart: false), again);
+        Assert.Equal(new BotStartedResult(Reachable: true, FirstStart: false, CanCreate: false), again);
         Assert.Null((await BotTestKit.ContactAsync(provider, 1001))!.BlockedAtUtc);
         Assert.Equal(new[] { BotEventKinds.Started, BotEventKinds.Blocked, BotEventKinds.Unblocked }, (await BotTestKit.EventsAsync(provider)).Select(e => e.Kind));
     }

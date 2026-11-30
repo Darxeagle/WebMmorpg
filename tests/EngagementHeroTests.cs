@@ -606,8 +606,15 @@ public class EngagementHeroTests
         Assert.Matches(HeroicName, names[2]);
     }
 
-    [Fact]
-    public async Task A_player_with_no_usable_name_is_offered_three_heroic_names()
+    // No hints at all is the bot's "random": the same answer as a profile that holds no letter of the game's alphabet (an emoji, digits, another script).
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("", "")]
+    [InlineData("   ", null)]
+    [InlineData("🔥", null)]
+    [InlineData("12345", "_")]
+    [InlineData("日本語", null)]
+    public async Task A_player_with_no_usable_name_or_no_hints_is_offered_three_heroic_names(string? firstName, string? username)
     {
         using var w = Build(data: EngagementTestKit.WithNames(n => // enough combinations that five draws always hold three different names
         {
@@ -615,7 +622,7 @@ public class EngagementHeroTests
             n["endings"] = new JsonArray("grim", "win", "dar", "mund", "ric", "gar");
         }));
 
-        var names = (await w.Engagement.ProposeNamesAsync(1001, "🔥", null, T0)).Names!;
+        var names = (await w.Engagement.ProposeNamesAsync(1001, firstName, username, T0)).Names!;
 
         Assert.Equal(3, names.Count);
         Assert.All(names, n => Assert.Matches("^(Bael|Kor|Mir|Thor|Gor|Dun)(grim|win|dar|mund|ric|gar)([0-9]{2})?$", n));
@@ -964,7 +971,7 @@ public class EngagementHeroTests
 
         var message = Assert.Single(batch!.Messages);
         Assert.Equal((1001L, EngagementPolicy.Story, EngagementPolicy.LiveTextsGroup), (message.TelegramId, message.Kind, message.Group));
-        Assert.Equal(new[] { "enter", "mute" }, message.Buttons);
+        Assert.Equal(new[] { "enter" }, message.Buttons);
         Assert.Equal(hero.Name, message.Slots["hero"]);
         Assert.Equal((object)hero.AwayKills, message.Slots["kills"]);     // the saved count, the one in the log
         Assert.True(hero.AwayKills >= 2);
@@ -1008,6 +1015,6 @@ public class EngagementHeroTests
         Assert.Equal((EngagementPolicy.Killed, EngagementPolicy.TextsGroup), (message.Kind, message.Group));
         Assert.Equal(hero.Name, message.Slots["hero"]);
         Assert.Single(message.Slots);
-        Assert.Equal(new[] { "enter", "mute" }, message.Buttons);
+        Assert.Equal(new[] { "enter" }, message.Buttons);
     }
 }

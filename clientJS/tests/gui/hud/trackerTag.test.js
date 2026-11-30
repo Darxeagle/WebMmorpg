@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createQuestTracker } from '../../../src/gui/hud/questTracker.js';
-import { REPEATABLE_TAG } from '../../../src/logic/questObjectiveText.js';
 import { makeHudEnv } from './hudEnv.js';
 
 let env;
@@ -14,7 +13,7 @@ describe('quest tracker repeatable tag', () => {
         const tracker = createQuestTracker({ state: env.state });
         env.state.quest.setLog({ quests: [quest(1, 'Bounty', { repeatable: true }), quest(2, 'Plain')] });
         expect(tracker.entries.map((e) => e.qtag.visible)).toEqual([true, false]);
-        expect(tracker.entries[0].qtag.text).toBe(REPEATABLE_TAG);
+        expect(tracker.entries[0].qtag.text).toBe('Repeatable');
         env.state.quest.setLog({ quests: [quest(2, 'Plain')] });
         expect(tracker.entries[0].qtag.visible).toBe(false);
         tracker.dispose();

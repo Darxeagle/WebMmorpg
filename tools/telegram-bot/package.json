@@ -2,7 +2,7 @@
   "name": "webrpg-telegram-bot",
   "private": true,
   "type": "module",
-  "description": "Telegram bot of the game: /start, /play, /help and /notify, the Play button (Mini App), the engagement nudge, plus the apply script for the bot profile. No dependencies.",
+  "description": "Telegram bot of the game: /start (an animation), /play, /help and /notify, the Play button (Mini App), the engagement nudge and the name step (a picture of the name window), plus the apply script for the bot profile. One dependency: @napi-rs/canvas, which draws the name.",
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node bot.mjs",
@@ -10,5 +10,6 @@
     "probe": "node probe.mjs",
     "stats": "node stats.mjs",
     "test": "node --test"
-  }
+  },
+  "dependencies": { "@napi-rs/canvas": "1.1.0" }
 }

@@ -8,6 +8,7 @@
 import { num } from '../../logic/fmt.js';
 import { intId } from '../../model/read.js';
 import { column, caption, note, rule, text, TEXT, ListRow } from './parts.js';
+import { t } from '../../i18n/index.js';
 
 /** What the merchant pays for one unit. */
 export function sellOffer(price) {
@@ -19,20 +20,20 @@ export function createShopWindow({ state, commands, manager }) {
     const inv = state.inventory;
     const offs = [];
 
-    const win = manager.createWindow({ id: 'shop', title: 'Merchant', build: (w, innerW) => build(innerW) });
+    const win = manager.createWindow({ id: 'shop', title: t('window.shop.title'), build: (w, innerW) => build(innerW) });
 
     function buyColumn(w) {
         const col = column(w, 6);
-        col.add(caption('FOR SALE'));
-        if (shop.items.length === 0) col.add(note('No items for sale'));
+        col.add(caption(t('window.shop.for_sale')));
+        if (shop.items.length === 0) col.add(note(t('window.shop.no_items')));
         for (const item of shop.items) {
             const price = Number(item.price ?? 0);
             const templateId = intId(item.templateId ?? 0);
             col.add(new ListRow({
                 w,
                 item,
-                text: `${item.name ?? ''} — ${num(price)} gold`,
-                actionText: 'Buy',
+                text: t('window.shop.buy_row', { name: item.name ?? '', price: num(price) }),
+                actionText: t('window.shop.buy'),
                 disabled: Number(shop.gold) < price,
                 onAction: () => { if (shop.hasMerchant()) commands.buyItem(shop.merchantId, templateId, 1); },
             }));
@@ -42,21 +43,21 @@ export function createShopWindow({ state, commands, manager }) {
 
     function sellColumn(w) {
         const col = column(w, 6);
-        col.add(caption('SELL'));
+        col.add(caption(t('window.shop.sell_header')));
         const sellable = inv.bagItems().filter((i) => Number(i.price ?? 0) > 0);
-        if (sellable.length === 0) col.add(note('Nothing to sell'));
+        if (sellable.length === 0) col.add(note(t('window.shop.nothing_to_sell')));
         for (const item of sellable) {
             const offer = sellOffer(item.price);
             const count = Math.trunc(Number(item.count ?? 1));
             const label = item.stackable && count > 1
-                ? `${item.name ?? ''} x${count} — ${offer} gold/ea`
-                : `${item.name ?? ''} — ${offer} gold`;
+                ? t('window.shop.sell_row_stack', { name: item.name ?? '', count, offer })
+                : t('window.shop.sell_row', { name: item.name ?? '', offer });
             const objectId = intId(item.objectId ?? 0);
             col.add(new ListRow({
                 w,
                 item,
                 text: label,
-                actionText: 'Sell',
+                actionText: t('window.shop.sell'),
                 onAction: () => { if (shop.hasMerchant()) commands.sellItem(shop.merchantId, objectId, 1); },
             }));
         }
@@ -66,13 +67,13 @@ export function createShopWindow({ state, commands, manager }) {
     function build(innerW) {
         const body = column(innerW, 10);
         if (shop.npcDescription !== '') body.add(text(shop.npcDescription, innerW, TEXT.dim));
-        body.add(text(`Your gold: ${shop.gold}`, innerW, TEXT.gold), rule(innerW));
+        body.add(text(t('window.shop.your_gold', { gold: shop.gold }), innerW, TEXT.gold), rule(innerW));
         body.add(buyColumn(innerW), sellColumn(innerW));
         return body;
     }
 
     function show() {
-        win.setTitle(shop.npcName !== '' ? shop.npcName : 'Merchant');
+        win.setTitle(shop.npcName !== '' ? shop.npcName : t('window.shop.title'));
         win.open();
     }
 

@@ -61,7 +61,7 @@ public class NpcInteractionController
             var options = questOptions
                 .Select(q => new GossipOption(GossipOptionKind.Quest, q.Name, q.Id, QuestController.IndicatorFor(v, n, q)))
                 .ToList();
-            if (isMerchant) options.Add(new GossipOption(GossipOptionKind.Merchant, "Магазин"));
+            if (isMerchant) options.Add(new GossipOption(GossipOptionKind.Merchant, "Лавка"));
             if (isStation) options.Add(new GossipOption(GossipOptionKind.Craft, "Ремесло"));
             _events.Publish(new NpcGossipOpened(v, n, options, n.Template.Params.GreetingText));
         });

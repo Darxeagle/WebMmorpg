@@ -2,18 +2,16 @@
 // strip. Each shows its "N/total" bar on top and one card per entry in the server's order; an entry not earned yet is dimmed but keeps its name
 // (the list tells the player what is left to find). Read-only: the server pushes both logs (state.discovery), nothing is requested. Opened from the
 // top bar's menu (hudEvents 'openWindow' 'journal'); re-rendered in place on every state.discovery 'changed'. The section survives a close.
-// The strings are Russian, the owner's choice for the onboarding windows (onboarding DECISIONS.md Q1).
 
 import { Panel } from '../render/panel.js';
 import { Label } from '../render/label.js';
 import { Bar } from '../render/bar.js';
 import { palette, textStyle, metrics } from '../core/theme.js';
 import * as read from '../../model/read.js';
-import { discoveryState, achievementState, titleLine, EMPTY_DISCOVERIES, EMPTY_ACHIEVEMENTS } from '../../logic/discoveryText.js';
+import { discoveryState, achievementState, titleLine, emptyDiscoveriesText, emptyAchievementsText } from '../../logic/discoveryText.js';
 import { column, note, TEXT, ToggleStrip } from './parts.js';
+import { t } from '../../i18n/index.js';
 
-export const JOURNAL_TITLE = 'Журнал';
-export const SECTION_LABELS = Object.freeze(['Открытия', 'Достижения']);
 export const SECTION_DISCOVERIES = 0;
 export const SECTION_ACHIEVEMENTS = 1;
 /** How much of a not-yet-earned card shows through. */
@@ -57,7 +55,7 @@ export function createJournalWindow({ state, manager }) {
 
     const win = manager.createWindow({
         id: 'journal',
-        title: JOURNAL_TITLE,
+        title: t('window.journal.title'),
         build: (w, innerW) => build(innerW),
         onClose: () => { strip = null; },
     });
@@ -84,12 +82,12 @@ export function createJournalWindow({ state, manager }) {
 
     function build(innerW) {
         const body = column(innerW, 8);
-        strip = new ToggleStrip({ w: innerW, labels: SECTION_LABELS, selected: section, onChoose: showSection });
+        strip = new ToggleStrip({ w: innerW, labels: [t('window.journal.discoveries'), t('window.journal.achievements')], selected: section, onChoose: showSection });
         body.add(strip);
         const discoveries = section === SECTION_DISCOVERIES;
         const entries = discoveries ? model.discoveries : model.achievements;
         if (entries.length === 0) {
-            body.add(note(discoveries ? EMPTY_DISCOVERIES : EMPTY_ACHIEVEMENTS, innerW));
+            body.add(note(discoveries ? emptyDiscoveriesText() : emptyAchievementsText(), innerW));
             return body;
         }
         const bar = new Bar({ w: innerW, h: 14, kind: 'plain', color: palette.questFill });

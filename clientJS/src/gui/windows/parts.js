@@ -4,7 +4,7 @@
 //   TEXT                    ready text styles (body, strong, dim, muted, hint, caption, gold, goldHot, name, ...)
 //   column(w, gap) / row(gap)   a fixed-width column Flow (height follows the content) / a row Flow, children aligned at the start
 //   text(str, w, style)     a wrapping Label at most `w` UI px wide
-//   caption(str) / note(str) / hint(str, w) / rule(w) / spacer(h)
+//   caption(str) / note(str) / hint(str, w) / rule(w) / spacer(h)      caption = a section header, always in capitals
 //   actionButton(text, o)   a Button no narrower than `minW` (a fixed width needs the label measured first)
 //   new ListRow({ w, text, actionText, onAction, disabled, indicator, item, details })   one row of a list: optional quest glyph, optional item icon
 //       (`item` = an entry with icon / name / equipSlot, drawn by render/itemIcon.js), wrapping text, one action button; `details` = [{ text, lacking }] are extra small lines under the text (a recipe's ingredients; `lacking` paints one in the error colour)
@@ -20,6 +20,7 @@ import { Button } from '../render/button.js';
 import { ItemIcon } from '../render/itemIcon.js';
 import { palette, textStyle, metrics } from '../core/theme.js';
 import { lookupGlyph } from '../../logic/questIndicatorGlyphs.js';
+import { capitals } from '../../i18n/index.js';
 
 export const TEXT = Object.freeze({
     body: textStyle({ size: metrics.fs, color: palette.text }),
@@ -58,8 +59,9 @@ export function text(str, w, style = TEXT.body) {
     return new Label({ text: str, style, maxW: w });
 }
 
+/** A section header. One rule for every header: capitals, made here (so a table cell's own case does not matter and no language differs). */
 export function caption(str) {
-    return new Label({ text: str, style: TEXT.caption });
+    return new Label({ text: capitals(str), style: TEXT.caption });
 }
 
 /** A dim one-line note ("Empty", "Nothing to sell"). */

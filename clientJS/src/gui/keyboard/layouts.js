@@ -10,6 +10,8 @@
 // `shift` is one-shot (cleared by the next char), `caps` is the caps lock. `letters` remembers which letter layout
 // the symbol pages return to.
 
+import { t } from '../../i18n/index.js';
+
 /** Every row of every layout sums to this many weight units. */
 export const ROW_TOTAL = 12;
 /** Smallest comfortable key height in UI px; callers size the keyboard with `preferredHeight`. */
@@ -97,9 +99,9 @@ const EN = letterLayout('en', 'RU', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm');
 const RU = letterLayout(
     'ru',
     'EN',
-    'йцукенгшщзх',
-    'фывапролджэ',
-    'ячсмитьбю',
+    'йцукенгшщзх', // i18n-ok: the keys of the Russian typing layout, not words
+    'фывапролджэ', // i18n-ok: the keys of the Russian typing layout, not words
+    'ячсмитьбю', // i18n-ok: the keys of the Russian typing layout, not words
     (ROW_TOTAL - (9 * ROW_TOTAL) / 11) / 2,
     { 'е': 'ё', 'ь': 'ъ' },
 );
@@ -200,6 +202,7 @@ export function isUpper(state) {
 
 /** The label to draw on a key in `state` (upper case for char keys that have a `shiftLabel`). */
 export function keyLabel(key, state) {
+    if (key.type === 'space') return t('keyboard.space'); // the one key labelled with a word; 'RU' / 'EN' / '?123' / 'ABC' are layout codes, not words
     if (key.type === 'char' && key.shiftLabel !== undefined && isUpper(state)) return key.shiftLabel;
     return key.label;
 }

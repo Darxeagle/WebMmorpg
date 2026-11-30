@@ -7,7 +7,8 @@
     "scripts": {
         "build": "node tools/build.mjs",
         "dev": "node tools/dev.mjs",
-        "test": "vitest run"
+        "test": "vitest run",
+        "i18n:check": "node tools/i18n/check.mjs"
     },
     "dependencies": {
         "pixi.js": "8.22.0"

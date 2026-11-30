@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Emitter } from '../../../src/core/emitter.js';
-import { createBanner, bindReconnector, DEFAULT_TEXT } from '../../../src/gui/hud/banner.js';
+import { createBanner, bindReconnector } from '../../../src/gui/hud/banner.js';
 import { createFps, UPDATE_MS } from '../../../src/gui/hud/fps.js';
 import { createBinds } from '../../../src/gui/hud/binds.js';
 import { formatCounter } from '../../../src/perf/fpsCounter.js';
@@ -17,7 +17,7 @@ describe('connection banner', () => {
         expect(b.isShown()).toBe(false);
         b.show();
         expect(b.isShown()).toBe(true);
-        expect(b.widget.label.text).toBe(DEFAULT_TEXT);
+        expect(b.widget.label.text).toBe('Connection lost. Reconnecting...');
         b.show('Offline');
         expect(b.widget.label.text).toBe('Offline');
         b.hide();

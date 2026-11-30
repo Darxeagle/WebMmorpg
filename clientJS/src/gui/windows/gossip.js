@@ -5,11 +5,12 @@
 
 import { intId } from '../../model/read.js';
 import { column, note, text, TEXT, ListRow } from './parts.js';
+import { t } from '../../i18n/index.js';
 
 export function createGossipWindow({ state, commands, manager }) {
     const gossip = state.gossip;
     const offs = [];
-    const win = manager.createWindow({ id: 'gossip', title: 'NPC', build: (w, innerW) => build(innerW) });
+    const win = manager.createWindow({ id: 'gossip', title: t('common.npc'), build: (w, innerW) => build(innerW) });
 
     // Kinds this client can act on. Rows of any other kind (a newer server's) are not shown at all.
     const KNOWN_KINDS = new Set(['Quest', 'Merchant', 'Craft']);
@@ -45,12 +46,12 @@ export function createGossipWindow({ state, commands, manager }) {
         if (gossip.greetingText !== '') body.add(text(gossip.greetingText, innerW, TEXT.dim));
         const list = column(innerW, 6);
         const options = gossip.options.filter(isKnown);
-        if (options.length === 0) list.add(note('They have nothing to say to you', innerW));
+        if (options.length === 0) list.add(note(t('window.gossip.empty'), innerW));
         for (const option of options) {
             list.add(new ListRow({
                 w: innerW,
                 text: String(option.name ?? ''),
-                actionText: 'Select',
+                actionText: t('window.gossip.select'),
                 indicator: option.indicator,
                 onAction: () => select(option),
             }));
@@ -60,7 +61,7 @@ export function createGossipWindow({ state, commands, manager }) {
     }
 
     function show() {
-        win.setTitle(gossip.npcName !== '' ? gossip.npcName : 'NPC');
+        win.setTitle(gossip.npcName !== '' ? gossip.npcName : t('common.npc'));
         win.open();
     }
 

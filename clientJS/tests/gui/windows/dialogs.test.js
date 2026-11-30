@@ -116,7 +116,7 @@ describe('quest dialogue window', () => {
     it('shows an offer: name, objective, flavor, description, reward, Accept', () => {
         t.state.quest.setDialogue({ npcId: -6, npcName: 'Hunter', offerable: [OFFER], active: [] });
         expect(win('questDialogue').isOpen()).toBe(true);
-        for (const str of ['Hunter', 'Keltir Hunt', 'Kill: Keltir', 'They came at dusk.', 'Thin the pack.', 'Reward: 50 exp, 20 gold, Pelt x2']) expect(labelWith(p(), str), str).toBeTruthy();
+        for (const str of ['Hunter', 'Keltir Hunt', 'Kill: Keltir', 'They came at dusk.', 'Thin the pack.', 'Reward: 50 XP, 20 gold, Pelt x2']) expect(labelWith(p(), str), str).toBeTruthy();
         expect(findAll(p(), (w) => w instanceof Bar)).toHaveLength(0); // no progress for an offer
         expect(buttonWith(p(), 'Abandon')).toBe(null);
         tap(t, buttonWith(p(), 'Accept'));
@@ -269,8 +269,8 @@ describe('quest dialogue window, opened for an auto quest (no NPC)', () => {
         open();
         expect(win('questDialogue').isOpen()).toBe(true);
         expect(win('questDialogue').panel).toBe(p());
-        for (const str of ['Новое задание', 'Устал, пойду доложусь', 'Уф, руки гудят, а крапива всё не кончается.', 'Доложиться констеблю Хейлу на Дозорном посту.',
-            'Hand in to Констебль Хейл', 'Reward: 20 exp, 5 gold']) expect(labelWith(p(), str), str).toBeTruthy();
+        for (const str of ['New quest','Устал, пойду доложусь', 'Уф, руки гудят, а крапива всё не кончается.', 'Доложиться констеблю Хейлу на Дозорном посту.',
+            'Hand in to Констебль Хейл', 'Reward: 20 XP, 5 gold']) expect(labelWith(p(), str), str).toBeTruthy();
         expect(findAll(p(), (w) => w instanceof Bar)).toHaveLength(0);
         expect(buttonWith(p(), 'Abandon')).toBe(null);
         expect(buttonWith(p(), 'Accept').enabled).toBe(true);
@@ -331,7 +331,7 @@ describe('quest dialogue window, opened for an auto quest (no NPC)', () => {
         expect(win('questDialogue').isOpen()).toBe(true);
         t.state.quest.setDialogue({ npcId: -6, npcName: 'Hunter', offerable: [{ questId: 9, name: 'Keltir Hunt', meetsLevel: true }], active: [] });
         expect(labelWith(p(), 'Hunter')).toBeTruthy();
-        expect(labelWith(p(), 'Новое задание')).toBe(null);
+        expect(labelWith(p(), 'New quest')).toBe(null);
         tap(t, buttonWith(p(), 'Accept'));
         expect(t.commands.of('acceptQuest')).toEqual([[-6, 9]]);
         expect(t.commands.of('acceptAutoQuest')).toEqual([]);

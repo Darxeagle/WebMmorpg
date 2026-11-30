@@ -216,7 +216,7 @@ test('serverApi: the calls have the D4 shapes and carry the secret only in the h
   const game = await startStubGameServer();
   try {
     const api = createServerApi({ baseUrl: `${game.base}/`, secret: game.secret }); // a trailing slash is fine
-    assert.deepEqual(await api.postStarted({ telegramId: 5, username: undefined }), { reachable: false, firstStart: true });
+    assert.deepEqual(await api.postStarted({ telegramId: 5, username: undefined }), { reachable: false, firstStart: true, canCreate: false });
     assert.deepEqual(await api.postBlocked({ telegramId: 5, blocked: 1 }), { ok: true });
     assert.equal((await api.getStats({ days: 7 })).days.length, 2);
     assert.deepEqual(game.requests.map((r) => [r.method, r.path, r.query, r.body]), [

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { useLanguage } from '../helpers/locale.js';
 import {
     hasObjective, objectiveTargetLabel, trackerText, progressRatio, reportHint, handInHint, logTurnInHint, rewardLine,
     isRepeatable, repeatableTag, completedStatus, timesCompletedLine,
@@ -64,12 +65,12 @@ describe('questObjectiveText', () => {
         expect(hasObjective({ objectiveKind: 'None', objectiveTargetName: 'x' })).toBe(false);
     });
 
-    it('the reward line adds "Навык: <name>" for a quest that teaches a skill', () => {
+    it('the reward line adds "Skill: <name>" for a quest that teaches a skill', () => {
         expect(rewardLine({ rewardExp: 50, rewardGold: 20, rewardItemName: 'Wolf Pelt', rewardItemCount: 3, rewardSkillName: 'Heroic Strike' }))
-            .toBe('Reward: 50 exp, 20 gold, Wolf Pelt x3, Навык: Heroic Strike');
-        expect(rewardLine({ rewardSkillName: 'Charge' })).toBe('Reward: Навык: Charge');
-        expect(rewardLine({ rewardExp: 10, rewardSkillName: null })).toBe('Reward: 10 exp');
-        expect(rewardLine({ rewardExp: 10, rewardSkillName: '' })).toBe('Reward: 10 exp');
+            .toBe('Reward: 50 XP, 20 gold, Wolf Pelt x3, Skill: Heroic Strike');
+        expect(rewardLine({ rewardSkillName: 'Charge' })).toBe('Reward: Skill: Charge');
+        expect(rewardLine({ rewardExp: 10, rewardSkillName: null })).toBe('Reward: 10 XP');
+        expect(rewardLine({ rewardExp: 10, rewardSkillName: '' })).toBe('Reward: 10 XP');
         expect(rewardLine({})).toBe('');
     });
 
@@ -95,13 +96,27 @@ describe('questObjectiveText', () => {
             expect(isRepeatable({})).toBe(false);
             expect(isRepeatable({ repeatable: null })).toBe(false);
             expect(isRepeatable({ repeatable: true })).toBe(true);
-            expect(repeatableTag({ repeatable: true })).toBe('Повторяемое');
+            expect(repeatableTag({ repeatable: true })).toBe('Repeatable');
             expect(repeatableTag({})).toBe('');
-            expect(completedStatus(BOUNTY)).toBe('Выполнено сегодня');
+            expect(completedStatus(BOUNTY)).toBe('Done today');
             expect(completedStatus({ state: 'Completed' })).toBe('completed');
+            useLanguage('ru');
+            expect(repeatableTag({ repeatable: true })).toBe('Повторяемое');
+            expect(completedStatus(BOUNTY)).toBe('Выполнено сегодня');
         });
 
-        it('a completed repeatable handed in more than once carries a Russian count line, with the right plural', () => {
+        it('a completed repeatable handed in more than once carries a count line, with the right plural', () => {
+            const line = (n) => timesCompletedLine({ ...BOUNTY, timesCompleted: n });
+            expect([line(0), line(1)]).toEqual(['', '']);
+            expect(line(2)).toBe('Completed 2 times');
+            expect(line(21)).toBe('Completed 21 times');
+            expect(timesCompletedLine({ ...BOUNTY, repeatable: false })).toBe(''); // an ordinary quest never shows it
+            expect(timesCompletedLine({ ...BOUNTY, state: 'Active' })).toBe('');
+            expect(timesCompletedLine({ repeatable: true, state: 'Completed' })).toBe('');
+        });
+
+        it('in Russian the count line takes the right plural form (раз / раза)', () => {
+            useLanguage('ru');
             const line = (n) => timesCompletedLine({ ...BOUNTY, timesCompleted: n });
             expect([line(0), line(1)]).toEqual(['', '']);
             expect(line(2)).toBe('Выполнено 2 раза');
@@ -112,14 +127,13 @@ describe('questObjectiveText', () => {
             expect(line(21)).toBe('Выполнено 21 раз');
             expect(line(22)).toBe('Выполнено 22 раза');
             expect(line(112)).toBe('Выполнено 112 раз');
-            expect(timesCompletedLine({ ...BOUNTY, repeatable: false })).toBe(''); // an ordinary quest never shows it
-            expect(timesCompletedLine({ ...BOUNTY, state: 'Active' })).toBe('');
-            expect(timesCompletedLine({ repeatable: true, state: 'Completed' })).toBe('');
         });
 
         it('the log hint of a completed repeatable is its count line', () => {
-            expect(logTurnInHint(BOUNTY)).toBe('Выполнено 3 раза');
+            expect(logTurnInHint(BOUNTY)).toBe('Completed 3 times');
             expect(logTurnInHint({ ...BOUNTY, timesCompleted: 1 })).toBe('');
+            useLanguage('ru');
+            expect(logTurnInHint(BOUNTY)).toBe('Выполнено 3 раза');
         });
     });
 });

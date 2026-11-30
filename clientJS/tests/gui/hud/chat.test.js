@@ -5,6 +5,7 @@ import { ChatModel } from '../../../src/model/chatModel.js';
 import { Chat, ChatLine, chatMode, enterShouldFocusChat, indentFor, MAX_LINES, LOG_HEIGHT, STICK_RESERVE } from '../../../src/gui/hud/chat.js';
 import { createKeyboard } from '../../../src/gui/keyboard/keyboard.js';
 import { makeGuiEnv, keyCentre } from '../keyboard/env.js';
+import { useLanguage } from '../../helpers/locale.js';
 
 let env;
 let gui;
@@ -129,10 +130,14 @@ describe('message log', () => {
         expect(line.senderLabel.maxLines).toBe(1);
     });
 
-    it('the Russian chat locale opens the keyboard on the Cyrillic page', () => {
-        vi.stubGlobal('navigator', { language: 'ru-RU' });
+    it('the keyboard opens on the page of the interface language: Cyrillic for Russian, Latin otherwise (the browser language no longer decides)', () => {
+        useLanguage('ru');
         build();
         expect(chat.input.defaults.layout).toBe('ru');
+        useLanguage('en');
+        vi.stubGlobal('navigator', { language: 'ru-RU' });
+        build();
+        expect(chat.input.defaults.layout).toBe('en');
     });
 
     it('scrolls to the newest message when you are at the bottom, stays put when you read up', () => {

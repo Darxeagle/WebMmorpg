@@ -1,0 +1,55 @@
+{
+  "createDone": {
+    "slots": ["hero"],
+    "texts": [
+      "Done! Your hero is called <b>{hero}</b>. Auto-battle is on, and the hero is already in the field by the Watch post, hitting nettles bare-handed. They say that if you hit one long enough, something unusual drops from the nettle. When it does, I will write to you. There is no gear yet: the constable at the post hands it out, so go and talk to him.",
+      "<b>{hero}</b> is out in the fields by the Watch post, and auto-battle is already on. The bot will write by itself when there is something to tell, but no more than once a day. You can enter the game with the button below."
+    ]
+  },
+  "createExists": {
+    "slots": ["hero"],
+    "texts": [
+      "You already have a hero, <b>{hero}</b>, so I did not create a new one. You can enter the game with the button below.",
+      "No need to create a hero: <b>{hero}</b> is already yours. The game opens with the button below."
+    ]
+  },
+  "createFail": {
+    "slots": [],
+    "texts": [
+      "Could not create a hero. Open the game and create one yourself."
+    ]
+  },
+  "namePrompt": {
+    "slots": [],
+    "texts": [
+      "Type a name or pick one of the suggestions"
+    ]
+  },
+  "nameTaken": {
+    "slots": [],
+    "texts": [
+      "That name is already taken by another hero. Type another one or pick one of the suggestions.",
+      "Another hero already has that name, and the game does not allow two the same. Type another one or pick one of the suggestions."
+    ]
+  },
+  "nameInvalid": {
+    "slots": [],
+    "texts": [
+      "That name will not do: it must be 3 to 16 characters, only Latin letters, digits and the underscore, no spaces. Type another one or pick one of the suggestions.",
+      "The game does not accept that name. The rule: 3 to 16 characters, Latin letters, digits and the underscore (other alphabets, spaces and other symbols are not allowed). Type a name that follows it or pick one of the suggestions."
+    ]
+  },
+  "nameLost": {
+    "slots": [],
+    "texts": [
+      "Too late: that name was just taken. Type another one or pick one of the suggestions.",
+      "That did not work: another hero took the name while you were choosing. Type another one or pick one of the suggestions."
+    ]
+  },
+  "buttons": {
+    "create": "Create one for me",
+    "enter": "Enter the game",
+    "useName": "Use this",
+    "random": "Random"
+  }
+}

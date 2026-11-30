@@ -1,0 +1,262 @@
+id,ru,en,note
+common.ok,OK,OK,Button: confirm in a dialog.
+common.cancel,Отмена,Cancel,Button: back out of a dialog or form.
+common.close,Закрыть,Close,Button: close a form (the account window).
+common.continue,Продолжить,Continue,Button of the confirm dialog when switching accounts.
+common.create,Создать,Create,Button: create the new character.
+common.email,Почта,Email,Label of the email field (login and account windows).
+common.password,Пароль,Password,Label of the password field (login and account windows).
+common.log_in,Войти,Log In,Button: log in with email and password.
+common.log_out,Выйти,Log Out,Button: leave the account (lobby and in-game menu).
+common.register,Регистрация,Register,Button: register a new account.
+common.npc,NPC,NPC,Title of a dialogue window until the NPC name is known.
+common.requires_level,Нужен уровень {level},Requires level {level},A recipe or quest the player is too low level for. {level} = the minimum level.
+login.game_title,Interlude T Online,Interlude T Online,"The game name on the login card (a title). The product name, the same as the bot's (decided 2026-11-09); it was ""WebMmorpg""."
+login.subtitle,"Войди, чтобы играть",Log in to play,Line under the title on the login card.
+login.guest,Играть гостем,Play as Guest,Button: start without an account.
+login.registered,"Регистрация прошла успешно, теперь войди","Registration successful, please log in",Shown on the login card after a successful registration.
+lobby.title,Выбери героя,Choose your character,Title of the character-select card.
+lobby.enter_world,В игру,Enter World,Button: enter the game with the chosen character.
+lobby.level,ур. {level},lvl {level},Level of a character in its slot. {level} = a number.
+lobby.create_slot,Создать,Create,The empty slot that starts the new-character form.
+create.title,Новый герой,New Character,Title of the new-character card.
+create.name,Имя,Name,Label of the name field.
+create.name_hint,"{min}-{max}: латиница, цифры, _","{min}-{max} letters, digits, _","Placeholder of the name field. {min} and {max} = the shortest and longest name. RU says ""латиница"" (Latin letters): the name filter accepts Latin letters only."
+create.enter_name,Введи имя,Enter a name,Error: the name field is empty.
+create.failed,Не удалось создать героя,Could not create character,Error when the server gives no reason for refusing the character.
+claim.title,Сохрани прогресс,Save your progress,Title of the account window a guest opens to keep the character.
+claim.subtitle,"Войди или зарегистрируйся, чтобы сохранить этого героя.",Log in or register to keep this character.,Line under that title.
+claim.registered_not_linked,"Регистрация прошла, но гостевого героя привязать не удалось. Войди в аккаунт.","Registered, but the guest could not be linked. Log in instead.",Error after registering from the account window when the guest could not be attached.
+claim.switch_confirm.one,"У тебя {count} гостевой герой. Если сменишь аккаунт, он останется в прежнем. Продолжить?",You have {count} guest character that will be left behind if you switch accounts. Continue?,Confirm dialog when logging into another account would leave guest characters behind. {count} = how many.
+claim.switch_confirm.few,"У тебя {count} гостевых героя. Если сменишь аккаунт, они останутся в прежнем. Продолжить?",,
+claim.switch_confirm.many,"У тебя {count} гостевых героев. Если сменишь аккаунт, они останутся в прежнем. Продолжить?",,
+claim.switch_confirm.other,"У тебя {count} гостевого героя. Если сменишь аккаунт, он останется в прежнем. Продолжить?",You have {count} guest characters that will be left behind if you switch accounts. Continue?,
+status.loading,Загрузка...,Loading...,Status line on the login card.
+status.connecting,Подключение...,Connecting...,Status line on the login card.
+status.entering,Вход в игру...,Entering the game...,Status line on the login card while the world loads.
+status.telegram_login,Вход через Telegram...,Telegram login...,Status line while the automatic Telegram login runs.
+error.boot_failed,Не удалось запустить игру: {message},Could not start the game: {message},The page text when the client crashes at start. {message} = the technical reason (not translated).
+error.load_game,Не удалось загрузить игру. Проверь соединение и попробуй ещё раз.,Could not load the game. Check your connection and try again.,Shown when the game code could not be downloaded.
+error.return_to_character,Не удалось вернуться к герою. Выбери его снова.,Could not return to your character. Choose it again.,Shown in the lobby when going back to the character failed.
+error.offline,Нет связи с сервером. Проверь соединение и попробуй ещё раз.,Cannot reach the server. Check your connection and try again.,The server cannot be reached.
+error.session_replaced,"Этот герой вошёл в игру в другом месте, поэтому сеанс закрыт.","This character was logged in from another place, so this session was closed.",Login card message when the same character logs in elsewhere.
+error.reconnect_failed,Не удалось восстановить связь. Войди снова.,Failed to restore the connection. Please log in again.,Login card message when the automatic reconnect gave up.
+error.world_missing,Мир пока недоступен.,The world is not available yet.,Notice when the world map is not on the server.
+error.telegram_not_set_up,Вход через Telegram на этом сервере не настроен. Войди по почте или гостем.,Telegram login is not set up on this server. Use email or guest.,Login card message when the server cannot log in Telegram users.
+error.telegram_refused,Вход через Telegram отклонён (открой игру из Telegram заново). Войди по почте или гостем.,Telegram login was refused (open the game again from Telegram). Use email or guest.,Login card message when the server refused the Telegram data.
+error.telegram_failed,Не удалось войти через Telegram ({detail}). Войди по почте или гостем.,Telegram login failed ({detail}). Use email or guest.,"Login card message for any other Telegram login failure. {detail} = the server message or ""error N""."
+error.status,ошибка {status},error {status},The detail of a failure that has no server message. {status} = the HTTP status number.
+error.register_failed,не удалось зарегистрироваться,register failed,Fallback text when registering fails with no server message.
+error.login_failed,не удалось войти,login failed,Fallback text when logging in fails with no server message.
+error.guest_login_failed,не удалось войти гостем,guest login failed,Fallback text when the guest login fails with no server message.
+error.telegram_login_failed,не удалось войти через Telegram,telegram login failed,Fallback text when the Telegram login fails with no server message.
+error.unreachable,нет связи с сервером ({server}),could not reach server ({server}),The login request got no answer. {server} = the server address.
+net.could_not_connect,не удалось подключиться,could not connect,The game socket could not be opened.
+net.connection_timed_out,сервер не ответил вовремя,connection timed out,The game server did not answer the login in time.
+net.connection_closed,соединение закрыто,connection closed,The game socket closed while a request was waiting.
+net.not_connected,нет соединения,not connected,A request was sent while there is no connection.
+net.select_failed,Не удалось выбрать героя,Failed to select character,Fallback text when the server refuses the chosen character with no reason.
+net.auth_failed,вход отклонён,auth failed,Fallback text when the game socket login is refused.
+net.session_expired,сеанс истёк,session expired,Fallback text when the saved session is no longer valid.
+net.reconnecting,Связь потеряна. Подключаемся заново...,Connection lost. Reconnecting...,Banner shown over the screen while the connection is being restored.
+hud.level,Ур. {level},Lvl {level},"Level on the player plate. {level} = a number. EN spells ""level"" four ways (Lvl, Lv, Lv., lvl); RU writes ""Ур."" everywhere (lobby: lowercase)."
+hud.target_level,Ур. {level},Lv {level},Level on the target plate. {level} = a number.
+hud.bar_max,MAX,MAX,Text on a full progress bar (the experience bar at the top level). Keep it very short.
+hud.menu.journal,Журнал,Journal,Menu button: the discoveries and achievements window.
+hud.menu.settings,Настройки,Settings,Menu button: the settings window.
+hud.menu.switch_character,Сменить героя,Switch Character,Menu button: back to the character list.
+hud.menu.more,Ещё,More,The round button that opens the menu. Keep it very short.
+hud.guest_nag,"Войди, чтобы сохранить прогресс",Log in to save your progress,Note on the controls panel for a guest account.
+chat.placeholder_enter,Нажми Enter для чата,Press Enter to chat,Placeholder of the chat line on a desktop keyboard.
+chat.placeholder_portrait,Сообщение,Message,Placeholder of the chat line on a phone.
+hotbar.mana_cost,{mana} MP,{mana} MP,Mana cost on a skill slot. {mana} = a number.
+hotbar.skill_learned,Новый навык: {name}!,New skill: {name}!,Toast when a skill is unlocked. {name} = the skill name.
+hotbar.unlock_text,Откроется на уровне {level},Unlocks at level {level},What a locked slot says when pressed and in its tooltip. {level} = a number.
+hotbar.unlock_label,Ур. {level},Lv. {level},The short form on a locked slot. Keep it very short. {level} = a number.
+hotbar.no_target,Нет цели,No target,Flash line: a skill needs a target.
+hotbar.on_cooldown,Навык перезаряжается,Skill on cooldown,Flash line: the skill is not ready.
+hotbar.no_mana,Не хватает маны,Not enough mana,Flash line: the skill costs more mana than you have.
+mode.attack,Автоатака,Auto-attack,"Name of the auto-attack mode (button, badge, tooltip)."
+mode.battle,Автобой,Auto-battle,"Name of the auto-battle mode (button, badge, tooltip)."
+autopilot.seeking,{mode}: поиск,{mode}: seeking,Badge text. {mode} = the mode name (Auto-attack / Auto-battle).
+autopilot.fighting,{mode}: в бою,{mode}: fighting,Badge text. {mode} = the mode name.
+autopilot.paused,{mode}: пауза,{mode}: paused,Badge text. {mode} = the mode name.
+autopilot.paused_reason,{mode}: пауза ({reason}),{mode}: paused ({reason}),"Badge text. {mode} = the mode name, {reason} = one of the autopilot.reason lines."
+autopilot.stopped,{mode}: стоп,{mode} stopped,"Badge text. {mode} = the mode name. RU uses the noun ""стоп"" so the line fits both modes (Автоатака is feminine, Автобой masculine)."
+autopilot.stopped_reason,{mode}: стоп ({reason}),{mode} stopped: {reason},"Badge text. {mode} = the mode name, {reason} = one of the autopilot.reason lines."
+autopilot.starting,{mode}: запуск,{mode}: starting,Badge text. {mode} = the mode name.
+autopilot.waiting,{mode}: ожидание,{mode}: waiting,Badge text. {mode} = the mode name.
+autopilot.reason.moving,движение,moving,"Why the autopilot is paused or stopped (after ""paused ("" or ""stopped: "")."
+autopilot.reason.casting,применение навыка,casting,Why the autopilot is paused or stopped.
+autopilot.reason.gathering,добыча,gathering,Why the autopilot is paused or stopped.
+autopilot.reason.manual_attack,ручная атака,manual attack,Why the autopilot is paused or stopped.
+autopilot.reason.interacting,взаимодействие,interacting,Why the autopilot is paused or stopped.
+autopilot.reason.died,герой погиб,died,Why the autopilot stopped.
+autopilot.reason.dead,герой мёртв,dead,Why the autopilot stopped.
+autopilot.reason.timeout,время вышло,timeout,Why the autopilot stopped.
+autopilot.reason.error,ошибка,error,Why the autopilot stopped.
+autopilot.reason.found,находка,found,"Why the autopilot paused (it found something). EN unclear: ""found"" is the server's stop reason when an item that ends auto-battle lands in the bag; RU ""находка""."
+autopilot.reason.no_target,нет цели,no target,Why the autopilot is idle.
+autopilot.reason.no_response,нет ответа,no response,Why the autopilot stopped (the server did not answer).
+autopilot.reason.map_changed,смена карты,map changed,Why the autopilot stopped.
+buff.chip_stacks,{name} x{count},{name} x{count},"Name of a stacked buff on its chip. {name} = the buff name, {count} = the stacks."
+buff.stacks.one,{count} наложение,{count} stack,Buff tooltip meta line. {count} = the stacks.
+buff.stacks.few,{count} наложения,,
+buff.stacks.many,{count} наложений,,
+buff.stacks.other,{count} наложения,{count} stacks,
+buff.slow_effect,Скорость бега: {value}%,Movement speed: {value}%,"Tooltip line of a slow. {value} = a signed number. EN ""Movement speed"" (sentence case) differs from stat.move_speed ""Movement Speed"" (title case); RU uses one phrase for both."
+buff.status.rooted,Путы,Rooted,Name of the buff that holds a unit in place.
+buff.status.feared,Страх,Feared,Name of the buff that makes a unit run in fear.
+buff.status.charging,Рывок,Charging,Name of the buff of a charging unit.
+buff.status.slowed,Замедление,Slowed,Name of the slow buff.
+buff.status.stunned,Оглушение,Stunned,Name of the stun buff.
+skill.meta.mana,{amount} MP,{amount} mana,Skill tooltip meta part. {amount} = a number.
+skill.meta.cooldown,перезарядка {seconds} с,cooldown {seconds}s,"Skill tooltip meta part. {seconds} = a number; ""s"" = seconds."
+skill.meta.range,дальность {range},range {range},Skill tooltip meta part. {range} = a number.
+stat.attack_damage,Урон: {value},Attack Damage: {value},Equipment tooltip line. {value} = a signed number.
+stat.ability_power,Сила магии: {value},Ability Power: {value},Equipment tooltip line. {value} = a signed number.
+stat.armor,Броня: {value},Armor: {value},Equipment tooltip line. {value} = a signed number.
+stat.magic_resist,Защита от магии: {value},Magic Resist: {value},Equipment tooltip line. {value} = a signed number.
+stat.attack_speed,Скорость атаки: {value},Attack Speed: {value},Equipment tooltip line. {value} = a signed percentage with the % sign.
+stat.health,Здоровье: {value},Health: {value},Equipment tooltip line. {value} = a signed number.
+stat.move_speed,Скорость бега: {value},Movement Speed: {value},Equipment tooltip line. {value} = a signed number.
+stat.attack_rating,Рейтинг атаки: {value},Attack Rating: {value},Equipment tooltip line. {value} = a signed number.
+stat.defence_rating,Рейтинг защиты: {value},Defence Rating: {value},"Equipment tooltip line. {value} = a signed number. EN spells ""Defence"" (British) next to ""Armor"" (American)."
+stat.dodge,Уклонение: {value},Dodge: {value},Equipment tooltip line. {value} = a signed number.
+stat.accuracy,Точность: {value},Accuracy: {value},Equipment tooltip line. {value} = a signed number.
+stat.block,Блок: {value},Block: {value},Equipment tooltip line. {value} = a signed number.
+stat.penetration,Пробивание: {value},Penetration: {value},Equipment tooltip line. {value} = a signed number.
+window.inventory.title,Сумка,Inventory,Title of the bag window.
+inventory.level,УРОВЕНЬ,LEVEL,Small caption above the character level in the bag window (capitals).
+inventory.gold,Золото,Gold,Small caption above the gold amount in the bag window.
+inventory.no_bonuses,Нет бонусов снаряжения,No equipment bonuses,Shown under the paper doll when nothing equipped gives a bonus.
+inventory.slot.weapon,Оружие,Weapon,Caption of the empty weapon slot on the paper doll.
+inventory.slot.armor,Броня,Armor,Caption of the empty armor slot on the paper doll.
+inventory.tab_item,Вещи,Items,The tab of the bag list.
+inventory.item_count.one,{count} вещь,{count} item,Item count next to the bag tab. {count} = how many.
+inventory.item_count.few,{count} вещи,,
+inventory.item_count.many,{count} вещей,,
+inventory.item_count.other,{count} вещи,{count} items,
+inventory.tap_an_item,Выбери вещь,Tap an item,Hint in the bag action bar while no item is chosen.
+inventory.equip,Надеть,Equip,Button: put the chosen item on.
+inventory.unequip,Снять,Unequip,Button: take the chosen item off.
+item.price,Цена: {price} зол.,{price} gold,Price in an item tooltip. {price} = a number.
+item.stack,{name} x{count},{name} x{count},"A stack of items in a list or over loot. {name} = the item name, {count} = how many."
+item.use.button,Использовать,Use,Button: use the chosen item (a potion).
+item.use.button_cooldown,Использовать ({seconds} с),Use ({seconds} s),The Use button while the item cools down. {seconds} = seconds left.
+item.use.nothing,Нечего использовать,Nothing to use,Flash line: the quick-use key was pressed with nothing usable in the bag.
+item.use.used,{name}: +{amount} HP,{name}: +{amount} HP,"Report of using a healing item. {name} = the item name, {amount} = the health restored."
+item.use.rejected.cooldown,Рано: зелье ещё не готово,Too early: the potion is not ready yet,Flash line: the item is cooling down.
+item.use.rejected.dead,Нельзя: герой мёртв,Cannot: you are dead,Flash line: you cannot use items while dead.
+item.use.rejected.not_usable,Это нельзя использовать,This cannot be used,Flash line: the item is not usable.
+item.use.rejected.full_hp,Здоровье уже полное,Health is already full,Flash line: a healing item with full health.
+window.quests.title,Квесты,Quest Log,Title of the quest log window.
+window.quests.none,Квестов нет,No quests,The quest log is empty.
+window.quests.card_title,{name} — {status},{name} — {status},"Title of a quest card. {name} = the quest name, {status} = its progress (3/5) or state."
+quest.status.active,активен,active,Status of a quest that has no counter and is not ready to hand in.
+quest.status.ready,готов,ready,Status of a quest that has no counter and can be handed in.
+quest.status.completed,выполнен,completed,Status of a finished quest in the log.
+quest.abandon,Бросить,Abandon,Button: give up a quest (and the confirm button).
+quest.abandon_confirm,Бросить квест «{name}»? Прогресс пропадёт.,"Abandon quest ""{name}""? Progress will be lost.",Confirm dialog text. {name} = the quest name.
+quest.accept,Принять,Accept,Button: take a quest.
+quest.complete,Сдать квест,Complete Quest,Button: hand a finished quest in.
+quest.in_progress,В процессе,In progress,Disabled button while the quest is not finished.
+quest.auto_kicker,Новый квест,New quest,Small line above the quest name in the automatic quest window and the tracker.
+quest.objective.kill,Убить: {target},Kill: {target},Quest goal line. {target} = the monster name.
+quest.objective.gather,Добыть: {target},Gather: {target},Quest goal line. {target} = the resource name.
+quest.objective.collect,Собрать: {target},Collect: {target},Quest goal line. {target} = the item name.
+quest.objective.talk,Поговорить: {target},Talk to: {target},Quest goal line. {target} = the NPC name.
+quest.objective.equip,Надеть: {target},Equip: {target},Quest goal line. {target} = the item name.
+quest.objective.equip_any,Надеть: любая вещь,Equip: any item,Quest goal line when any item counts.
+quest.objective.use_skill,Применить: {target},Use: {target},Quest goal line. {target} = the skill name.
+quest.objective.use_skill_any,Применить: любой навык,Use: any skill,Quest goal line when any skill counts.
+quest.objective.sell,Продать: {target},Sell: {target},Quest goal line. {target} = the item name.
+quest.objective.sell_any,Продать: любая вещь,Sell: any item,Quest goal line when any item counts.
+quest.objective.buy,Купить: {target},Buy: {target},Quest goal line. {target} = the item name.
+quest.objective.buy_any,Купить: любая вещь,Buy: any item,Quest goal line when any item counts.
+quest.objective.craft,Сделать: {target},Craft: {target},Quest goal line. {target} = the item name.
+quest.objective.craft_any,Сделать: любая вещь,Craft: any item,Quest goal line when any item counts.
+quest.objective.enter_zone,Дойти: {target},Reach: {target},Quest goal line. {target} = the place name.
+quest.objective.unknown_kind,Цель: {target},Target: {target},Quest goal line for a goal kind this client does not know. {target} = the name.
+quest.reward,Награда: {parts},Reward: {parts},Reward line. {parts} = the rewards joined by commas (quest.reward.*).
+quest.reward.exp,{amount} XP,{amount} XP,One part of the reward line. {amount} = a number.
+quest.reward.gold,{amount} зол.,{amount} gold,One part of the reward line. {amount} = a number.
+quest.reward.item,{name} x{count},{name} x{count},"One part of the reward line. {name} = the item, {count} = how many."
+quest.reward.skill,Навык: {name},Skill: {name},One part of the reward line. {name} = the skill name.
+quest.report_to,Доложить: {name},Report to {name},Where to go with a finished quest. {name} = the NPC name.
+quest.hand_in_to,Сдать: {name},Hand in to {name},Where to hand a quest in. {name} = the NPC name.
+quest.turn_in_to,Сдать: {name},Turn in to {name},Tracker line of a finished quest. {name} = the NPC name.
+quest.ready_to_turn_in,Можно сдать,Ready to turn in,Tracker line of a finished quest whose NPC is unknown.
+quest.repeatable,Повторяемое,Repeatable,Tag of a repeatable quest (a bounty).
+quest.done_today,Выполнено сегодня,Done today,Status of a repeatable quest handed in today.
+quest.times_completed.one,Выполнено {count} раз,Completed {count} time,How often a repeatable quest was handed in. {count} = how many.
+quest.times_completed.few,Выполнено {count} раза,,
+quest.times_completed.many,Выполнено {count} раз,,
+quest.times_completed.other,Выполнено {count} раза,Completed {count} times,
+window.gossip.empty,Говорить не о чем,They have nothing to say to you,An NPC has no topics.
+window.gossip.select,Выбрать,Select,Button: choose a topic of an NPC.
+window.shop.title,Торговец,Merchant,Title of the shop window until the merchant name is known.
+window.shop.for_sale,ТОВАРЫ,FOR SALE,Section caption (capitals).
+window.shop.no_items,Товаров нет,No items for sale,The merchant sells nothing.
+window.shop.buy_row,{name} — {price} зол.,{name} — {price} gold,"A shop row. {name} = the item, {price} = a number."
+window.shop.buy,Купить,Buy,Button on a shop row.
+window.shop.sell_header,ПРОДАТЬ,SELL,Section caption (capitals).
+window.shop.nothing_to_sell,Продать нечего,Nothing to sell,The bag has nothing the merchant buys.
+window.shop.sell_row,{name} — {offer} зол.,{name} — {offer} gold,"A sell row. {name} = the item, {offer} = the price offered."
+window.shop.sell_row_stack,{name} x{count} — по {offer} зол.,{name} x{count} — {offer} gold/ea,"A sell row of a stack. {name} = the item, {count} = how many, {offer} = the price per piece (""ea"" = each)."
+window.shop.sell,Продать,Sell,Button on a sell row.
+window.shop.your_gold,Золото: {gold},Your gold: {gold},The player gold in the shop window. {gold} = a number.
+window.craft.title,Ремесло,Crafting,Title of the crafting window until the NPC name is known.
+window.craft.empty,Рецептов нет,Nothing to craft here,The crafter has no recipes.
+window.craft.makes,Получишь: {item},Makes: {item},What a recipe produces. {item} = the item (and count).
+window.craft.ingredient,{name} {have}/{need},{name} {have}/{need},"An ingredient line. {name} = the item, {have} = in the bag, {need} = required."
+window.craft.craft,Сделать,Craft,Button on a recipe row.
+window.journal.title,Журнал,Journal,Title of the journal window.
+window.journal.discoveries,Открытия,Discoveries,Journal tab. Keep it short.
+window.journal.achievements,Достижения,Achievements,Journal tab. Keep it short.
+journal.empty_discoveries,Пока нет записей об открытиях,No discoveries yet,The discoveries tab is empty.
+journal.empty_achievements,Пока нет достижений,No achievements yet,The achievements tab is empty.
+journal.discovery.found,Открыто · +{xp} XP,Discovered · +{xp} XP,State of a discovery card. {xp} = the reward.
+journal.discovery.not_found,Не открыто · +{xp} XP,Not discovered · +{xp} XP,State of a discovery card. {xp} = the reward.
+journal.achievement.unlocked,Получено,Unlocked,State of an achievement card.
+journal.achievement.locked,Не получено,Locked,State of an achievement card.
+journal.achievement.title,Титул: {title},Title: {title},The title an achievement grants. {title} = the title.
+journal.toast.discovery,Открыто: {name},Discovered: {name},Toast: a place was discovered. {name} = the place.
+journal.toast.discovery_xp,Открыто: {name} (+{xp} XP),Discovered: {name} (+{xp} XP),"Toast: a place was discovered with an XP reward. {name} = the place, {xp} = the reward."
+journal.toast.achievement,Достижение: {name},Achievement: {name},Toast: an achievement. {name} = its name.
+journal.toast.achievement_title,Достижение: {name} (титул: {title}),Achievement: {name} (title: {title}),"Toast: an achievement that grants a title. {name} = its name, {title} = the title."
+window.settings.title,Настройки,Settings,Title of the settings window.
+window.settings.controls,УПРАВЛЕНИЕ,CONTROLS,Section caption (capitals).
+window.settings.mouse,Мышь,Mouse,Button: the mouse control scheme. Keep it short.
+window.settings.joystick,Джойстик,Joystick,Button: the joystick control scheme. Keep it short.
+window.settings.scheme_hint,"Мышь: клик выбирает цель, правый клик — идти и действовать. Джойстик: стик на экране, кнопки автоатаки и автобоя, идти можно и клавишами WASD или стрелками.","Mouse: click to select, right-click to move and act. Joystick: an on-screen stick, the Auto-attack and Auto-battle buttons, and WASD or the arrow keys to steer.",Explains the two control schemes.
+window.settings.autobattle_skills,НАВЫКИ АВТОБОЯ,AUTO-BATTLE SKILLS,Section caption (capitals).
+window.settings.skills_hint,"Отметь навыки, которые автобой применяет по порядку слотов, как только они готовы. Если ничего не отмечено, он только бьёт. Работает на сервере и продолжает бой, пока тебя нет в игре.","Tick the skills Auto-battle may cast, in slot order, whenever they are ready. With none ticked it only attacks. Runs on the server and keeps going while you are offline.",Explains the auto-battle skill list.
+window.settings.no_skills,Навыков пока нет,No skills yet,The auto-battle skill list is empty.
+window.settings.hints_caption,Подсказки,Hints,Section caption.
+window.settings.hints_note,"Короткие советы появляются по одному, пока ты осваиваешься, и каждый — только один раз.","Short tips appear one at a time while you find your feet, and each only once.",Explains the hints.
+window.settings.show_hints,Показывать подсказки,Show hints,Checkbox label.
+window.settings.reset_hints,Сбросить подсказки,Reset hints,Button: show every hint once more.
+window.settings.language,Язык,Language,Section caption above the language buttons (each button shows the language in its own name).
+keyboard.space,пробел,space,The label of the space bar on the on-screen keyboard. Keep it very short.
+hint.hp_low,Мало здоровья! Отойди от врагов и переведи дух.,Low health! Step away from enemies and catch your breath.,Hint when health is low.
+hint.first_move.mouse,"Кликни правой кнопкой мыши по земле, чтобы идти.",Right-click the ground to walk.,"First hint, mouse scheme."
+hint.first_move.joystick,Иди джойстиком на экране или клавишами WASD.,"Steer with the on-screen stick, or with WASD.","First hint, joystick scheme."
+hint.skill_learned.mouse,Навык открыт! Нажми на него на панели или на клавишу с его номером.,Skill unlocked! Click it on the bar or press its number key.,"A new skill, mouse scheme."
+hint.skill_learned.joystick,Навык открыт! Нажми на него на панели.,Skill unlocked! Tap it on the bar.,"A new skill, joystick scheme."
+hint.level_up,Новый уровень! Герой стал сильнее.,Level up! You are stronger now.,Hint on a new level.
+hint.quest_ready,Квест выполнен! Вернись к NPC со знаком ? и сдай его.,Quest complete! Go back to the NPC with the ? mark and hand it in.,Hint when a quest can be handed in.
+hint.quest_giver_near.mouse,"Кликни правой кнопкой по NPC с золотым знаком !, чтобы взять квест.",Right-click the NPC with the golden ! mark to take a quest.,"A quest giver is near, mouse scheme."
+hint.quest_giver_near.joystick,"Нажми на NPC с золотым знаком ! дважды, чтобы взять квест.",Tap the NPC with the golden ! mark twice to take a quest.,"A quest giver is near, joystick scheme."
+hint.quest_accepted,Квест принят: его цель в трекере квестов.,Quest accepted: its goal is in the quest tracker.,Hint after taking a quest.
+hint.shop_opened,В лавке нажми «{buy}» у товара или «{sell}» у своей вещи.,In the shop press {buy} to buy and {sell} to sell.,"The shop opened. {buy} and {sell} = the labels of those two buttons (window.shop.buy / window.shop.sell), filled in by the client."
+hint.craft_opened,В мастерской нажми «{craft}» у рецепта: материалы должны лежать в сумке.,In the workshop press {craft} on a recipe: the materials must be in your bag.,The crafting window opened. {craft} = the label of the Craft button (window.craft.craft).
+hint.equipable_in_bag,"В сумке есть снаряжение: открой её, выбери вещь и нажми «{equip}».","You have gear in your bag: open it, pick the item and press {equip}.",Equipable item in the bag. {equip} = the label of the Equip button (inventory.equip).
+hint.usable_in_bag.mouse,"В сумке есть зелье: открой её и нажми «{use}», или нажми Q.","You have a potion in your bag: open it and press ""{use}"", or press Q.","Usable item in the bag, mouse scheme. {use} = the label of the Use button (item.use.button). Q is the quick-use key."
+hint.usable_in_bag.joystick,В сумке есть зелье: открой её и нажми «{use}».,"You have a potion in your bag: open it and press ""{use}"".","Usable item in the bag, joystick scheme. {use} = the label of the Use button (item.use.button)."
+hint.monster_near.mouse,"Кликни левой кнопкой по монстру, чтобы выбрать его.",Left-click the monster to select it.,"A monster is near, mouse scheme."
+hint.monster_near.joystick,"Нажми на монстра, чтобы выбрать его.",Tap the monster to select it.,"A monster is near, joystick scheme."
+hint.hostile_selected.mouse,"Кликни правой кнопкой по выбранному монстру, чтобы атаковать.",Right-click the selected monster to attack.,"A hostile target is selected, mouse scheme."
+hint.hostile_selected.joystick,"Нажми на выбранного монстра ещё раз, чтобы атаковать.",Tap the selected monster once more to attack.,"A hostile target is selected, joystick scheme."
+hint.loot_near.mouse,"Кликни правой кнопкой по добыче на земле, чтобы поднять её.",Right-click the loot on the ground to pick it up.,"Loot is near, mouse scheme."
+hint.loot_near.joystick,"Нажми на добычу дважды, чтобы поднять её.",Tap the loot twice to pick it up.,"Loot is near, joystick scheme."

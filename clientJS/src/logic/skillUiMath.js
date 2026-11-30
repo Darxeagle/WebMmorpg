@@ -3,22 +3,23 @@
 // client's SkillUiMath.js plus the helpers Godot added). "Nothing to show" is null.
 
 import { num, seconds } from './fmt.js';
+import { t, tid } from '../i18n/index.js';
 
 function clamp01(t) {
     return Math.max(0, Math.min(1, t));
 }
 
 /**
- * Friendly labels for a buff carrying a server-tagged StatusEffectKind (see BuffApplied): frost_nova's landed "root"
+ * String ids of the friendly labels for a buff carrying a server-tagged StatusEffectKind (see BuffApplied): frost_nova's landed "root"
  * buff reads as "Rooted" instead of the bare internal buffId. Keyed off the wire name so ANY skill-authored buff
  * wearing one of these tags is labeled consistently, with no per-buffId allowlist.
  */
 export const STATUS_EFFECT_LABELS = Object.freeze({
-    Root: 'Rooted',
-    Fear: 'Feared',
-    Charging: 'Charging',
-    Slow: 'Slowed',
-    Stun: 'Stunned',
+    Root: tid('buff.status.rooted'),
+    Fear: tid('buff.status.feared'),
+    Charging: tid('buff.status.charging'),
+    Slow: tid('buff.status.slowed'),
+    Stun: tid('buff.status.stunned'),
 });
 
 /**
@@ -73,7 +74,7 @@ export function computeBurst(burst, nowMs) {
 
 /** "Rooted" for a tagged status effect, or null for a plain buff (callers then fall back to the raw buffId). */
 export function statusEffectLabel(statusEffect) {
-    return Object.hasOwn(STATUS_EFFECT_LABELS, statusEffect) ? STATUS_EFFECT_LABELS[statusEffect] : null;
+    return Object.hasOwn(STATUS_EFFECT_LABELS, statusEffect) ? t(STATUS_EFFECT_LABELS[statusEffect]) : null;
 }
 
 /** Level label's x just left of the HP bar's own left edge (the bar is `barWidth` wide, centered on `barCenterX`). */
@@ -88,8 +89,8 @@ export function levelLabelX(barCenterX, barWidth = 28, gap = 6) {
 export function skillMetaText(skill, { withRange = false } = {}) {
     const parts = [];
     const mana = Number(skill.manaCost ?? 0);
-    if (mana > 0) parts.push(`${num(mana)} mana`);
-    if (Number(skill.cooldownMs ?? 0) > 0) parts.push(`cooldown ${seconds(Number(skill.cooldownMs))}s`);
-    if (withRange && Number(skill.range ?? 0) > 0) parts.push(`range ${num(skill.range)}`);
+    if (mana > 0) parts.push(t('skill.meta.mana', { amount: num(mana) }));
+    if (Number(skill.cooldownMs ?? 0) > 0) parts.push(t('skill.meta.cooldown', { seconds: seconds(Number(skill.cooldownMs)) }));
+    if (withRange && Number(skill.range ?? 0) > 0) parts.push(t('skill.meta.range', { range: num(skill.range) }));
     return parts.join(' · ');
 }

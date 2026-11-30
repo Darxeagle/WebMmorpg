@@ -12,14 +12,8 @@ import { Label } from '../render/label.js';
 import { tapSize } from '../core/theme.js';
 import { skillMetaText } from '../../logic/skillUiMath.js';
 import { SCHEME_MOUSE, SCHEME_JOYSTICK } from '../../model/controlSettings.js';
-import { column, caption, note, hint, rule, TEXT, actionButton } from './parts.js';
-
-export const SCHEME_HINT = 'Mouse: click to select, right-click to move and act. Joystick: an on-screen stick, the Auto-attack and Auto-battle buttons, and WASD or the arrow keys to steer.';
-export const HINTS_CAPTION = 'Подсказки';
-export const HINTS_NOTE = 'Короткие советы появляются по одному, пока вы осваиваетесь, и каждый — только один раз.';
-export const SHOW_HINTS = 'Показывать подсказки';
-export const RESET_HINTS = 'Сбросить подсказки';
-export const SKILLS_HINT = 'Tick the skills Auto-battle may cast, in slot order, whenever they are ready. With none ticked it only attacks. Runs on the server and keeps going while you are offline.';
+import { column, caption, note, hint, rule, TEXT, actionButton, ToggleStrip } from './parts.js';
+import { t, languageOptions, switchLanguage } from '../../i18n/index.js';
 
 /** The catalog entries the player may mark: the hotbar model's usable skills (learned manual ones; every manual one on an older server). */
 export function listedSkills(hotbar) {
@@ -80,7 +74,7 @@ export function createSettingsWindow({ gui, state, manager }) {
 
     const win = manager.createWindow({
         id: 'settings',
-        title: 'Settings',
+        title: t('window.settings.title'),
         build: (w, innerW) => build(innerW),
         onClose: () => { schemeBtns = null; rows = []; hintsRow = null; },
     });
@@ -113,15 +107,15 @@ export function createSettingsWindow({ gui, state, manager }) {
         const btnW = Math.floor((innerW - 8) / 2);
         const schemeRow = new Flow({ dir: 'row', gap: 8 });
         schemeBtns = {
-            mouse: actionButton('Mouse', { w: btnW, lit: !controls.isJoystick(), onTap: () => choose(SCHEME_MOUSE) }),
-            joystick: actionButton('Joystick', { w: btnW, lit: controls.isJoystick(), onTap: () => choose(SCHEME_JOYSTICK) }),
+            mouse: actionButton(t('window.settings.mouse'), { w: btnW, lit: !controls.isJoystick(), onTap: () => choose(SCHEME_MOUSE) }),
+            joystick: actionButton(t('window.settings.joystick'), { w: btnW, lit: controls.isJoystick(), onTap: () => choose(SCHEME_JOYSTICK) }),
         };
         schemeRow.add(schemeBtns.mouse, schemeBtns.joystick);
-        body.add(caption('CONTROLS'), schemeRow, hint(SCHEME_HINT, innerW), rule(innerW), caption('AUTO-BATTLE SKILLS'), hint(SKILLS_HINT, innerW));
+        body.add(caption(t('window.settings.controls')), schemeRow, hint(t('window.settings.scheme_hint'), innerW), rule(innerW), caption(t('window.settings.autobattle_skills')), hint(t('window.settings.skills_hint'), innerW));
         const list = column(innerW, 6);
         rows = [];
         const skills = listedSkills(hotbar);
-        if (skills.length === 0) list.add(note('No skills yet'));
+        if (skills.length === 0) list.add(note(t('window.settings.no_skills')));
         const tap = Math.round(tapSize());
         for (const skill of skills) {
             const row = new CheckRow(innerW, tap, skill, controls.isAutoSkill(Number(skill.templateId)), toggleSkill);
@@ -131,9 +125,19 @@ export function createSettingsWindow({ gui, state, manager }) {
         body.add(list);
         // Hints: the character's switch (device-local, see model/hintStore.js) and a reset that lets every hint show once more.
         const tapH = Math.round(tapSize());
-        hintsRow = new CheckRow(innerW, tapH, { name: SHOW_HINTS }, state.hints.enabled, () => state.hints.setEnabled(!state.hints.enabled));
+        hintsRow = new CheckRow(innerW, tapH, { name: t('window.settings.show_hints') }, state.hints.enabled, () => state.hints.setEnabled(!state.hints.enabled));
         hintsRow.templateId = undefined; // not a skill: the skill-row queries must not see it
-        body.add(rule(innerW), caption(HINTS_CAPTION), hint(HINTS_NOTE, innerW), hintsRow, actionButton(RESET_HINTS, { w: innerW, onTap: () => state.hints.resetSeen() }));
+        body.add(rule(innerW), caption(t('window.settings.hints_caption')), hint(t('window.settings.hints_note'), innerW), hintsRow, actionButton(t('window.settings.reset_hints'), { w: innerW, onTap: () => state.hints.resetSeen() }));
+        // The language: one button per enabled language, each in its own name; a press restarts the page in it (i18n/index.js switchLanguage).
+        const languages = languageOptions();
+        if (languages.length > 1) {
+            body.add(rule(innerW), caption(t('window.settings.language')), new ToggleStrip({
+                w: innerW,
+                labels: languages.map((l) => (l.current ? `✓ ${l.name}` : l.name)), // the lit, ticked one is the language in use; the others are plain buttons
+                selected: languages.findIndex((l) => l.current), // -1 (none lit) for the pseudo-language, which is not in the list
+                onChoose: (index) => switchLanguage(languages[index].code),
+            }));
+        }
         return body;
     }
 

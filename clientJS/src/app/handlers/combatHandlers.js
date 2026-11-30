@@ -2,6 +2,7 @@ import { ProjectileModel } from '../../model/projectileModel.js';
 import { SkillshotModel } from '../../model/skillshotModel.js';
 import * as read from '../../model/read.js';
 import { gameRoutes, clearTarget } from './shared.js';
+import { t } from '../../i18n/index.js';
 
 /**
  * Combat / skill packets: hits, cast bars, channels, projectiles, skillshots, impact flashes, buffs, PvP flags.
@@ -94,10 +95,10 @@ export function registerCombatHandlers(router, state, ctx) {
             // failure.
             const skill = state.hotbar.getSkill(skillId);
             if (!skill || state.hotbar.isManualSkill(Math.trunc(read.num(skill, 'templateId')))) {
-                state.hotbar.flash('Skill on cooldown');
+                state.hotbar.flash(t('hotbar.on_cooldown'));
             }
         } else if (reason === 'no_mana') {
-            state.hotbar.flash('Not enough mana');
+            state.hotbar.flash(t('hotbar.no_mana'));
         }
     });
 

@@ -13,6 +13,7 @@ import { num } from '../../logic/fmt.js';
 import { intId, text as readText } from '../../model/read.js';
 import { column, note, TEXT, actionButton } from './parts.js';
 import { confirmAbandon } from './questDialogue.js';
+import { t, tid } from '../../i18n/index.js';
 
 const PAD = 10;
 const TITLE_ACTIVE = textStyle({ size: metrics.fs, color: palette.gold, bold: true });
@@ -21,7 +22,7 @@ const TITLE_DONE = textStyle({ size: metrics.fs, color: palette.textMuted, bold:
 export function createQuestLogWindow({ state, commands, manager, confirm }) {
     const quest = state.quest;
     const offs = [];
-    const win = manager.createWindow({ id: 'quest-log', title: 'Quest Log', build: (w, innerW) => build(innerW) });
+    const win = manager.createWindow({ id: 'quest-log', title: t('window.quests.title'), build: (w, innerW) => build(innerW) });
 
     function card(q, w) {
         const id = intId(q.questId ?? -1);
@@ -29,11 +30,11 @@ export function createQuestLogWindow({ state, commands, manager, confirm }) {
         const completed = readText(q, 'state') === 'Completed';
         const objectiveless = !hasObjective(q);
         let status = completed ? completedStatus(q) : `${num(q.progress ?? 0)}/${num(q.target ?? 0)}`;
-        if (!completed && objectiveless) status = q.readyToTurnIn ? 'ready' : 'active'; // never "0/0"
+        if (!completed && objectiveless) status = t(q.readyToTurnIn ? tid('quest.status.ready') : tid('quest.status.active')); // never "0/0"
         const panel = new Panel({ style: 'cell', w, h: 10 });
         const innerW = w - PAD * 2;
-        const abandon = completed ? null : actionButton('Abandon', { kind: 'danger', onTap: () => confirmAbandon(confirm, commands, id, name) });
-        const title = new Label({ text: `${name} — ${status}`, style: completed ? TITLE_DONE : TITLE_ACTIVE, maxW: abandon ? innerW - abandon.w - 8 : innerW });
+        const abandon = completed ? null : actionButton(t('quest.abandon'), { kind: 'danger', onTap: () => confirmAbandon(confirm, commands, id, name) });
+        const title = new Label({ text: t('window.quests.card_title', { name, status }), style: completed ? TITLE_DONE : TITLE_ACTIVE, maxW: abandon ? innerW - abandon.w - 8 : innerW });
         const headH = Math.max(title.h, abandon ? abandon.h : 0);
         title.setPos(PAD, 8 + Math.round((headH - title.h) / 2));
         panel.add(title);
@@ -63,7 +64,7 @@ export function createQuestLogWindow({ state, commands, manager, confirm }) {
 
     function build(innerW) {
         const list = column(innerW, 8);
-        if (quest.log.length === 0) list.add(note('No quests'));
+        if (quest.log.length === 0) list.add(note(t('window.quests.none')));
         for (const q of quest.log) list.add(card(q, innerW));
         return list;
     }

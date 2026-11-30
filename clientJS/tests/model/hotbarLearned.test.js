@@ -1,6 +1,7 @@
 // Port of the learned / locked / hidden part of clientGodot/tests/test_models.gd: what the hotbar shows and which skills are usable.
 import { describe, it, expect } from 'vitest';
 import { HotbarModel } from '../../src/model/hotbarModel.js';
+import { useLanguage } from '../helpers/locale.js';
 
 const CATALOG = [
     { templateId: 20, name: 'Whirl', class: 'Warlord', unlockLevel: 4 },
@@ -33,6 +34,9 @@ describe('hotbar model: learned skills', () => {
     });
 
     it('the locked slot texts come from the model', () => {
+        expect(HotbarModel.unlockText(3)).toBe('Unlocks at level 3');
+        expect(HotbarModel.unlockLabel(3)).toBe('Lv. 3');
+        useLanguage('ru');
         expect(HotbarModel.unlockText(3)).toBe('Откроется на уровне 3');
         expect(HotbarModel.unlockLabel(3)).toBe('Ур. 3');
     });

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { autoQuestRows, AUTO_QUEST_KICKER } from '../../src/logic/autoQuest.js';
+import { autoQuestRows, autoQuestKicker } from '../../src/logic/autoQuest.js';
+import { useLanguage, LOCALE_TABLES } from '../helpers/locale.js';
 
 describe('autoQuestRows', () => {
     it('is one row per offered quest, in the server order, with the quest name', () => {
@@ -19,6 +20,8 @@ describe('autoQuestRows', () => {
     });
 
     it('the kicker over the name is the designed line', () => {
-        expect(AUTO_QUEST_KICKER).toBe('Новое задание');
+        expect(autoQuestKicker()).toBe('New quest');
+        useLanguage('ru');
+        expect(autoQuestKicker()).toBe(LOCALE_TABLES.ru['quest.auto_kicker']); // the designer's line, read from the table
     });
 });

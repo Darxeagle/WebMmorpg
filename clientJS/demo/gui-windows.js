@@ -3,6 +3,8 @@
 // Buttons too (no DOM above the canvas). Every command a window sends is recorded in __demo.commands.log and shown as a toast.
 // Query: ?open=inventory|shop|gossip|quest|questActive|quests|settings &many=1 (a long bag) &n=<sprites> &scale=<render resolution>.
 import { initPerf, perf } from '../src/perf/perf.js';
+import { initLocale } from '../src/i18n/index.js';
+import localeLoaders from '../src/i18n/loaders.js';
 import { Camera } from '../src/world/camera.js';
 import { createViewport } from '../src/ui/viewport.js';
 import { Emitter } from '../src/core/emitter.js';
@@ -56,6 +58,7 @@ function makeSceneCanvas() {
 }
 
 async function main() {
+    await initLocale({ win: window, loaders: localeLoaders, markMissing: true }); // the texts of the gui come from locales/ui.csv; ?lang=xx shows the pseudo-language
     const { createWorldRenderer, createDrawList, resetDrawList } = await import('../src/render/index.js');
     const { createGui, Button, Flow, Label, theme } = await import('../src/gui/index.js');
     const { mountWindowsGui } = await import('../src/gui/windows/index.js');

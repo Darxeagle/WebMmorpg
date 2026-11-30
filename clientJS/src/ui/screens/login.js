@@ -2,6 +2,8 @@ import { Emitter } from '../../core/emitter.js';
 import { h, setText } from '../dom.js';
 import { button } from '../components/button.js';
 import { createField } from '../components/field.js';
+import { createLanguageSwitch } from '../components/languageSwitch.js';
+import { t } from '../../i18n/index.js';
 
 /**
  * Email / password login + register + "Play as Guest" (port of screens/login_screen.gd). A pure view: it emits what the
@@ -12,16 +14,16 @@ import { createField } from '../components/field.js';
  */
 export function createLoginScreen() {
     const events = new Emitter();
-    const password = createField({ label: 'Password', type: 'password', name: 'password', autocomplete: 'current-password', onSubmit: () => emitLogin() });
-    const email = createField({ label: 'Email', type: 'email', name: 'email', autocomplete: 'username', onSubmit: () => password.focus() });
+    const password = createField({ label: t('common.password'), type: 'password', name: 'password', autocomplete: 'current-password', onSubmit: () => emitLogin() });
+    const email = createField({ label: t('common.email'), type: 'email', name: 'email', autocomplete: 'username', onSubmit: () => password.focus() });
     const error = h('p', { class: 'error-line' });
     const status = h('div', { class: 'status-line hidden' });
-    const btnLogin = button({ text: 'Log In', variant: 'primary', onClick: () => emitLogin() });
-    const btnRegister = button({ text: 'Register', onClick: () => events.emit('register', email.value().trim(), password.value()) });
-    const btnGuest = button({ text: 'Play as Guest', onClick: () => events.emit('guest') });
+    const btnLogin = button({ text: t('common.log_in'), variant: 'primary', onClick: () => emitLogin() });
+    const btnRegister = button({ text: t('common.register'), onClick: () => events.emit('register', email.value().trim(), password.value()) });
+    const btnGuest = button({ text: t('login.guest'), onClick: () => events.emit('guest') });
     const form = h('div', { class: 'form' }, email.el, password.el,
         h('div', { class: 'row' }, btnLogin, btnRegister), h('div', { class: 'stack' }, btnGuest));
-    const card = h('div', { class: 'panel card' }, h('h1', null, 'WebMmorpg'), h('p', { class: 'subtitle' }, 'Log in to play'), form, status, error);
+    const card = h('div', { class: 'panel card' }, h('h1', null, t('login.game_title')), h('p', { class: 'subtitle' }, t('login.subtitle')), form, status, error, createLanguageSwitch());
     const el = h('div', { class: 'screen hidden', 'data-screen': 'login' }, card);
 
     function emitLogin() {

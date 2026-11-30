@@ -24,8 +24,8 @@ public sealed class EngagementService
     public const int PollAfterSecondsActive = 60;
     public const int PollAfterSecondsDormant = 300;
 
-    /// <summary>The buttons of every bot-started message, in order; the nudge also offers "create for me" first.</summary>
-    private static readonly string[] CommonButtons = { "enter", "mute" };
+    /// <summary>The buttons of every bot-started message, in order; the nudge also offers "create for me" first. No "mute" is offered any more; the endpoint and the contact's muted state stay for the buttons of old messages.</summary>
+    private static readonly string[] CommonButtons = { "enter" };
 
     /// <summary>How many random points of the hero zone are tried for a start when no live animal there is safe to start next to.</summary>
     private const int FallbackStartSamples = 20;

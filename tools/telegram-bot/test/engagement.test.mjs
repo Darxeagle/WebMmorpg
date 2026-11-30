@@ -43,7 +43,7 @@ const data = {
     nameTaken: { slots: [], texts: ['name-taken'] },
     nameInvalid: { slots: [], texts: ['name-invalid'] },
     nameLost: { slots: [], texts: ['name-lost'] },
-    buttons: { create: 'Create', enter: 'Enter', mute: 'Mute', allow: 'Allow', openBot: 'Open' },
+    buttons: { create: 'Create', enter: 'Enter', useName: 'Use this', random: 'Random', allow: 'Allow', openBot: 'Open' }, // no mute label: the button is gone
   },
   rules: {},
   names: {},
@@ -90,7 +90,7 @@ const sentReports = (game) => game.on('/internal/bot/sent').map((r) => r.body);
 
 // ---- the pure parts -------------------------------------------------------------------------------------------------------------------------
 
-test('renderMessage: the text variant is texts[variant % n], and the three buttons are two callbacks and a web_app to the Mini App with ?enter=1', () => {
+test('renderMessage: the text variant is texts[variant % n], and the buttons are a callback and a web_app to the Mini App with ?enter=1; the `mute` the fixture lists is skipped', () => {
   const r = renderMessage(due({ variant: 4 }), { data, url: URL_ });
   assert.deepEqual(r, {
     ok: true,
@@ -99,9 +99,10 @@ test('renderMessage: the text variant is texts[variant % n], and the three butto
       text: 'nudge-1',
       parse_mode: 'HTML',
       link_preview_options: { is_disabled: true },
-      reply_markup: { inline_keyboard: [[{ text: 'Create', callback_data: 'create' }], [{ text: 'Enter', web_app: { url: ENTER_URL } }], [{ text: 'Mute', callback_data: 'mute' }]] },
+      reply_markup: { inline_keyboard: [[{ text: 'Create', callback_data: 'create' }], [{ text: 'Enter', web_app: { url: ENTER_URL } }]] },
     },
   });
+  assert.deepEqual(due().buttons, ['create', 'enter', 'mute'], 'the fixture still lists mute (a server that predates its removal, a message in flight)');
   assert.equal(renderMessage(due({ variant: 3 }), { data, url: URL_ }).params.text, 'nudge-0');
   assert.equal(renderMessage(due({ variant: 12345678901 }), { data, url: URL_ }).params.text, 'nudge-' + (12345678901 % 3));
   assert.equal(renderMessage(due({ variant: undefined, telegramId: 80 }), { data, url: URL_ }).params.text, 'nudge-' + (80 % 3), 'no variant: the person id rotates');
@@ -137,8 +138,8 @@ test('renderMessage: an unknown kind, an unknown button, a button without a labe
   assert.match(ok({ telegramId: 0 }).reason, /bad telegramId/);
   assert.match(ok({ telegramId: '77' }).reason, /bad telegramId/);
   assert.equal(renderMessage(null, { data, url: URL_ }).ok, false);
-  const noLabel = { ...data, messages: { ...data.messages, buttons: { ...data.messages.buttons, mute: '' } } };
-  assert.match(renderMessage(due(), { data: noLabel, url: URL_ }).reason, /unknown button "mute"/);
+  const noLabel = { ...data, messages: { ...data.messages, buttons: { ...data.messages.buttons, create: '' } } };
+  assert.match(renderMessage(due(), { data: noLabel, url: URL_ }).reason, /unknown button "create"/);
   const huge = { ...data, messages: { ...data.messages, nudge: { slots: [], texts: ['x'.repeat(4097)] } } };
   assert.match(renderMessage(due(), { data: huge, url: URL_ }).reason, /4097 characters/);
   assert.match(renderMessage(due(), { data, url: 'not a url' }).reason, /not a valid url/);
@@ -190,7 +191,7 @@ test('renderReply: the confirmation of a tap carries the hero name and the Enter
 
 test('actionFor: callback taps (create / mute / unmute / name:<Name>), a private typed text and a private /notify; everything else is nothing, and a foreign callback still carries its id', () => {
   const ctx = { botUsername: 'b' };
-  assert.deepEqual(actionFor(callbackQuery(1, 'create'), ctx), { type: 'tap', queryId: 'q1', action: 'create', telegramId: 77, username: 'alice', firstName: null, chatId: 77, messageId: 500 });
+  assert.deepEqual(actionFor(callbackQuery(1, 'create'), ctx), { type: 'tap', queryId: 'q1', action: 'create', telegramId: 77, username: 'alice', firstName: null, language: 'en', chatId: 77, messageId: 500, media: false, shownName: null });
   assert.equal(actionFor(callbackQuery(1, 'create', { from: { id: 77, username: 'alice', first_name: 'Maksim' } }), ctx).firstName, 'Maksim', 'every tap carries the first name');
   assert.equal(actionFor(callbackQuery(1, 'create', { from: { id: 77, first_name: '' } }), ctx).firstName, null, 'an empty first name is none');
   assert.equal(actionFor(callbackQuery(2, 'mute'), ctx).action, 'mute');
@@ -201,13 +202,13 @@ test('actionFor: callback taps (create / mute / unmute / name:<Name>), a private
     assert.equal(a.action, null, JSON.stringify(foreign));
     assert.ok(a.queryId, 'a button must always be answered');
   }
-  assert.deepEqual(actionFor({ update_id: 8, callback_query: { id: 'x', from: { id: 5 }, data: 'create' } }, ctx), { type: 'tap', queryId: 'x', action: 'create', telegramId: 5, username: null, firstName: null, chatId: 5, messageId: null }, 'no message: the private chat is the person');
+  assert.deepEqual(actionFor({ update_id: 8, callback_query: { id: 'x', from: { id: 5 }, data: 'create' } }, ctx), { type: 'tap', queryId: 'x', action: 'create', telegramId: 5, username: null, firstName: null, language: 'en', chatId: 5, messageId: null, media: false, shownName: null }, 'no message: the private chat is the person');
   assert.equal(actionFor({ update_id: 9, callback_query: { from: { id: 5 }, data: 'create' } }, ctx), null, 'no query id: nothing to answer');
 
   // A name button: `name:` + 1..48 non-space characters, read structurally (the name rule is the server's), and the name is exactly what the button has.
   const person = { id: 77, username: 'alice', first_name: 'Maksim' };
   assert.deepEqual(actionFor(callbackQuery(20, 'name:Maksimor', { from: person, messageId: 501 }), ctx), {
-    type: 'tap', queryId: 'q20', action: 'name', name: 'Maksimor', telegramId: 77, username: 'alice', firstName: 'Maksim', chatId: 77, messageId: 501,
+    type: 'tap', queryId: 'q20', action: 'name', name: 'Maksimor', telegramId: 77, username: 'alice', firstName: 'Maksim', language: 'en', chatId: 77, messageId: 501, media: false, shownName: null,
   });
   for (const name of ['a', 'x'.repeat(48), 'Thor_the-Bold!', 'Ivanич', 'name:again']) assert.equal(actionFor(callbackQuery(21, `name:${name}`), ctx).name, name, `name:${name} is read as it is`);
   assert.equal(actionFor(callbackQuery(22, 'create'), ctx).name, undefined, 'only a name tap carries a name');
@@ -226,8 +227,14 @@ test('actionFor: callback taps (create / mute / unmute / name:<Name>), a private
   for (const command of ['help', 'play', 'whatever']) assert.equal(actionFor(privateMessage(16, `/${command} now`), ctx).command, command, command);
 
   // A typed text: a private plain text message of a person that is not a command. The caller decides whether the chat is waiting for a name.
-  assert.deepEqual(actionFor(privateMessage(30, '  Bobby ', 'private', person), ctx), { type: 'typed', text: '  Bobby ', telegramId: 77, firstName: 'Maksim', username: 'alice', chatId: 77 }, 'the text is as it came');
-  assert.deepEqual(actionFor(privateMessage(31, 'notify', 'private', { id: 78 }), ctx), { type: 'typed', text: 'notify', telegramId: 78, firstName: null, username: null, chatId: 77 }, 'a word is not a command');
+  assert.deepEqual(actionFor(privateMessage(30, '  Bobby ', 'private', person), ctx), { type: 'typed', text: '  Bobby ', telegramId: 77, firstName: 'Maksim', username: 'alice', language: 'en', chatId: 77 }, 'the text is as it came');
+  assert.deepEqual(actionFor(privateMessage(31, 'notify', 'private', { id: 78 }), ctx), { type: 'typed', text: 'notify', telegramId: 78, firstName: null, username: null, language: 'en', chatId: 77 }, 'a word is not a command');
+  // the language of a tap and of a typed text is the person's `language_code` (the rule of the client: ru and ru-* are Russian, everything else English)
+  for (const [code, lang] of [['ru', 'ru'], ['ru-RU', 'ru'], ['de', 'en'], ['en-GB', 'en'], [undefined, 'en'], ['', 'en']]) {
+    const from = { id: 77, ...(code === undefined ? {} : { language_code: code }) };
+    assert.equal(actionFor(callbackQuery(60, 'create', { from }), ctx).language, lang, `tap ${code}`);
+    assert.equal(actionFor(privateMessage(61, 'Bobby', 'private', from), ctx).language, lang, `typed ${code}`);
+  }
   assert.equal(actionFor(privateMessage(32, 'Ivanич the Great'), ctx).text, 'Ivanич the Great', 'whatever the person typed: the name rule is the server\'s');
   for (const none of [
     privateMessage(12, '/notify@other_bot'), privateMessage(13, '/notify', 'supergroup'), privateMessage(14, '/notify', 'private', { id: 5, is_bot: true }), privateMessage(55, '/start', 'private', { id: 0 }), myChatMember(17, 'kicked'), { update_id: 18 },
@@ -264,7 +271,7 @@ test('the real messages.json renders for every kind, text group and variant with
   assert.deepEqual(renderText({ data: real, kind: 'killed', variant: 1, slots: SLOT_SAMPLES, group: 'liveTexts' }), renderText({ data: real, kind: 'killed', variant: 1, slots: SLOT_SAMPLES }), 'killed has no liveTexts: texts');
   const nudge = renderMessage({ id: 1, telegramId: 123456789, kind: 'nudge', variant: 123456789, slots: {}, buttons: ['create', 'enter', 'mute'] }, { data: real, url: URL_ });
   assert.ok(nudge.ok, nudge.reason);
-  assert.deepEqual(nudge.params.reply_markup.inline_keyboard.map(([b]) => b.callback_data ?? 'web_app'), ['create', 'web_app', 'mute']);
+  assert.deepEqual(nudge.params.reply_markup.inline_keyboard.map(([b]) => b.callback_data ?? 'web_app'), ['create', 'web_app'], 'the mute button is not drawn, whatever the list says');
   assert.equal(nudge.params.reply_markup.inline_keyboard[0][0].text, real.messages.buttons.create);
 });
 
@@ -303,10 +310,10 @@ test('every message of due.sample.json renders through the REAL data folder as t
   }
 
   const buttons = (r) => r.params.reply_markup.inline_keyboard.map(([b]) => b.callback_data ?? 'web_app');
-  assert.deepEqual(buttons(nudge), ['create', 'web_app', 'mute']);
+  assert.deepEqual(buttons(nudge), ['create', 'web_app'], 'the fixture lists mute: it is skipped');
   for (const event of [story, levelUp, found]) {
-    assert.deepEqual(buttons(event), ['web_app', 'mute'], 'an event message has no create button');
-    assert.deepEqual(event.params.reply_markup.inline_keyboard.map(([b]) => b.text), [real.messages.buttons.enter, real.messages.buttons.mute]);
+    assert.deepEqual(buttons(event), ['web_app'], 'an event message has no create button and no mute button');
+    assert.deepEqual(event.params.reply_markup.inline_keyboard.map(([b]) => b.text), [real.messages.buttons.enter]);
     assert.equal(event.params.reply_markup.inline_keyboard[0][0].web_app.url, ENTER_URL);
   }
 });
@@ -325,7 +332,7 @@ test('the whole service sends the fixture batch (nudge, story, levelUp, found) w
         const m = sampleDue.messages[i];
         assert.equal(c.params.parse_mode, 'HTML');
         assert.ok(!/[{}]/.test(c.params.text), `${m.kind}: a placeholder is left in "${c.params.text}"`);
-        assert.deepEqual(c.params.reply_markup.inline_keyboard.map(([b]) => b.callback_data ?? 'web_app'), m.buttons.map((b) => (b === 'enter' ? 'web_app' : b)), `${m.kind}: the buttons the server listed`);
+        assert.deepEqual(c.params.reply_markup.inline_keyboard.map(([b]) => b.callback_data ?? 'web_app'), m.buttons.filter((b) => b !== 'mute').map((b) => (b === 'enter' ? 'web_app' : b)), `${m.kind}: the buttons the server listed, without mute`);
       }
       const story = sampleDue.messages[1];
       const live = real.messages.story.liveTexts;
@@ -409,7 +416,7 @@ test('the bot polls the server for due messages with the secret, sends what is d
   } finally { await game.close(); }
 });
 
-test('the nudge as Telegram receives it: text, HTML mode, no link preview, the three buttons in order', { timeout: 20000 }, async () => {
+test('the nudge as Telegram receives it: text, HTML mode, no link preview, the create and enter buttons in order and no mute button although the server listed it', { timeout: 20000 }, async () => {
   const game = await startStubGameServer();
   game.queueDue([due({ id: 12, telegramId: 91, variant: 4 })]);
   try {
@@ -421,7 +428,7 @@ test('the nudge as Telegram receives it: text, HTML mode, no link preview, the t
         text: 'nudge-1',
         parse_mode: 'HTML',
         link_preview_options: { is_disabled: true },
-        reply_markup: { inline_keyboard: [[{ text: 'Create', callback_data: 'create' }], [{ text: 'Enter', web_app: { url: ENTER_URL } }], [{ text: 'Mute', callback_data: 'mute' }]] },
+        reply_markup: { inline_keyboard: [[{ text: 'Create', callback_data: 'create' }], [{ text: 'Enter', web_app: { url: ENTER_URL } }]] },
       });
     });
     assert.deepEqual(sentReports(game), [{ id: 12, ok: true }]);
@@ -1278,10 +1285,10 @@ test('serverApi: name-options has the N2 body, create-hero always carries the na
 
     assert.deepEqual(game.requests.map((r) => [r.method, r.path, r.query, r.body]), [
       ['POST', '/internal/bot/name-options', '', { telegramId: 77, firstName: 'Maksim', username: 'alice' }],
-      ['POST', '/internal/bot/name-options', '', { telegramId: 78, firstName: null, username: null }],
-      ['POST', '/internal/bot/name-options', '', { telegramId: 79, firstName: null, username: null }],
-      ['POST', '/internal/bot/name-options', '', { telegramId: 80, firstName: null, username: 'bob' }],
-      ['POST', '/internal/bot/name-options', '', { telegramId: 81, firstName: null, username: null }],
+      ['POST', '/internal/bot/name-options', '', { telegramId: 78 }],
+      ['POST', '/internal/bot/name-options', '', { telegramId: 79 }],
+      ['POST', '/internal/bot/name-options', '', { telegramId: 80, username: 'bob' }],
+      ['POST', '/internal/bot/name-options', '', { telegramId: 81 }],
       ['POST', '/internal/bot/create-hero', '', { telegramId: 77, username: 'alice', name: 'Maksimor' }],
       ['POST', '/internal/bot/create-hero', '', { telegramId: 79, username: null, name: 'Taken_One' }],
     ]);

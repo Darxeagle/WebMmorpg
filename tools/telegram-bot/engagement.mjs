@@ -3,14 +3,17 @@
 // server owns who is due, the caps, the slot values and which text list of a kind applies (`group`); this module only renders (text, keyboard) and
 // sends. Every word comes from the data folder (messages.json) by kind and group; nothing is worded here, so a new kind needs no code.
 //
-// "Create for me" (round 4) lets the player pick the hero's name: a `create` tap asks the server for three free names and sends them as buttons
-// (`name:<Name>`); a tapped name or a name typed while that chat is waiting for one goes to the server, which alone decides validity and uniqueness.
-// The only state the bot keeps is that wait (in memory, NAME_WAIT_MS).
+// "Create for me" (round 4) lets the player pick the hero's name: a `create` tap asks the server for names; a tapped name or a name typed while that chat is
+// waiting for one goes to the server, which alone decides validity and uniqueness. The name step is a PICTURE of the client's name window with the first proposed
+// name typed in (namePicture.mjs): its caption holds the name in bold, its two buttons are `name:<Name>` (use it) and `random` (another name: the same message is
+// edited). Without a picture (no renderer, a failed draw or send) the step falls back to the text message of round 4, one button per proposed name.
+// The only state the bot keeps is the wait for a typed name (in memory, NAME_WAIT_MS).
 //
-// Pure parts (no network, unit-tested): renderMessage / renderReply / renderNameChoice, buildKeyboard, enterUrl, actionFor, clampPollSeconds, backoffSeconds.
+// Pure parts (no network, unit-tested): renderMessage / renderReply / renderNameChoice / renderNameStep, buildKeyboard, enterUrl, actionFor, clampPollSeconds, backoffSeconds.
 // Effectful part: createEngagement (the poll loop, the send queue, the taps, the name wait), wired into runBot (bot.mjs).
 import { createKeyedQueue, isPositiveId, nonEmptyString, privateCommand, privateText, sleep as defaultSleep } from './common.mjs';
 import { EXTRA_GROUPS, NAME_KINDS, SLOT_REGISTRY, SLOT_RE } from './engagementData.mjs';
+import { dataFor, hasOwnKind, languageChain, languageOf } from './language.mjs';
 import { TelegramError } from './telegram.mjs';
 
 /** The poll interval the server asks for is clamped to this range (a broken server must neither hammer nor silence the bot). */
@@ -35,16 +38,25 @@ export const NAME_WAIT_MAX_CHATS = 5000;
 export const NAME_TEXT_LIMIT = 64;
 const TELEGRAM_TEXT_LIMIT = 4096;
 
-/** The buttons a due message may carry (D10): `create` and `mute` are callback buttons, `enter` opens the Mini App. */
-export const DUE_BUTTONS = ['create', 'enter', 'mute'];
-/** The callback_data values the bot understands. `unmute` has no button yet (the /notify command does the same). A name button is `name:<Name>`, see below. */
-export const TAP_ACTIONS = ['create', 'mute', 'unmute'];
+/** The buttons a due message may carry: `create` is a callback button, `enter` opens the Mini App. */
+export const DUE_BUTTONS = ['create', 'enter'];
+/** Buttons a due list may still name but the bot does not draw any more: the mute button is gone (a `mute` in the list is skipped, the message goes on without it). */
+export const SKIPPED_BUTTONS = ['mute'];
+/**
+ * The callback_data values the bot understands. `mute` and `unmute` are the taps of buttons on OLD messages and of nothing new (the /notify command does the same as
+ * `unmute`); `random` is the button of the name step. A name button is `name:<Name>`, see below.
+ */
+export const TAP_ACTIONS = ['create', 'random', 'mute', 'unmute'];
 /** `callback_data` of a name button: this prefix + the name. Telegram allows 64 bytes; a tap is read back as 1..NAME_TAP_MAX non-space characters (never the name rule). */
 export const NAME_TAP_PREFIX = 'name:';
 const NAME_TAP_MAX = 48;
 const NAME_TAP_RE = new RegExp(`^${NAME_TAP_PREFIX}(\\S{1,${NAME_TAP_MAX}})$`);
 const CALLBACK_DATA_BYTES = 64;
 const MAX_NAME_BUTTONS = 3;
+/** Telegram's limit of a media caption (the text of a message with a picture), counted here on the HTML source: the strict reading. */
+export const CAPTION_LIMIT = 1024;
+/** The keys of a tapped message that make it a message with media (a picture or an animation) rather than a text message; the text of a text message is `text`. */
+const MEDIA_KEYS = ['animation', 'photo', 'video', 'document'];
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const refuse = (reason) => ({ ok: false, reason });
@@ -103,14 +115,16 @@ export function renderText({ data, kind, variant, slots, group }) {
 }
 
 /**
- * The inline keyboard for button names, one button per row: `create` / `mute` are callback buttons, `enter` is a web_app button to the Mini App.
- * A name the bot does not know, or one without a label in messages.json, refuses the whole message: a wrong keyboard is worse than a lost nudge.
+ * The inline keyboard for button names, one button per row: `create` is a callback button, `enter` is a web_app button to the Mini App; `mute` is skipped (the
+ * button is gone, an old list may still name it). A name the bot does not know, or one without a label in messages.json, refuses the whole message: a wrong
+ * keyboard is worse than a lost nudge.
  * @returns {{ok: true, rows: object[][]} | {ok: false, reason: string}}
  */
 export function buildKeyboard(names, { data, url }) {
   if (!Array.isArray(names)) return refuse('buttons is not a list');
   const rows = [];
   for (const name of names) {
+    if (SKIPPED_BUTTONS.includes(name)) continue;
     const label = data?.messages?.buttons?.[name];
     if (!DUE_BUTTONS.includes(name) || typeof label !== 'string' || label === '') return refuse(`unknown button "${String(name).slice(0, 32)}"`);
     if (name === 'enter') {
@@ -170,29 +184,70 @@ export function renderNameChoice({ data, kind, chatId, telegramId, names }) {
   if (!Array.isArray(names) || names.length < 1 || names.length > MAX_NAME_BUTTONS) return refuse(`names is not a list of 1..${MAX_NAME_BUTTONS}`);
   const rows = [];
   for (const [i, name] of names.entries()) {
-    if (typeof name !== 'string' || name === '') return refuse(`name ${i + 1} is not a non-empty string`);
-    const callbackData = `${NAME_TAP_PREFIX}${name}`;
-    if (Buffer.byteLength(callbackData) > CALLBACK_DATA_BYTES) return refuse(`name ${i + 1} does not fit ${CALLBACK_DATA_BYTES} bytes of callback_data`);
-    if (!NAME_TAP_RE.test(callbackData)) return refuse(`name ${i + 1} cannot be read back from a tap`);
-    rows.push([{ text: name, callback_data: callbackData }]);
+    const problem = nameButtonProblem(name);
+    if (problem) return refuse(`name ${i + 1} ${problem}`);
+    rows.push([{ text: name, callback_data: `${NAME_TAP_PREFIX}${name}` }]);
   }
   const text = renderText({ data, kind, variant: telegramId, slots: {} });
   if (!text.ok) return text;
   return { ok: true, params: messageParams(chatId, text.text, rows) };
 }
 
+/** Why `name` cannot ride in a `name:<Name>` button (the end of "name 2 ..."), or null: not a non-empty string, over Telegram's 64 bytes of callback_data, or not readable back from a tap. */
+function nameButtonProblem(name) {
+  if (typeof name !== 'string' || name === '') return 'is not a non-empty string';
+  const callbackData = `${NAME_TAP_PREFIX}${name}`;
+  if (Buffer.byteLength(callbackData) > CALLBACK_DATA_BYTES) return `does not fit ${CALLBACK_DATA_BYTES} bytes of callback_data`;
+  if (!NAME_TAP_RE.test(callbackData)) return 'cannot be read back from a tap';
+  return null;
+}
+
+/**
+ * The text and the keyboard of the name step (the picture message): the caption is the text of `kind` (one of NAME_KINDS, no slots, variant = the person's id), an
+ * empty line, and the name in bold, HTML-escaped, always; the keyboard is `useName` (callback `name:<Name>`, the tap that makes the hero) and `random`, one per row.
+ * Pure. Refused: a name a name button cannot carry (see renderNameChoice), a missing label of either button, a caption over Telegram's 1024 characters.
+ * @returns {{ok: true, caption: string, rows: object[][]} | {ok: false, reason: string}}
+ */
+export function renderNameStep({ data, kind, telegramId, name }) {
+  if (!NAME_KINDS.includes(kind)) return refuse('not a name message kind');
+  const problem = nameButtonProblem(name);
+  if (problem) return refuse(`the name ${problem}`);
+  const { useName, random } = data?.messages?.buttons ?? {};
+  if (typeof useName !== 'string' || useName === '' || typeof random !== 'string' || random === '') return refuse('messages.json has no label for the buttons useName and random');
+  const text = renderText({ data, kind, variant: telegramId, slots: {} });
+  if (!text.ok) return text;
+  const caption = `${text.text}\n\n<b>${escapeHtml(name)}</b>`;
+  if (caption.length > CAPTION_LIMIT) return refuse(`the caption is ${caption.length} characters, Telegram allows ${CAPTION_LIMIT} for a picture`);
+  return { ok: true, caption, rows: [[{ text: useName, callback_data: `${NAME_TAP_PREFIX}${name}` }], [{ text: random, callback_data: 'random' }]] };
+}
+
 /** The name a `name:<Name>` button carries, or null for any other data. Structure only: 1..48 non-space characters, whatever they are. */
 const nameOfTap = (data) => (typeof data === 'string' ? NAME_TAP_RE.exec(data)?.[1] ?? null : null);
+
+/** The name shown on a tapped name-step message: the one its own `name:<Name>` button carries (the keyboard comes back in the callback query), or null. */
+function shownNameOf(message) {
+  const rows = message?.reply_markup?.inline_keyboard;
+  if (!Array.isArray(rows)) return null;
+  for (const row of rows) {
+    for (const button of Array.isArray(row) ? row : []) {
+      const name = nameOfTap(button?.callback_data);
+      if (name !== null) return name;
+    }
+  }
+  return null;
+}
 
 /**
  * What one update asks of the engagement, or null. Pure.
  *  - a `callback_query` (every one is answered by the caller; `action` is null when its data is not ours or it did not come from a private chat;
- *    `action: 'name'` is a name button and carries `name`, exactly as the button has it);
+ *    `action: 'name'` is a name button and carries `name`, exactly as the button has it; `media` says the tapped message is a picture / animation message (it can
+ *    be edited into the name step) and not a text message; `shownName` is the name its keyboard shows, which `random` must not offer again);
  *  - a private command message of a person (`command`: /start, /help, /notify, ...; one kind for all, `command` is the lowercase name without the slash);
  *  - a private plain text message from a person that is not a command (`typed`): whether it is a name is decided by the caller (is that chat waiting?).
- * `firstName` is Telegram's `first_name` of the person, or null.
- * @returns {{type: 'tap', queryId: string, action: 'create'|'mute'|'unmute'|'name'|null, name?: string, telegramId: number, username: string|null, firstName: string|null, chatId: number, messageId: number|null}
- *         | {type: 'typed', text: string, telegramId: number, firstName: string|null, username: string|null, chatId: number}
+ * `firstName` is Telegram's `first_name` of the person, or null. A tap and a typed text carry `language` ('ru' or 'en', from the `language_code` of `from`, language.mjs):
+ * the language of the name step and of the answers that end it.
+ * @returns {{type: 'tap', queryId: string, action: 'create'|'random'|'mute'|'unmute'|'name'|null, name?: string, telegramId: number, username: string|null, firstName: string|null, language: string, chatId: number, messageId: number|null, media: boolean, shownName: string|null}
+ *         | {type: 'typed', text: string, telegramId: number, firstName: string|null, username: string|null, language: string, chatId: number}
  *         | {type: 'command', command: string, telegramId: number, username: string|null, chatId: number} | null}
  */
 export function actionFor(update, { botUsername } = {}) {
@@ -213,8 +268,11 @@ export function actionFor(update, { botUsername } = {}) {
       telegramId: fromOk ? cq.from.id : 0,
       username: cq.from?.username ?? null,
       firstName: nonEmptyString(cq.from?.first_name),
+      language: languageOf(cq.from),
       chatId: chat?.id ?? cq.from?.id ?? 0,
       messageId: Number.isSafeInteger(cq.message?.message_id) ? cq.message.message_id : null,
+      media: isObj(cq.message) && typeof cq.message.text !== 'string' && MEDIA_KEYS.some((key) => cq.message[key] !== undefined),
+      shownName: shownNameOf(cq.message),
     };
   }
   const cmd = privateCommand(update, botUsername);
@@ -222,7 +280,7 @@ export function actionFor(update, { botUsername } = {}) {
   // Anything else that starts with a slash is a command to Telegram too (one for another bot, or none the bot knows): never a name.
   const msg = privateText(update);
   if (msg && msg.text.trim() !== '' && !msg.text.trimStart().startsWith('/')) {
-    return { type: 'typed', text: msg.text, telegramId: msg.telegramId, firstName: msg.firstName, username: msg.username, chatId: msg.chatId };
+    return { type: 'typed', text: msg.text, telegramId: msg.telegramId, firstName: msg.firstName, username: msg.username, language: languageOf(update.message.from), chatId: msg.chatId };
   }
   return null;
 }
@@ -231,12 +289,17 @@ export function actionFor(update, { botUsername } = {}) {
  * The effectful half. `data` is the validated engagement data (engagementData.mjs) and `serverApi` the client of the game server; without either the
  * engagement is off: nothing is polled, no tap or /notify is acted on (taps are still answered, so a button never spins). `reporter` is the one of bot.mjs
  * (background reports with bounded retry); the result of every due message goes through it as `{kind: 'sent', ...}`.
+ * `namePictures` are the renderers of namePicture.mjs by language (`{en, ru}`, each `render(name)` resolving to a PNG): with one the name step is a picture message,
+ * without any (none made, or it fails) the text prompt of round 4. The name step, the answers that end it and the label of the `create` button are in the language of
+ * the person (`action.language`, `data.translations`, language.mjs); a due message (the nudge and the rest) is always the Russian one.
  * `sleep`, `now` (the clock of the name wait), `sendGapMs`, `dueLimit` and `maxWaiting` are there for the tests.
  */
 export function createEngagement({
-  api, serverApi, reporter, data, url, log = console.log, signal, sleep = defaultSleep, now = Date.now, sendGapMs = SEND_GAP_MS, dueLimit = DUE_LIMIT, maxWaiting = NAME_WAIT_MAX_CHATS,
+  api, serverApi, reporter, data, url, namePictures = {}, log = console.log, signal, sleep = defaultSleep, now = Date.now, sendGapMs = SEND_GAP_MS, dueLimit = DUE_LIMIT, maxWaiting = NAME_WAIT_MAX_CHATS,
 }) {
   const enabled = Boolean(serverApi && data && reporter);
+  /** The data in the language of the person who tapped or typed (the Russian data without a language or an overlay): only the flow's kinds and buttons differ. */
+  const dataOf = (action) => dataFor(data, action.language);
   const queue = createKeyedQueue({ onError: (e) => log(`engagement action failed: ${e.message}`) }); // key = telegramId: one person's taps and texts never overlap
 
   // The chats that wait for a typed name (N4): telegramId -> { until, promptMessageId }. In memory only: a restart forgets it, and a text typed after that is
@@ -341,7 +404,7 @@ export function createEngagement({
     }
   }
 
-  const sendReply = (kind, action, slots, enter = false) => sendRendered(renderReply({ data, url, kind, chatId: action.chatId, telegramId: action.telegramId, slots, enter }), kind, action);
+  const sendReply = (kind, action, slots, enter = false) => sendRendered(renderReply({ data: dataOf(action), url, kind, chatId: action.chatId, telegramId: action.telegramId, slots, enter }), kind, action);
 
   /** Messages lose their buttons, so they cannot be tapped twice (an id that is not known is skipped). Errors are ignored (the message may be too old or already edited). */
   async function removeButtons(chatId, ...messageIds) {
@@ -369,26 +432,83 @@ export function createEngagement({
   }
 
   /**
-   * Offers the player three names (N1): the server proposes free ones, the bot sends them as buttons under the text of `kind` and the chat waits for a typed name.
-   * The previous prompt of the chat loses its buttons (and so does a tapped name button, which is one); a tapped nudge keeps its buttons (a second tap asks again).
-   * The player has a hero already: `createExists`, no wait. Anything else that is not three usable names is `createFail`. A prompt that Telegram refuses changes nothing.
+   * Shows the name step as a picture (the first of `names` typed into the window, or, for `random`, the first that is not the name on the tapped message): the tapped
+   * message becomes it (`editMessageMedia`) when it is a message with media (the animation of /start, an earlier name step); a text message (a nudge, an old prompt)
+   * cannot, so it loses its buttons and a NEW photo message carries the step; so does a refused edit. The previous prompt of the chat loses its buttons. The chat now
+   * waits for a typed name. Never throws. Resolves to true when the step is on screen, false when it is not (no picture could be made or sent: the caller falls
+   * back to the text prompt).
+   * The picture and its caption are in ONE language: the person's own when it has both a picture and its own caption for `kind`, else the other language's (a missing
+   * Russian picture gives the English one with the English caption); with neither, no picture (the text prompt, in the person's language key by key).
+   */
+  async function showNameStep(action, kind, names, random) {
+    const lang = languageChain(action.language).find((l) => namePictures[l] && hasOwnKind(data, l, kind));
+    if (!lang) return false;
+    const shown = random ? action.shownName?.toLowerCase() : undefined;
+    const name = random ? names.find((n) => typeof n === 'string' && n.toLowerCase() !== shown) ?? names[0] : names[0];
+    const step = renderNameStep({ data: dataFor(data, lang), kind, telegramId: action.telegramId, name });
+    if (!step.ok) { log(`${kind} picture not made (${step.reason})`); return false; }
+    let png;
+    try {
+      png = await namePictures[lang].render(name);
+    } catch (e) {
+      log(`name picture not made: ${e.message}`);
+      return false;
+    }
+    const files = { photo: { data: png, filename: 'name.png', type: 'image/png' } };
+    const reply_markup = { inline_keyboard: step.rows };
+    let messageId = null;
+    let edited = false;
+    if (action.type === 'tap' && action.media && action.messageId !== null) {
+      try {
+        await api.call('editMessageMedia', { chat_id: action.chatId, message_id: action.messageId, media: { type: 'photo', media: 'attach://photo', caption: step.caption, parse_mode: 'HTML' }, reply_markup }, { files });
+        edited = true;
+        messageId = action.messageId;
+        log(`${how(action)} -> ${kind} (picture, editMessageMedia)`);
+      } catch (e) {
+        log(`editMessageMedia refused (${e.message}): a new picture is sent instead`);
+      }
+    }
+    if (!edited) {
+      try {
+        const sent = await api.call('sendPhoto', { chat_id: action.chatId, caption: step.caption, parse_mode: 'HTML', reply_markup }, { files });
+        messageId = Number.isSafeInteger(sent?.message_id) ? sent.message_id : null;
+        log(`${how(action)} -> ${kind} (picture, sendPhoto)`);
+      } catch (e) {
+        log(`${kind} picture not sent: ${e.message}`);
+        return false;
+      }
+    }
+    const previous = waitOf(action.telegramId);
+    startWait(action.telegramId, messageId);
+    // Buttons come off the message that is no longer the step: the previous prompt, and the tapped message when it was not turned into this one.
+    await removeButtons(action.chatId, previous?.promptMessageId === messageId ? null : previous?.promptMessageId, action.type === 'tap' && !edited ? action.messageId : null);
+    return true;
+  }
+
+  /**
+   * Offers the player names (N1): the server proposes free ones, the bot shows the first as a picture (showNameStep) or, when that cannot be done, sends all of them as
+   * buttons under the text of `kind`, and the chat waits for a typed name. The previous prompt of the chat loses its buttons (and so does a tapped name button, which is
+   * one); in the text fallback a tapped nudge keeps its buttons (a second tap asks again). `random` asks without the person's name, so the names are random ones.
+   * The player has a hero already: `createExists`, no wait. Anything else that is not usable names is `createFail`. A prompt that Telegram refuses changes nothing.
    */
   async function openNameChoice(action, kind) {
+    const random = action.type === 'tap' && action.action === 'random';
     let result = null;
     try {
-      result = await serverApi.postNameOptions({ telegramId: action.telegramId, firstName: action.firstName, username: action.username });
+      result = await serverApi.postNameOptions({ telegramId: action.telegramId, ...(random ? {} : { firstName: action.firstName, username: action.username }) });
     } catch (e) {
       log(`name-options failed: ${e.message}`);
     }
     if (result?.ok === true && result.created === false && typeof result.heroName === 'string') return replyHeroExists(action, result.heroName);
     if (result?.ok === true && Array.isArray(result.names)) {
-      const prompt = renderNameChoice({ data, kind, chatId: action.chatId, telegramId: action.telegramId, names: result.names });
+      if (result.names.length > 0 && await showNameStep(action, kind, result.names, random)) return;
+      const prompt = renderNameChoice({ data: dataOf(action), kind, chatId: action.chatId, telegramId: action.telegramId, names: result.names });
       if (prompt.ok) {
         const sent = await sendRendered(prompt, kind, action);
         if (sent) {
           const previous = waitOf(action.telegramId);
           startWait(action.telegramId, Number.isSafeInteger(sent.message_id) ? sent.message_id : null);
-          await removeButtons(action.chatId, previous?.promptMessageId, action.action === 'name' ? action.messageId : null);
+          await removeButtons(action.chatId, previous?.promptMessageId, action.action === 'name' || random ? action.messageId : null);
         }
         return;
       }
@@ -443,7 +563,7 @@ export function createEngagement({
       waiting.delete(action.telegramId);
       return action.command === 'notify' ? setMuted(action, false) : undefined;
     }
-    if (action.action === 'create') return openNameChoice(action, 'namePrompt');
+    if (action.action === 'create' || action.action === 'random') return openNameChoice(action, 'namePrompt'); // `random` is a create tap without the person's name
     if (action.action === 'name') return createHero(action, action.name, 'button'); // the button carries the name, so it works without a wait (after a restart, on an old prompt)
     return setMuted(action, action.action === 'mute');
   }
@@ -468,6 +588,15 @@ export function createEngagement({
     /** Starts the poll loop (it ends when `signal` aborts); never rejects. */
     start: () => pollLoop().catch((e) => log(`engagement stopped: ${e.message}`)),
     handleUpdate,
+    /**
+     * The label of the `create` button in `lang` (the Russian one by default; an overlay's label, or the Russian one when it has none), or null when a tap on it would do
+     * nothing (no game server, no valid data): the welcome message offers the button only then.
+     * @returns {string | null}
+     */
+    createButtonLabel: (lang) => {
+      const label = dataFor(data, lang)?.messages?.buttons?.create;
+      return enabled && typeof label === 'string' && label !== '' ? label : null;
+    },
     /** Resolves when every tap and text in progress is done (tests; the service itself does not wait for it). */
     idle: queue.idle,
     /** How many chats wait for a typed name right now, expired ones not yet dropped included (tests). */

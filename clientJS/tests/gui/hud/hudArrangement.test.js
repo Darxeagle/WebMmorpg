@@ -104,7 +104,7 @@ describe('landscape, mobile (Telegram header present)', () => {
         for (let i = 1; i < order.length; i++) expect(gpos(order[i]).x).toBeGreaterThan(gpos(order[i - 1]).x);
         expect(controlsPanel.widget.parent).toBe(topBar.widget);
         expect(controlsPanel.widget.dir).toBe('row');
-        expect(topBar.buttons.menu.label.text).toBe('Ещё');
+        expect(topBar.buttons.menu.label.text).toBe('More');
     });
 
     it('More opens the dropdown under the row, right-aligned to it', () => {

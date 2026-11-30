@@ -1,5 +1,11 @@
 // A local stand-in for api.telegram.org: records every call, serves queued updates. The tests never reach the real Telegram.
+// A call is JSON or, for an upload (sendAnimation, sendPhoto, editMessageMedia with a file), multipart/form-data as the Bot API takes it: the recorded call then has
+// the fields in `params` (the JSON ones, `reply_markup` and `media`, parsed; `chat_id` and `message_id` as numbers) and the uploaded files in `files`.
+// The fake is as strict as the parts of Telegram the bot relies on: a caption over 1024 characters, a file field an InputMedia points at (`attach://`) that is not
+// there, a `file_id` it never issued and an edit without a message are refused with a 400, so a wrong call fails a test instead of passing it.
 import { createServer } from 'node:http';
+
+const CAPTION_LIMIT = 1024;
 
 export async function startFakeTelegram({ token = '123456:TEST_TOKEN_NOT_REAL', username = 'fake_test_bot' } = {}) {
   const calls = [];
@@ -7,14 +13,31 @@ export async function startFakeTelegram({ token = '123456:TEST_TOKEN_NOT_REAL', 
   const profile = { name: '', short_description: '', description: '', commands: [], menu: { type: 'default' } };
   const waiters = [];
   const failing = new Map(); // method -> {error: {code, description, retryAfter?}, left}: the next `left` calls of the method fail with `error`
+  let nextMediaMessageId = 700; // the id of a message sent with media (sendMessage answers 1, like before)
+  let nextFileId = 1;
+  const issuedFileIds = new Set();
   const server = createServer(async (req, res) => {
-    let raw = '';
-    for await (const chunk of req) raw += chunk;
-    const params = raw ? JSON.parse(raw) : {};
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const body = Buffer.concat(chunks);
+    const contentType = req.headers['content-type'] ?? '';
+    let params = {};
+    let files;
+    if (contentType.startsWith('multipart/form-data')) {
+      const form = await new Response(body, { headers: { 'content-type': contentType } }).formData();
+      files = {};
+      for (const [key, value] of form.entries()) {
+        if (typeof value === 'string') params[key] = value;
+        else files[key] = { filename: value.name, type: value.type, data: Buffer.from(await value.arrayBuffer()) };
+      }
+      for (const key of ['reply_markup', 'media']) if (typeof params[key] === 'string') params[key] = JSON.parse(params[key]);
+      for (const key of ['chat_id', 'message_id']) if (/^-?\d+$/.test(params[key] ?? '')) params[key] = Number(params[key]);
+    } else params = body.length ? JSON.parse(body.toString('utf8')) : {};
     const method = req.url.split('/').pop();
-    const reply = (body) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(body)); };
+    const reply = (answer) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(answer)); };
+    const refuse = (description) => reply({ ok: false, error_code: 400, description: `Bad Request: ${description}` });
     if (!req.url.startsWith(`/bot${token}/`)) return reply({ ok: false, error_code: 401, description: 'Unauthorized' });
-    calls.push({ method, params, at: Date.now() });
+    calls.push({ method, params, ...(files ? { files } : {}), at: Date.now() });
     for (const w of waiters.splice(0)) w();
     const fail = failing.get(method);
     if (fail && fail.left > 0) {
@@ -30,6 +53,25 @@ export async function startFakeTelegram({ token = '123456:TEST_TOKEN_NOT_REAL', 
         return reply({ ok: true, result: queue.splice(0) });
       }
       case 'sendMessage': return reply({ ok: true, result: { message_id: 1 } });
+      case 'sendAnimation': {
+        if (typeof params.caption === 'string' && params.caption.length > CAPTION_LIMIT) return refuse('message caption is too long');
+        if (typeof params.animation === 'string' ? !issuedFileIds.has(params.animation) : !files?.animation) return refuse('wrong file identifier/HTTP URL specified');
+        const fileId = typeof params.animation === 'string' ? params.animation : `ANIMATION-${nextFileId++}`;
+        issuedFileIds.add(fileId);
+        return reply({ ok: true, result: { message_id: nextMediaMessageId++, animation: { file_id: fileId }, caption: params.caption } });
+      }
+      case 'sendPhoto': {
+        if (typeof params.caption === 'string' && params.caption.length > CAPTION_LIMIT) return refuse('message caption is too long');
+        if (!files?.photo) return refuse('there is no photo in the request');
+        return reply({ ok: true, result: { message_id: nextMediaMessageId++, photo: [{ file_id: `PHOTO-${nextFileId++}` }], caption: params.caption } });
+      }
+      case 'editMessageMedia': {
+        if (!Number.isSafeInteger(params.message_id) || params.chat_id === undefined) return refuse('message to edit not found');
+        const attach = /^attach:\/\/(.+)$/.exec(params.media?.media ?? '')?.[1];
+        if (params.media?.type !== 'photo' || !attach || !files?.[attach]) return refuse('there is no photo in the request');
+        if (typeof params.media.caption === 'string' && params.media.caption.length > CAPTION_LIMIT) return refuse('message caption is too long');
+        return reply({ ok: true, result: { message_id: params.message_id, photo: [{ file_id: `PHOTO-${nextFileId++}` }], caption: params.media.caption } });
+      }
       case 'answerCallbackQuery': return reply({ ok: true, result: true });
       case 'editMessageReplyMarkup': return reply({ ok: true, result: true });
       case 'setMyName': profile.name = params.name; return reply({ ok: true, result: true });
@@ -79,8 +121,19 @@ export const myChatMember = (id, status, chatType = 'private', chatId = 77) => (
   },
 });
 
-/** The update Telegram sends when someone taps a callback button of a message the bot sent (`message` is that message, `from` the person). */
-export const callbackQuery = (id, data, { from = { id: 77, username: 'alice' }, chatId = 77, chatType = 'private', messageId = 500, queryId = `q${id}` } = {}) => ({
-  update_id: id,
-  callback_query: { id: queryId, from, chat_instance: 'ci', data, message: { message_id: messageId, chat: { id: chatId, type: chatType }, date: 1700000000, text: 'nudge' } },
-});
+/**
+ * The update Telegram sends when someone taps a callback button of a message the bot sent (`message` is that message, `from` the person). `kind` is what the tapped
+ * message is: a text message (the nudge, an old prompt: `text`), the welcome animation (`animation` + `caption`), or a picture of the name step (`photo` + `caption`);
+ * `shown` is the name on that picture, as its `name:<Name>` button carries it (the keyboard comes back in `message.reply_markup`).
+ */
+export const callbackQuery = (id, data, { from = { id: 77, username: 'alice' }, chatId = 77, chatType = 'private', messageId = 500, queryId = `q${id}`, kind = 'text', shown = null } = {}) => {
+  const message = { message_id: messageId, chat: { id: chatId, type: chatType }, date: 1700000000 };
+  if (kind === 'text') message.text = 'nudge';
+  else {
+    message.caption = 'caption';
+    if (kind === 'animation') message.animation = { file_id: 'ANIMATION-1' };
+    else message.photo = [{ file_id: 'PHOTO-1' }];
+  }
+  if (shown !== null) message.reply_markup = { inline_keyboard: [[{ text: 'Use', callback_data: `name:${shown}` }], [{ text: 'Random', callback_data: 'random' }]] };
+  return { update_id: id, callback_query: { id: queryId, from, chat_instance: 'ci', data, message } };
+};

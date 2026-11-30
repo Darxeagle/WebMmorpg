@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  DEFAULT_DATA_DIR, DEFAULT_LOCATION_DATA, FORBIDDEN_CLAIMS, KINDS, NAME_KINDS, BUTTONS, SERVER_NAME_LIMITS, SLOT_REGISTRY, TYPICAL_NAMES,
+  DEFAULT_DATA_DIR, DEFAULT_LOCATION_DATA, FORBIDDEN_CLAIMS, KINDS, MIN_VARIANTS, NAME_KINDS, BUTTONS, OPTIONAL_BUTTONS, OVERLAY_LANGUAGES, SERVER_NAME_LIMITS, SLOT_REGISTRY, TYPICAL_NAMES,
   loadEngagementData, loadNpcNames, npcNameTokens, validateEngagementData,
 } from '../engagementData.mjs';
 
@@ -39,10 +39,13 @@ test('the name stoplist covers every NPC, boss and vendor name of the location d
   assert.deepEqual(missing, []);
 });
 
-test('the banner strings fit the thin strip and the buttons are the five of D8', () => {
+test('the banner strings fit the thin strip and every button label the bot needs is there (the mute label is optional)', () => {
   const { messages } = fresh();
   for (const t of messages.banner.texts) assert.ok(t.length <= 110, t);
-  assert.deepEqual(Object.keys(messages.buttons).sort(), [...BUTTONS].sort());
+  const keys = Object.keys(messages.buttons);
+  for (const name of BUTTONS) assert.ok(keys.includes(name), `messages.buttons.${name}`);
+  for (const key of keys) assert.ok([...BUTTONS, ...OPTIONAL_BUTTONS].includes(key), `messages.buttons.${key} is not a known button`);
+  assert.deepEqual(OPTIONAL_BUTTONS, ['mute'], 'the one label that may be missing');
 });
 
 // --- shapes -------------------------------------------------------------------------------------------------------------------------------
@@ -183,21 +186,29 @@ test('createExists: hero slot only, two variants, no claim about what the hero i
   d = fresh(); d.messages.createExists.texts.length = 1; assert.ok(check(d).warnings.some((w) => w.includes('messages.createExists.texts: 1 variant(s)')));
 });
 
-test('name choice: four kinds without slots, each points at the buttons below, none promises a rename', () => {
+test('name choice: four kinds without slots, each tells the player to choose or type (no "ниже" needed), none promises a rename', () => {
   const { messages } = fresh();
   assert.deepEqual(NAME_KINDS, ['namePrompt', 'nameTaken', 'nameInvalid', 'nameLost']);
   for (const kind of NAME_KINDS) {
     assert.ok(KINDS.includes(kind), `${kind} is a known kind`);
     assert.deepEqual(messages[kind].slots, [], `${kind} has no slots`);
     assert.equal(messages[kind].liveTexts, undefined);
-    assert.ok(messages[kind].texts.length >= 2, `${kind} has at least two variants`);
+    assert.ok(messages[kind].texts.length >= MIN_VARIANTS[kind], `${kind} has at least ${MIN_VARIANTS[kind]} variant(s)`);
   }
   let d = fresh(); delete d.messages.nameLost; fails(d, 'messages.nameLost: missing');
   d = fresh(); d.messages.namePrompt.liveTexts = ['x']; fails(d, 'messages.namePrompt.liveTexts: unknown key');
   d = fresh(); d.messages.nameTaken.slots.push('hero'); fails(d, '"hero" is listed but no text of the kind uses it');
   d = fresh(); d.messages.nameTaken.texts[0] = 'Имя <b>{hero}</b> занято. Выбери кнопку ниже.'; fails(d, '{hero} is not listed in messages.nameTaken.slots');
   d = fresh(); d.messages.nameLost.texts.length = 1; assert.ok(check(d).warnings.some((w) => w.includes('messages.nameLost.texts: 1 variant(s)')));
-  d = fresh(); d.messages.nameLost.texts[0] = 'Это имя только что заняли: кто-то успел раньше. Напиши другое.'; fails(d, 'messages.nameLost.texts[0]: must mention the buttons below');
+  // the picture step: the caption is the text, the name is under it and the buttons are under that, so no text has to say "ниже"; it must still invite an action
+  d = fresh(); d.messages.nameLost.texts[0] = 'Это имя только что заняли: кто-то успел раньше.'; fails(d, 'messages.nameLost.texts[0]: must tell the player what to do');
+  d = fresh(); d.messages.namePrompt.texts[1] = 'Как назовём героя? Имя появится на картинке.'; fails(d, 'messages.namePrompt.texts[1]: must tell the player what to do');
+  for (const kind of NAME_KINDS) {
+    for (const text of ['Введи имя или выбери из предложенных', 'Нажми на кнопку', 'Выбрать можно любое', 'Напиши своё имя', 'Это имя занято. Набери другое.']) {
+      d = fresh(); d.messages[kind].texts[0] = kind === 'nameInvalid' ? `${text}. Правило: от ${SERVER_NAME_LIMITS.min} до ${SERVER_NAME_LIMITS.max} символов, латинские буквы, цифры и подчёркивание.` : text;
+      assert.deepEqual(check(d).errors.filter((e) => e.includes(`messages.${kind}.texts[0]`)), [], `${kind}: "${text}" has no "ниже" and is accepted`);
+    }
+  }
   d = fresh(); d.messages.namePrompt.texts[0] = 'Как назовём героя? Потом имя можно будет сменить, а сейчас нажми на кнопку ниже или напиши своё.'; fails(d, '(rename:');
   d = fresh(); d.messages.nameLost.texts[1] = 'Это имя занято, но имя героя можно изменить позже. Ниже новые имена.'; fails(d, '(rename:');
   d = fresh(); d.messages.createDone.texts[0] += ' Имя можно переименовать.'; fails(d, '(rename:');
@@ -337,6 +348,17 @@ test('too few variants is a warning, not an error', () => {
   const r = check(d);
   assert.deepEqual(r.errors, []);
   assert.ok(r.warnings.some((w) => w.includes('messages.nudge.texts: 1 variant(s)')));
+  // the name prompt is the owner's single sentence: one variant is enough there, the other name kinds still want two
+  assert.equal(MIN_VARIANTS.namePrompt, 1);
+  const names = fresh();
+  names.messages.namePrompt.texts.length = 1;
+  assert.deepEqual(check(names).warnings, []);
+  for (const kind of ['nameTaken', 'nameInvalid', 'nameLost']) {
+    assert.equal(MIN_VARIANTS[kind], 2, kind);
+    const one = fresh();
+    one.messages[kind].texts.length = 1;
+    assert.ok(check(one).warnings.some((w) => w.includes(`messages.${kind}.texts: 1 variant(s), 2 planned`)), kind);
+  }
 });
 
 // --- buttons and mentions ------------------------------------------------------------------------------------------------------------------
@@ -344,16 +366,124 @@ test('too few variants is a warning, not an error', () => {
 test('buttons: label limits, plain text, distinct labels', () => {
   let d = fresh(); d.messages.buttons.create = 'а'.repeat(33); fails(d, 'messages.buttons.create: 33 characters, limit 32');
   d = fresh(); d.messages.buttons.allow = 'Разрешить боту писать'; fails(d, 'messages.buttons.allow: 21 characters, limit 16');
-  d = fresh(); d.messages.buttons.mute = '<b>Не писать</b>'; fails(d, 'plain text');
-  d = fresh(); d.messages.buttons.enter = d.messages.buttons.mute; fails(d, 'is used by another button');
-  d = fresh(); d.messages.buttons.mute = ''; fails(d, 'messages.buttons.mute: missing or empty');
+  d = fresh(); d.messages.buttons.enter = '<b>Войти</b>'; fails(d, 'messages.buttons.enter: a button label is plain text');
+  d = fresh(); d.messages.buttons.enter = d.messages.buttons.create; fails(d, 'is used by another button');
+  d = fresh(); d.messages.buttons.enter = ''; fails(d, 'messages.buttons.enter: missing or empty');
+  d = fresh(); d.messages.buttons.useName = 'а'.repeat(33); fails(d, 'messages.buttons.useName: 33 characters, limit 32');
+  d = fresh(); d.messages.buttons.random = d.messages.buttons.useName; fails(d, 'is used by another button');
+  d = fresh(); delete d.messages.buttons.useName; fails(d, 'messages.buttons.useName: missing');
+  d = fresh(); delete d.messages.buttons.random; fails(d, 'messages.buttons.random: missing');
 });
 
-test('mentions: the nudge names its button, unmute names the mute button, mute names /notify', () => {
+test('the mute button is gone: the committed data has no label for it; a label still in a file is checked like any other', () => {
+  const committed = fresh();
+  assert.equal(committed.messages.buttons.mute, undefined, 'the committed data carries no mute label');
+  assert.deepEqual(check(committed).errors, []);
+  // An older copy that still has the label: unmuteDone must keep pointing at that button.
+  const old = fresh();
+  old.messages.buttons.mute = 'Не писать мне';
+  fails(old, 'messages.unmuteDone.texts[0]: must mention the button «Не писать мне»');
+  old.messages.unmuteDone.texts = old.messages.unmuteDone.texts.map((t) => `${t} Если надоест, нажми «Не писать мне».`);
+  assert.deepEqual(check(old).errors, [], 'with the label named in every unmuteDone text the old shape still validates');
+  // A label that is there is plain text and short, like any other.
+  const bad = fresh();
+  bad.messages.buttons.mute = '<b>Не писать</b>';
+  fails(bad, 'messages.buttons.mute: a button label is plain text');
+  const long = fresh();
+  long.messages.buttons.mute = 'а'.repeat(33);
+  fails(long, 'messages.buttons.mute: 33 characters, limit 32');
+  const twin = fresh();
+  twin.messages.buttons.mute = twin.messages.buttons.enter;
+  fails(twin, 'is used by another button');
+  const empty = fresh();
+  empty.messages.buttons.mute = '';
+  fails(empty, 'messages.buttons.mute: missing or empty');
+});
+
+test('mentions: the nudge names its create button, unmute names the mute button only while that label exists, mute names /notify', () => {
   let d = fresh(); d.messages.nudge.texts[0] = 'Создай героя.'; fails(d, 'messages.nudge.texts[0]: must mention the button');
   d = fresh(); d.messages.buttons.create = 'Создать героя'; fails(d, 'must mention the button «Создать героя»');
-  d = fresh(); d.messages.unmuteDone.texts[0] = 'Снова пишу.'; fails(d, 'messages.unmuteDone.texts[0]: must mention the button');
+  // no mute label (the committed data): unmuteDone has no button to name
+  d = fresh(); d.messages.unmuteDone.texts[0] = 'Снова пишу.';
+  assert.ok(!check(d).errors.some((e) => e.includes('messages.unmuteDone')), 'nothing is required of unmuteDone without a mute label');
+  // the label back in the file: the old rule holds again
+  d.messages.buttons.mute = 'Не писать мне'; fails(d, 'messages.unmuteDone.texts[0]: must mention the button');
   d = fresh(); d.messages.muteDone.texts[1] = 'Принято: тишина.'; fails(d, 'messages.muteDone.texts[1]: must mention the /notify command');
+});
+
+// --- the English overlay (messages.en.json) ------------------------------------------------------------------------------------------------
+
+test('translations: the committed English overlay is loaded with the data and passes; the structure it is checked against is the Russian one', () => {
+  const d = fresh();
+  assert.deepEqual(Object.keys(d.translations), ['en']);
+  assert.deepEqual(OVERLAY_LANGUAGES, ['en']);
+  const r = check(d);
+  assert.deepEqual([r.errors, r.warnings], [[], []]);
+  assert.equal(r.counts['messages.en.nameInvalid'], '2 text(s), longest 227/600');
+  assert.equal(r.counts['messages.en.buttons'], '4/4 labels');
+  const without = fresh();
+  delete without.translations;
+  assert.deepEqual(check(without).errors, [], 'no overlay is fine: the texts are Russian');
+});
+
+test('translations: a partial overlay only warns (the Russian text is used); a key messages.json lacks, a bad slot list, broken HTML, emoji, Cyrillic, digits and wrong name-rule numbers are errors', () => {
+  const warns = (d, part) => assert.ok(check(d).warnings.some((w) => w.includes(part)), `expected a warning containing "${part}"`);
+  let d = fresh(); delete d.translations.en.nameTaken; assert.deepEqual(check(d).errors, []); warns(d, 'messages.en.json: "nameTaken" is missing: the Russian texts are used');
+  d = fresh(); delete d.translations.en.buttons.random; assert.deepEqual(check(d).errors, []); warns(d, 'the button "random" is missing: the Russian label is used');
+  d = fresh(); delete d.translations.en.buttons; assert.deepEqual(check(d).errors, []); warns(d, '"buttons" is missing');
+  d = fresh(); d.translations.en = {}; assert.deepEqual(check(d).errors, []);
+  d = fresh(); d.translations.en.nudge = { slots: [], texts: ['A nudge'] }; assert.deepEqual(check(d).errors, []); warns(d, '"nudge" is not used');
+  d = fresh(); d.translations.en.buttons.allow = 'Allow'; assert.deepEqual(check(d).errors, []); warns(d, 'the button "allow" is not used');
+
+  d = fresh(); d.translations.en.bogus = { slots: [], texts: ['x'] }; fails(d, 'messages.en.json: "bogus" is not a key of messages.json');
+  d = fresh(); d.translations.en.buttons.bogus = 'x'; fails(d, 'messages.en.buttons.bogus: unknown button');
+  d = fresh(); d.translations.en.namePrompt = 'Type a name'; fails(d, 'messages.en.namePrompt: not an object');
+  d = fresh(); d.translations.en.namePrompt.liveTexts = ['x']; fails(d, 'messages.en.namePrompt.liveTexts: unknown key (allowed: slots, texts)');
+  d = fresh(); d.translations.en.namePrompt.texts = []; fails(d, 'messages.en.namePrompt.texts: missing, not an array or empty');
+  d = fresh(); d.translations.en.namePrompt.texts = [' ']; fails(d, 'messages.en.namePrompt.texts[0]: not a non-empty string');
+  d = fresh(); d.translations.en.nameTaken.texts[1] = d.translations.en.nameTaken.texts[0]; fails(d, 'messages.en.nameTaken.texts[1]: the same text twice');
+  d = fresh(); d.translations.en.nameTaken.slots = ['hero']; fails(d, 'messages.en.nameTaken.slots: must be the Russian list []');
+  d = fresh(); d.translations.en.nameTaken.texts[0] = 'The name {hero} is taken.'; fails(d, 'messages.en.nameTaken.texts[0]: {hero} is not listed in messages.nameTaken.slots');
+  d = fresh(); d.translations.en.createDone.texts[0] = 'Done, {hero} and {kills}.'; fails(d, '{kills} is not listed in messages.createDone.slots');
+  d = fresh(); d.translations.en.nameTaken.texts[0] = 'Taken { oops }.'; fails(d, 'messages.en.nameTaken.texts[0]: a stray "{" or "}"');
+  d = fresh(); d.translations.en.nameTaken.texts[0] = 'Taken. <b>Try again.'; fails(d, 'messages.en.nameTaken.texts[0]: unclosed <b>');
+  d = fresh(); d.translations.en.nameTaken.texts[0] = 'Taken. <a href="x">Try</a> again.'; fails(d, 'messages.en.nameTaken.texts[0]: tag <a> is not allowed');
+  d = fresh(); d.translations.en.nameTaken.texts[0] = 'Taken & lost.'; fails(d, 'messages.en.nameTaken.texts[0]: a bare "&"');
+  d = fresh(); d.translations.en.nameTaken.texts[0] = 'Taken \u{1F600}.'; fails(d, 'messages.en.nameTaken.texts[0]: emoji');
+  d = fresh(); d.translations.en.nameTaken.texts[0] = 'Taken, из the list.'; fails(d, 'messages.en.nameTaken.texts[0]: Cyrillic letters in a en text (a picture and its caption are in one language)');
+  d = fresh(); d.translations.en.nameTaken.texts[0] = 'x'.repeat(601); fails(d, 'messages.en.nameTaken.texts[0]: 601 characters, limit 600');
+  d = fresh(); d.translations.en.createDone.texts[0] = 'Done, <b>{hero}</b>. ' + 'x'.repeat(590); fails(d, 'characters with the longest slot values, limit 600');
+  d = fresh(); d.translations.en.nameTaken.texts[0] += ' Try 5 times.'; fails(d, 'messages.en.nameTaken.texts[0]: digits are only for the name rule, in nameInvalid');
+  // the name rule in nameInvalid: its two limits as digits, the game's ones, and no other number
+  const lo = SERVER_NAME_LIMITS.min;
+  const hi = SERVER_NAME_LIMITS.max;
+  d = fresh(); d.translations.en.nameInvalid.texts[0] = 'That name will not do: Latin letters, digits and the underscore. Type another one.'; fails(d, `messages.en.nameInvalid.texts[0]: must state the minimum length of SERVER_NAME_RE (${lo}) as digits`); fails(d, `must state the maximum length of SERVER_NAME_RE (${hi}) as digits`);
+  d = fresh(); d.translations.en.nameInvalid.texts[1] = d.translations.en.nameInvalid.texts[1].replace(String(hi), String(hi + 4)); fails(d, `messages.en.nameInvalid.texts[1]: the number ${hi + 4} is neither the minimum (${lo}) nor the maximum (${hi})`);
+  d = fresh(); assert.ok(d.translations.en.nameInvalid.texts.every((t) => t.includes(String(lo)) && t.includes(String(hi))), 'the committed English texts state both limits');
+});
+
+test('translations: a button label is plain, short, without emoji or Cyrillic, and not another button\'s label (the merged set: the English one or the Russian one it falls back to)', () => {
+  let d = fresh(); d.translations.en.buttons.create = '<b>Create</b>'; fails(d, 'messages.en.buttons.create: a button label is plain text');
+  d = fresh(); d.translations.en.buttons.create = 'x'.repeat(33); fails(d, 'messages.en.buttons.create: 33 characters, limit 32');
+  d = fresh(); d.translations.en.buttons.create = ''; fails(d, 'messages.en.buttons.create: missing or empty');
+  d = fresh(); d.translations.en.buttons.create = 'Create \u{1F600}'; fails(d, 'messages.en.buttons.create: emoji');
+  d = fresh(); d.translations.en.buttons.create = 'Создать'; fails(d, 'messages.en.buttons.create: Cyrillic letters in a en label');
+  d = fresh(); d.translations.en.buttons.random = d.translations.en.buttons.useName; fails(d, 'messages.en.buttons.random: label "Use this" is used by another button');
+  d = fresh(); d.translations.en.buttons.useName = d.messages.buttons.allow; fails(d, 'is used by another button');
+  d = fresh(); d.translations = 'x'; assert.deepEqual(check(d).errors, ['translations: not an object']);
+  d = fresh(); d.translations.en = 'x'; fails(d, 'messages.en.json: not an object');
+});
+
+test('translations: loadEngagementData reads messages.en.json only when the file is there (the key is absent otherwise), and a file that is not JSON throws naming it', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'engagement-data-test-'));
+  try {
+    for (const file of ['messages.json', 'rules.json', 'names.json']) writeFileSync(join(dir, file), readFileSync(join(DEFAULT_DATA_DIR, file)));
+    assert.equal('translations' in loadEngagementData(dir), false);
+    writeFileSync(join(dir, 'messages.en.json'), '{ "namePrompt": { "slots": [], "texts": ["Type a name"] } }');
+    assert.deepEqual(loadEngagementData(dir).translations, { en: { namePrompt: { slots: [], texts: ['Type a name'] } } });
+    writeFileSync(join(dir, 'messages.en.json'), '{ not json');
+    assert.throws(() => loadEngagementData(dir), /messages\.en\.json/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('texts that promise "раза в сутки" must match rules.dailyCapHours', () => {

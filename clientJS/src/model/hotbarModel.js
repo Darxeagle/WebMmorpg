@@ -1,5 +1,6 @@
 import { Emitter } from '../core/emitter.js';
 import * as read from './read.js';
+import { t } from '../i18n/index.js';
 
 /** SkillCatalog `class` values that are not a hotbar skill of the player's (see isManualSkill). */
 export const CLASS_COMBAT = 'Combat';
@@ -96,14 +97,14 @@ export class HotbarModel extends Emitter {
         return Math.max(skill ? Math.trunc(read.num(skill, 'unlockLevel')) : 0, 0);
     }
 
-    /** "Откроется на уровне N": what a locked slot says when pressed (the flash) and in its tooltip. */
+    /** "Unlocks at level N": what a locked slot says when pressed (the flash) and in its tooltip. */
     static unlockText(level) {
-        return `Откроется на уровне ${level}`;
+        return t('hotbar.unlock_text', { level });
     }
 
-    /** "Ур. N": the short form on a locked slot. */
+    /** "Lv. N": the short form on a locked slot. */
     static unlockLabel(level) {
-        return `Ур. ${level}`;
+        return t('hotbar.unlock_label', { level });
     }
 
     /**

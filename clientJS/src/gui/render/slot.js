@@ -1,5 +1,7 @@
 // Slot: one hotbar cell - key label (top-left), skill name (2 lines max, centre), cost (bottom-right), a cooldown shade with seconds, an "auto" mark
 // and an armed outline. Port of the DOM `.slot` (ui/hud/hotbar.js + theme.css).
+// Three bands, each with its own room: the key / auto row on top (KEY_ROW), the name in the middle (whole words only: the font shrinks to fit, down to
+// FIT_MIN, a word is never broken), the cost / level line at the bottom (COST_ROW, kept off the border and shrunk to fit its width too).
 //
 //   new Slot({ key: '1', name: 'Fireball', cost: '20 MP', size, onPress, armed, auto })
 //   slot.setKey / setName / setCost (strings; '' hides)        slot.setArmed(bool)   slot.setAuto(bool)
@@ -26,6 +28,12 @@ const KEY_STYLE = textStyle({ size: 10, color: palette.textDim });
 const NAME_STYLE = textStyle({ size: 10, color: palette.textHud, align: 'center', lineHeight: 1.05 });
 const CD_STYLE = textStyle({ size: 13, color: palette.white, bold: true, stroke: palette.black, align: 'center' });
 const AUTO_STYLE = textStyle({ size: 10, color: 0x1e1a10 });
+const KEY_ROW = 11; // UI px: the top band (key, auto mark)
+const COST_ROW = 14; // the bottom band (cost / level)
+const NAME_SIDE = 3; // the name's margin from the left / right border
+const COST_SIDE = 4; // the cost's margin from the right border, and the room it keeps on the left
+const COST_BOTTOM = 2; // the cost's distance from the bottom border
+const FIT_MIN = 7; // the smallest a name or a cost shrinks to, UI px
 
 export class Slot extends Widget {
     constructor(o = {}) {
@@ -42,8 +50,8 @@ export class Slot extends Widget {
         this.lockedLevel = 0;
         this.panel = new Panel({ style: this._armed ? 'slotArmed' : 'slot', w: size, h: size });
         this.keyLabel = new Label({ text: o.key || '', style: KEY_STYLE });
-        this.nameLabel = new Label({ text: o.name || '', style: NAME_STYLE, w: size - 2, h: Math.round(size * 0.6), valign: 'middle', maxLines: 2 });
-        this.costLabel = new Label({ text: o.cost || '', style: COST_STYLE });
+        this.nameLabel = new Label({ text: o.name || '', style: NAME_STYLE, w: size - NAME_SIDE * 2, h: size - KEY_ROW - COST_ROW, valign: 'middle', maxLines: 2, fitMin: FIT_MIN });
+        this.costLabel = new Label({ text: o.cost || '', style: COST_STYLE, maxW: size - COST_SIDE * 2, maxLines: 1, fitMin: FIT_MIN });
         this.shade = new Rect({ w: size, h: 0, color: palette.cooldown, alpha: alpha.cooldown, visible: false });
         this.cdLabel = new Label({ text: '', style: CD_STYLE, w: size, h: size, valign: 'middle' });
         this.autoBadge = new Widget({ visible: Boolean(o.auto) });
@@ -127,8 +135,10 @@ export class Slot extends Widget {
         const w = this.w;
         const h = this.h;
         this.keyLabel.place(3, 1, this.keyLabel.w, this.keyLabel.h);
-        this.nameLabel.place(1, Math.round(h * 0.2), w - 2, Math.round(h * 0.6));
-        this.costLabel.place(w - 3 - this.costLabel.w, h - 1 - this.costLabel.h, this.costLabel.w, this.costLabel.h);
+        this.nameLabel.setMaxWidth(w - NAME_SIDE * 2, 2);
+        this.costLabel.setMaxWidth(w - COST_SIDE * 2, 1);
+        this.nameLabel.place(NAME_SIDE, KEY_ROW, w - NAME_SIDE * 2, h - KEY_ROW - COST_ROW);
+        this.costLabel.place(w - COST_SIDE - this.costLabel.w, h - COST_BOTTOM - this.costLabel.h, this.costLabel.w, this.costLabel.h);
         this.cdLabel.place(0, 0, w, h);
         const bw = this.autoLabel.w + 6;
         this.autoBadge.place(w - 2 - bw, 1, bw, this.autoLabel.h);

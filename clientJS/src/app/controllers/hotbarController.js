@@ -2,6 +2,7 @@ import { Emitter } from '../../core/emitter.js';
 import { computeGroundTargetPreview } from '../../logic/skillUiMath.js';
 import { slotForKey, keyLabelAt } from '../../logic/hotbarKeys.js';
 import { HotbarModel } from '../../model/hotbarModel.js';
+import { t } from '../../i18n/index.js';
 
 export { slotForKey };
 
@@ -76,12 +77,12 @@ export class HotbarController extends Emitter {
         if (retap) return;
 
         if (skill.requiresTarget) {
-            const t = state.targeting;
-            if (!t.hasTarget()) {
-                state.hotbar.flash('No target');
+            const targeting = state.targeting;
+            if (!targeting.hasTarget()) {
+                state.hotbar.flash(t('hotbar.no_target'));
                 return;
             }
-            this._commands.castSkillStart(templateId, t.targetId, null, t.targetForce || force);
+            this._commands.castSkillStart(templateId, targeting.targetId, null, targeting.targetForce || force);
             return;
         }
 

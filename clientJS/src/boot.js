@@ -3,6 +3,8 @@
 import { onError, onOpenRequest, getErrorCount, stamp } from './perf/errorLog.js'; // first: installs the global error collector before anything else runs
 import './ui/theme.css';
 import { startTelegramShell } from './telegram/shell.js';
+import { initLocale, t } from './i18n/index.js';
+import localeLoaders from './i18n/loaders.js';
 
 let shell = null;
 const app = document.getElementById('app');
@@ -39,7 +41,8 @@ const expLoad = fetch('./exp.json', { cache: 'no-store' }).then((r) => (r.ok ? r
     for (const c of window.__exp.classes || []) document.documentElement.classList.add(String(c));
 });
 
-expLoad.then(() => { shell = startTelegramShell(); }).then(() => Promise.all([import('./app/app.js'), import('./net/session.js'), import('./ui/viewport.js')])).then(([appModule, sessionModule, viewportModule]) => {
+// The language is chosen and its table loaded BEFORE any screen is built (every text is built once, see i18n/index.js); a dev build marks a missing id with "!!".
+expLoad.then(() => { shell = startTelegramShell(); }).then(() => initLocale({ win: window, loaders: localeLoaders, shell, markMissing: process.env.NODE_ENV !== 'production' })).then(() => Promise.all([import('./app/app.js'), import('./net/session.js'), import('./ui/viewport.js')])).then(([appModule, sessionModule, viewportModule]) => {
     const viewport = viewportModule.createViewport();
     const session = new sessionModule.Session();
     const instance = new appModule.App({ root: app, session, shell, viewport });
@@ -49,5 +52,5 @@ expLoad.then(() => { shell = startTelegramShell(); }).then(() => Promise.all([im
     return instance.start();
 }).catch((e) => {
     console.error('boot failed', e);
-    app.textContent = 'Could not start the game: ' + (e && e.message ? e.message : e);
+    app.textContent = t('error.boot_failed', { message: e && e.message ? e.message : String(e) });
 });

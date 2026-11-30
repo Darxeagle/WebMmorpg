@@ -1,4 +1,4 @@
-// The HUD menu: round buttons Bag, Quests, the optional `extra` widget (the Auto-attack / Auto-battle buttons) and "Ещё" (More), which opens a dropdown
+// The HUD menu: round buttons Bag, Quests, the optional `extra` widget (the Auto-attack / Auto-battle buttons) and "More", which opens a dropdown
 // (Journal, Settings, Switch Character, Log Out). A column upright (More on top), a row in landscape (More last); the gold is in the bag window.
 // Port of ui/hud/topBar.js.
 // It only emits intents on `events`: 'openWindow'(name) with name 'inventory' | 'quests' | 'journal' | 'settings', 'switch_character', 'logout'. Log Out is
@@ -14,6 +14,7 @@ import { texts, textStyle, palette, metrics, tapSize } from '../core/theme.js';
 import { ctx } from '../core/context.js';
 import { createBinds } from './binds.js';
 import { FramePanel, LabelPanel } from './framePanel.js';
+import { t } from '../../i18n/index.js';
 
 export const MENU_WIDTH = 150;
 const ICON_STYLE = textStyle({ size: Math.round(metrics.fs * 1.3), color: palette.textHud });
@@ -43,15 +44,15 @@ export function createTopBar({ state, events, hit = null, doc = globalThis.docum
         events.emit(name);
     }
     const inner = MENU_WIDTH - 12;
-    const btnJournal = new Button({ text: 'Журнал', w: inner, onTap: () => { closeMenu(); events.emit('openWindow', 'journal'); } });
-    const btnSettings = new Button({ text: 'Settings', w: inner, onTap: () => { closeMenu(); events.emit('openWindow', 'settings'); } });
-    const btnSwitch = new Button({ text: 'Switch Character', w: inner, onTap: () => choose('switch_character') });
-    const btnLogout = new Button({ text: 'Log Out', kind: 'danger', w: inner, onTap: () => choose('logout') });
+    const btnJournal = new Button({ text: t('hud.menu.journal'), w: inner, onTap: () => { closeMenu(); events.emit('openWindow', 'journal'); } });
+    const btnSettings = new Button({ text: t('hud.menu.settings'), w: inner, onTap: () => { closeMenu(); events.emit('openWindow', 'settings'); } });
+    const btnSwitch = new Button({ text: t('hud.menu.switch_character'), w: inner, onTap: () => choose('switch_character') });
+    const btnLogout = new Button({ text: t('common.log_out'), kind: 'danger', w: inner, onTap: () => choose('logout') });
     menu.col.add(btnJournal, btnSettings, btnSwitch, btnLogout);
 
     const btnInv = new IconButton({ text: '\u{1F392}', textStyle: ICON_STYLE, onTap: () => events.emit('openWindow', 'inventory') });
     const btnQuests = new IconButton({ text: '\u{1F4DC}', textStyle: ICON_STYLE, onTap: () => events.emit('openWindow', 'quests') });
-    const btnMenu = new IconButton({ text: 'Ещё', textStyle: MORE_STYLE, onTap: () => { menu.visible = !menu.visible; } });
+    const btnMenu = new IconButton({ text: t('hud.menu.more'), textStyle: MORE_STYLE, onTap: () => { menu.visible = !menu.visible; } });
     goldChip.visible = false; // the gold is in the bag window: the strip carries only the buttons
     bar.add(btnMenu, btnInv, btnQuests);
     if (extra) bar.add(extra);

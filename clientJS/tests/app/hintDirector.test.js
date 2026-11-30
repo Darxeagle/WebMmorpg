@@ -279,8 +279,8 @@ describe('the happenings', () => {
         state.hotbar.emit('skill_learned', { templateId: 1, name: 'Heroic Strike', source: 'level', level: 2 });
         atMs(100);
         expect(shown()).toBe('skill_learned'); // the skill is what the player can act on: it goes before the level-up line
-        expect(state.hints.showingText()).toContain('Навык открыт');
-        expect(state.hints.showingText()).toContain('клавишу'); // the mouse scheme names the number key
+        expect(state.hints.showingText()).toContain('Skill unlocked');
+        expect(state.hints.showingText()).toContain('number key'); // the mouse scheme names the number key
         atMs(100 + ttlOf(row('skill_learned')) * 1000 + 100);
         expect(shown()).toBe(''); // it ran out its ttl
         state.hotbar.emit('skill_learned', { templateId: 3, name: 'Charge', source: 'level', level: 3 });

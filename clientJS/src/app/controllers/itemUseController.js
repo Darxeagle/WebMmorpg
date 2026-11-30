@@ -1,4 +1,4 @@
-import { NOTHING_TO_USE } from '../../logic/itemUseText.js';
+import { nothingToUseText } from '../../logic/itemUseText.js';
 import { intId } from '../../model/read.js';
 
 /**
@@ -22,7 +22,7 @@ export class ItemUseController {
     useFirstUsable() {
         const item = this._state.inventory.quickUseItem(this._clock.now());
         if (item === null) {
-            this._state.hotbar.flash(NOTHING_TO_USE);
+            this._state.hotbar.flash(nothingToUseText());
             return false;
         }
         return this._commands.useItem(intId(item.objectId ?? 0));

@@ -1,0 +1,34 @@
+{
+  "about": "SYNTHETIC fixture of the tests, the Russian one (the shape of shared/bot/assets/name-window/ru/spec.json, other numbers and colours): 420x300, a yellow text and a pure green caret, so a test can tell it from the English fixture (400x300, white and red).",
+  "image": {
+    "width": 420,
+    "height": 300,
+    "scale": 1,
+    "template": "template.png"
+  },
+  "field": {
+    "x": 20,
+    "y": 120,
+    "width": 380,
+    "height": 60
+  },
+  "text": {
+    "font": "../NotoSans-Regular.ttf",
+    "sizePx": 32,
+    "color": "#ffee00",
+    "align": "left",
+    "x": 44,
+    "baselineY": 160,
+    "maxWidth": 320,
+    "minSizePx": 16,
+    "maxChars": 16,
+    "charset": "A-Za-z0-9_"
+  },
+  "caret": {
+    "color": "#00ff00",
+    "width": 2,
+    "height": 30,
+    "aboveBaseline": 25,
+    "gap": 2
+  }
+}

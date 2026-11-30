@@ -1,5 +1,6 @@
-import { computeBuffRemaining } from './skillUiMath.js';
+import { computeBuffRemaining, statusEffectLabel } from './skillUiMath.js';
 import { seconds, roundAway } from './fmt.js';
+import { t, tn } from '../i18n/index.js';
 
 /**
  * A zone-managed buff (today: hazard_slow, applied while standing in a swamp-like slow zone) is given a many-hours
@@ -25,13 +26,13 @@ export function buildBuffTooltipContent(buffId, stacks, appliedAtMs, expiresAtMs
 
     const metaParts = [];
     if (showRemaining) metaParts.push(`${seconds(remaining.remainingMs)}s`);
-    if (stacks > 1) metaParts.push(`${stacks} stacks`);
+    if (stacks > 1) metaParts.push(tn('buff.stacks', stacks));
 
     const lines = Array.isArray(catalogEntry?.tooltipLines) ? [...catalogEntry.tooltipLines] : [];
     // Slow's magnitude is resolved per application (it depends on which zones overlap), so it can't live in the static
     // catalog: synthesized from the live instance instead.
-    if (statusLabel === 'Slowed' && power !== 1) {
-        lines.push({ depth: 0, text: `Movement speed: ${power > 0 ? '+' : ''}${roundAway(power)}%` });
+    if (statusLabel !== null && statusLabel === statusEffectLabel('Slow') && power !== 1) {
+        lines.push({ depth: 0, text: t('buff.slow_effect', { value: `${power > 0 ? '+' : ''}${roundAway(power)}` }) });
     }
 
     return { name, meta: metaParts.join(' · '), lines };

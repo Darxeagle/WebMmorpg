@@ -129,7 +129,7 @@ describe('hotbar: learned, locked and hidden skills', () => {
         }
     });
 
-    it('shows learned + locked slots only; a locked one is dimmed and reads "Ур. N" instead of the cost', () => {
+    it('shows learned + locked slots only; a locked one is dimmed and reads "Lv. N" instead of the cost', () => {
         const { bar } = makeLocked([1]);
         expect(bar.entries.map((e) => e.id)).toEqual([1, 2, 3]); // 4 (grant-only), 5 (swing) and 6 (monster) have no slot
         expect(bar.slotFor(4)).toBe(null);
@@ -139,8 +139,8 @@ describe('hotbar: learned, locked and hidden skills', () => {
         const locked = bar.slotFor(2);
         expect(locked.lockedLevel).toBe(2);
         expect(locked.alpha).toBeLessThan(1);
-        expect(locked.costLabel.text).toBe('Ур. 2');
-        expect(bar.slotFor(3).costLabel.text).toBe('Ур. 3'); // a free locked skill shows the level too
+        expect(locked.costLabel.text).toBe('Lv. 2');
+        expect(bar.slotFor(3).costLabel.text).toBe('Lv. 3'); // a free locked skill shows the level too
     });
 
     it('the key labels count the displayed slots', () => {
@@ -172,16 +172,16 @@ describe('hotbar: learned, locked and hidden skills', () => {
 
     it('the tooltip of a locked slot says when it opens', () => {
         const { bar } = makeLocked([1]);
-        expect(bar.slotFor(2).tooltip().meta).toBe('Откроется на уровне 2 · 5 mana · cooldown 3.0s');
-        expect(skillTooltip({ name: 'X' }, 4).meta).toBe('Откроется на уровне 4');
+        expect(bar.slotFor(2).tooltip().meta).toBe('Unlocks at level 2 · 5 mana · cooldown 3.0s');
+        expect(skillTooltip({ name: 'X' }, 4).meta).toBe('Unlocks at level 4');
         expect(skillTooltip({ name: 'X' }, 0).meta).toBe('');
     });
 
-    it('SkillLearned shows "Новый навык: <name>!" through the toast callback', () => {
+    it('SkillLearned shows "New skill: <name>!" through the toast callback', () => {
         const { toasts } = makeLocked([1]);
         env.state.hotbar.noteLearned({ skillId: 2, name: 'Strike', source: 'level', level: 2 });
-        expect(toasts).toEqual(['Новый навык: Strike!']);
-        expect(skillToastText('Charge')).toBe('Новый навык: Charge!');
+        expect(toasts).toEqual(['New skill: Strike!']);
+        expect(skillToastText('Charge')).toBe('New skill: Charge!');
     });
 
     it('a discovery and an achievement ceremony go through the same toast callback', () => {
@@ -216,9 +216,9 @@ describe('hotbar: learned, locked and hidden skills', () => {
         hud.setActive(true);
         env.state.hotbar.noteLearned({ skillId: 2, name: 'Strike', source: 'level', level: 2 });
         const shown = () => env.gui.toasts.toasts.filter((t) => t.visible).map((t) => t.text);
-        expect(shown()).toEqual(['Новый навык: Strike!']);
+        expect(shown()).toEqual(['New skill: Strike!']);
         env.frame(FLASH_MS + 100);
-        expect(shown()).toEqual(['Новый навык: Strike!']); // longer than the 1.5 s flash
+        expect(shown()).toEqual(['New skill: Strike!']); // longer than the 1.5 s flash
         env.frame(SKILL_TOAST_MS);
         expect(shown()).toEqual([]);
         hud.dispose();

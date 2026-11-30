@@ -19,6 +19,7 @@ import { ActorAnimator, AnimInput } from './actorAnimator.js';
 import { darken, playerHue } from './colors.js';
 import { cssToRgb } from '../core/color.js';
 import { record, describe } from '../perf/errorLog.js';
+import { t } from '../i18n/index.js';
 
 export const MAX_DRAWN = 150;
 /** Plates and sprites this far (CSS px) outside the screen are skipped (Godot PLATE_CULL_MARGIN_PX). */
@@ -689,7 +690,7 @@ export class DrawListBuilder {
                     if (it.name === '') break;
                     if (v.labelCount !== it.count) {
                         v.labelCount = it.count;
-                        v.labelText = it.stackable && it.count > 1 ? `${it.name} x${it.count}` : it.name;
+                        v.labelText = it.stackable && it.count > 1 ? t('item.stack', { name: it.name, count: it.count }) : it.name;
                     }
                     this._plate(v, 0, 15, v.labelText, STYLE_LABEL, a);
                     break;

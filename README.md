@@ -25,7 +25,8 @@ code and documentation are in English (a few older design documents are still in
 | `clientGodot/` | the old Godot client, frozen; still holds the map bake tool that `tools/map-agent` calls |
 | `headlessClient/` | a headless client that plays through the same protocol (an MCP server for agents, plus protocol tests) |
 | `tools/` | `map-agent` (design and publish maps from JSON), `map-editor`, `world-map`, `telegram-bot`, `GameDataSync` and `LocationSync` (pull game data from the author's Google Sheet into `server/src/Data/config`), dev web servers and compose files |
-| `art/` | the picture pipelines' code only: `scripts/` (with tests), `pipelines/` (ComfyUI workflows), `sprites/archetypes.json` |
+| `art/` | the picture pipelines' code only: `scripts/` (with tests), `pipelines/` (ComfyUI workflows), `sprites/archetypes.json`, and the area's `CLAUDE.md` |
+| `.claude/`, every `CLAUDE.md` | how the project is worked on with Claude Code agents: roles, skills, a hook, launch configs, the rules of each area (see "Working with agents") |
 | `docs/` | the wire protocol (`PROTOCOL.md`), icons spec, client auth |
 | `release/` | Dockerfiles, nginx config and the compose file of the release stack, and `publish.ps1` |
 | `tests/` | the server test suite (xUnit) |
@@ -109,16 +110,39 @@ environment variables (`__` stands for `:`):
 Other settings: `WEBRPG_URLS`, `WEBRPG_CORS_ORIGINS` (server), `WEBRPG_SERVER_URL`, `WEBRPG_MINIAPP_URL`, `WEBRPG_BOT_TEXTS`, `WEBRPG_ENGAGEMENT_DATA` (bot).
 The default Mini App and server addresses in the client and the bot point at the author's own deployment; override them with the settings above.
 
+## Working with agents
+
+The project is built by its owner chatting with Claude Code. What steers the agents is in this repository, so you can read how it works. Roles are thin agents in
+`.claude/agents/` that any chat calls in the background, without asking the owner:
+
+* `product-manager`: what to build next and why (roadmap, briefs, acceptance, launch)
+* `game-designer`: mechanics, balance, quests, NPCs, story, player texts, location content
+* `level-designer`: a map's topology and look, through `tools/map-agent`
+* `artist`: characters, icons, UI and map pictures; the graphics audit is always a separate run
+* `server-developer`: the only role that edits server code; strict about reuse
+* `developer`: all other code (clients, tools, web, the Telegram bot)
+* `tester`: tests, bug hunting, root causes; never patches game code
+* `player`: plays the game like a player, through the headless client or the real one
+* `curator`: keeps docs, memory, skills and agent files small and true
+
+The rules live in the `CLAUDE.md` of the root (who does what, how a chat runs a task, hard rules such as "nobody commits or publishes unless the owner asks") and of each area
+folder (`server/`, `clientJS/`, `clientGodot/`, `art/`, `tests/`, `tools/map-agent/`); an agent reads the one of the folder it works in. `.claude/skills/` holds the commands
+that open a chat in a role (`product`, `designer`, `developer`, `artist`, `curator`) and the `publish` and `refactoring` skills. `.claude/hooks/allow_rm_in_project.py` is a hook
+that auto-approves a plain `rm` whose targets all sit inside the project. `.claude/launch.json` lists the dev servers the roles start, `.claude/agent-memory/` is the tester's memory.
+
+The roles refer to folders that are not published here (`product/`, `bugs/`, `game-design/`, `.claude/design/`), and `.claude/agents/curator.md` and `game-design/CLAUDE.md` are
+not published either: those pointers are dead in this copy.
+
 ## Not included
 
-This is a cut of the author's working repository. Left out on purpose: internal design notes, plans, bug logs and agent instructions (`product/`, `bugs/`,
-`game-design/`, every `CLAUDE.md`, the `.claude/` folder); the raw art references, generation outputs, candidates and galleries (`art/` keeps code only); the hero reference
-sheets (`art/sprites/sources/heroes`); the retired and archived maps (only `dion_world` ships, plus a few files that tests read). So:
+This is a cut of the author's working repository. Left out on purpose: internal design notes, plans and bug logs (`product/`, `bugs/`, `game-design/`, `.claude/design/`) and the
+author's machine-local Claude Code settings (`.claude/settings.local.json`); the raw art references, generation outputs, candidates and galleries (`art/` keeps code only); the hero
+reference sheets (`art/sprites/sources/heroes`); the retired and archived maps (only `dion_world` ships, plus a few files that tests read). So:
 
 * Some picture-pipeline scripts need inputs you do not have (the nine hero sheets for `forge` and `local_sheet`, the decor library, ComfyUI models) and their tests skip.
 * `tools/map-agent`'s bake step needs the Godot editor and an imported `clientGodot` project.
-* Many comments and some documents point at internal notes (`.claude/design/...`, `.claude/agents/...`, `bugs/...`) that are not in this repository. They are history and
-  rationale only; nothing builds or runs from them.
+* Many comments and some documents point at internal notes (`.claude/design/...`, `bugs/...`, `product/...`, `game-design/...`) that are not in this repository. They are history
+  and rationale only; nothing builds or runs from them.
 
 ## License
 

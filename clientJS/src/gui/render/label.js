@@ -3,10 +3,12 @@
 //
 //   new Label({ text, size, color, bold, stroke, align, lineHeight,    style fields (theme.js textStyle) - or pass `style` (an interned style)
 //               maxW, maxLines,     wrap at spaces to maxW UI px, cap the lines (ellipsis); maxLines defaults to 1 when w is given
+//               fitMin,             (with maxW) the label must fit its box with whole words: the font shrinks from the style's size down to fitMin UI px,
+//                                   and only then is an over-wide word cut with an ellipsis (a word is never broken in the middle); label.fontSize = the size used
 //               w, h, valign,       a fixed box: text is aligned inside it (align left / center / right, valign top / middle / bottom), long
 //                                   single-line text is cut with an ellipsis at w
 //               x, y, anchor, ... })  Widget options
-//   label.setText(str)  label.setColor(rgb)  label.setStyle({size, bold, ...})  label.setMaxWidth(maxW, maxLines)  label.text
+//   label.setText(str)  label.setColor(rgb)  label.setStyle({size, bold, ...})  label.setMaxWidth(maxW, maxLines)  label.setFit(fitMin)  label.text
 // Size: without a fixed w / h the label is as big as its text (UI px). After a change that alters the size
 // the label calls invalidate(). The label holds a PINNED cache entry: destroy() labels you throw away.
 
@@ -24,6 +26,7 @@ export class Label extends Widget {
         this._style = o.style || textStyle({ size: o.size, color: o.color, bold: o.bold, stroke: o.stroke, align: o.align, lineHeight: o.lineHeight, font: o.font });
         this.maxW = o.maxW || (this._fixedW ? o.w : 0);
         this.maxLines = o.maxLines === undefined ? (this._fixedW && !(o.maxW > 0) ? 1 : 0) : o.maxLines;
+        this.fitMin = o.fitMin || 0;
         this.valign = o.valign || 'top';
         this._rec = null;
         this.sprite = new Sprite();
@@ -35,6 +38,9 @@ export class Label extends Widget {
 
     get text() { return this._text; }
     get style() { return this._style; }
+
+    /** The font size (UI px) the text is drawn at: the style's, or the smaller one a `fitMin` label shrank to. */
+    get fontSize() { return this._rec && this._rec.size ? this._rec.size : this._style.size; }
 
     setText(t) {
         const s = t === undefined || t === null ? '' : String(t);
@@ -69,6 +75,15 @@ export class Label extends Widget {
         return this;
     }
 
+    /** Turns the shrink-to-fit on (fitMin UI px, the smallest size) or off (0). */
+    setFit(fitMin) {
+        fitMin = fitMin || 0;
+        if (fitMin === this.fitMin) return this;
+        this.fitMin = fitMin;
+        this._apply();
+        return this;
+    }
+
     _apply() {
         const reg = ctx.registry;
         const old = this._rec;
@@ -79,7 +94,7 @@ export class Label extends Widget {
             this._fit(0, 0);
             return;
         }
-        const rec = reg.acquireText(this._text, this._style, ctx.uiScale, ctx.resolution, this.maxW, this.maxLines);
+        const rec = reg.acquireText(this._text, this._style, ctx.uiScale, ctx.resolution, this.maxW, this.maxLines, this.fitMin);
         if (old && reg) reg.releaseText(old);
         this._rec = rec;
         this.sprite.texture = rec.texture;

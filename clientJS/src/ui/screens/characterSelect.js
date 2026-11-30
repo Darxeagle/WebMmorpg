@@ -4,6 +4,7 @@ import { button } from '../components/button.js';
 import { createNewCharacterDialog } from './newCharacter.js';
 import { num } from '../../logic/fmt.js';
 import { intId as wireId } from '../../model/read.js';
+import { t } from '../../i18n/index.js';
 
 export const MAX_SLOTS = 7;
 
@@ -21,9 +22,9 @@ export function createCharacterSelectScreen() {
     dialog.events.on('create', (name) => events.emit('create', name));
     const slots = h('div', { class: 'char-slots' });
     const error = h('p', { class: 'error-line' });
-    const btnEnter = button({ text: 'Enter World', variant: 'primary', disabled: true, onClick: () => { if (selected !== null) events.emit('enter', selected); } });
-    const btnLogout = button({ text: 'Log Out', onClick: () => events.emit('logout') });
-    const card = h('div', { class: 'panel card wide' }, h('h1', null, 'Choose your character'), slots, error,
+    const btnEnter = button({ text: t('lobby.enter_world'), variant: 'primary', disabled: true, onClick: () => { if (selected !== null) events.emit('enter', selected); } });
+    const btnLogout = button({ text: t('common.log_out'), onClick: () => events.emit('logout') });
+    const card = h('div', { class: 'panel card wide' }, h('h1', null, t('lobby.title')), slots, error,
         h('div', { class: 'row' }, btnLogout, btnEnter));
     const el = h('div', { class: 'screen hidden', 'data-screen': 'characters' }, card, dialog.el);
     let characters = [];
@@ -39,12 +40,12 @@ export function createCharacterSelectScreen() {
             },
             h('div', { class: 'avatar' }, String(c.name ?? '?').slice(0, 1).toUpperCase()),
             h('div', { class: 'c-name' }, String(c.name ?? '')),
-            h('div', { class: 'c-level' }, `lvl ${num(c.level ?? 1)}`));
+            h('div', { class: 'c-level' }, t('lobby.level', { level: num(c.level ?? 1) })));
             slots.appendChild(slot);
         }
         if (characters.length < MAX_SLOTS) {
             slots.appendChild(h('button', { type: 'button', class: 'char-slot empty', onClick: () => api.openCreate() },
-                h('div', { class: 'plus' }, '+'), h('div', { class: 'c-level' }, 'Create')));
+                h('div', { class: 'plus' }, '+'), h('div', { class: 'c-level' }, t('lobby.create_slot'))));
         }
         btnEnter.disabled = selected === null;
     }

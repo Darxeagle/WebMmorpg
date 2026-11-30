@@ -74,8 +74,8 @@ public class BotInternalHttpTests : IAsyncLifetime
         var started = await SendAsync(HttpMethod.Post, "/internal/bot/started", "{\"telegramId\":1001,\"username\":\"tester\"}");
         Assert.Equal(HttpStatusCode.OK, started.StatusCode);
         Assert.Equal("application/json", started.Content.Headers.ContentType!.MediaType);
-        Assert.Equal("{\"reachable\":true,\"firstStart\":true}", await BodyAsync(started));
-        Assert.Equal("{\"reachable\":true,\"firstStart\":false}", await BodyAsync(await SendAsync(HttpMethod.Post, "/internal/bot/started", "{\"telegramId\":1001}")));
+        Assert.Equal("{\"reachable\":true,\"firstStart\":true,\"canCreate\":false}", await BodyAsync(started));
+        Assert.Equal("{\"reachable\":true,\"firstStart\":false,\"canCreate\":false}", await BodyAsync(await SendAsync(HttpMethod.Post, "/internal/bot/started", "{\"telegramId\":1001}")));
 
         Assert.Equal("{\"ok\":true}", await BodyAsync(await SendAsync(HttpMethod.Post, "/internal/bot/blocked", "{\"telegramId\":1001,\"blocked\":true}")));
 
@@ -203,7 +203,7 @@ public class BotInternalHttpTests : IAsyncLifetime
         Assert.Equal(JsonValueKind.Object, message.GetProperty("slots").ValueKind);
         Assert.Empty(message.GetProperty("slots").EnumerateObject());
         Assert.Equal("texts", message.GetProperty("group").GetString());
-        Assert.Equal(new[] { "create", "enter", "mute" }, message.GetProperty("buttons").EnumerateArray().Select(b => b.GetString()));
+        Assert.Equal(new[] { "create", "enter" }, message.GetProperty("buttons").EnumerateArray().Select(b => b.GetString()));
 
         Assert.Equal("{\"messages\":[],\"pollAfterSeconds\":60}", await BodyAsync(await SendAsync(HttpMethod.Get, "/internal/bot/due"))); // reserved: not handed out again
 
@@ -235,10 +235,23 @@ public class BotInternalHttpTests : IAsyncLifetime
         Assert.Equal("Maksim", names[0]); // built from firstName, in camelCase JSON as the bot sends it
 
         using var bare = JsonDocument.Parse(await BodyAsync(await SendAsync(HttpMethod.Post, "/internal/bot/name-options", "{\"telegramId\":1002}")));
-        Assert.Equal(3, bare.RootElement.GetProperty("names").GetArrayLength()); // no firstName, no username: heroic names
+        var bareNames = bare.RootElement.GetProperty("names").EnumerateArray().Select(n => n.GetString()!).ToList(); // no firstName, no username: heroic names only
+        Assert.Equal(3, bareNames.Count);
+        Assert.All(bareNames, n => Assert.Matches("^(Bael|Kor|Mir)(grim|win|dar)([0-9]{2})?$", n));
 
         // "name" is read from the body: a name that breaks the game's rule is refused whatever the world looks like.
         Assert.Equal("{\"ok\":false,\"reason\":\"name_invalid\"}", await BodyAsync(await SendAsync(HttpMethod.Post, "/internal/bot/create-hero", "{\"telegramId\":1001,\"name\":\"no good\"}")));
+    }
+
+    [Fact]
+    public async Task The_Start_answer_carries_canCreate_from_the_mode_and_the_allowlist()
+    {
+        await StartAsync(new BotOptions { InternalSecret = BotTestKit.Secret }, new EngagementOptions { Mode = EngagementMode.Allowlist, AllowlistTelegramIds = new HashSet<long> { 1001 } });
+        Assert.Equal("{\"reachable\":true,\"firstStart\":true,\"canCreate\":true}", await BodyAsync(await SendAsync(HttpMethod.Post, "/internal/bot/started", "{\"telegramId\":1001}")));
+        Assert.Equal("{\"reachable\":true,\"firstStart\":true,\"canCreate\":false}", await BodyAsync(await SendAsync(HttpMethod.Post, "/internal/bot/started", "{\"telegramId\":1002}")));
+
+        await StartAsync(new BotOptions { InternalSecret = BotTestKit.Secret }, new EngagementOptions { Mode = EngagementMode.On });
+        Assert.Equal("{\"reachable\":true,\"firstStart\":true,\"canCreate\":true}", await BodyAsync(await SendAsync(HttpMethod.Post, "/internal/bot/started", "{\"telegramId\":1002}")));
     }
 
     [Fact]

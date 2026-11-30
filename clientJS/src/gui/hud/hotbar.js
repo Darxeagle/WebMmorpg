@@ -1,6 +1,6 @@
 // The skill bar: one Slot per DISPLAYED skill (HotbarModel.displayedSkills: the learned ones and the ones still locked until a level, in TemplateId
 // order; the key label is the key of the slot's position, logic/hotbarKeys.js; the world input binds the keys; a locked slot is dimmed and
-// reads "Ур. N"; a SkillLearned, a discovery and an achievement each show a 3 s toast; the gui stacks up to 3), the "auto" mark on the skills Auto-battle may cast and the armed state of a ground skill. Port of ui/hud/hotbar.js.
+// reads "Lv. N"; a SkillLearned, a discovery and an achievement each show a 3 s toast; the gui stacks up to 3), the "auto" mark on the skills Auto-battle may cast and the armed state of a ground skill. Port of ui/hud/hotbar.js.
 // The slots sit in a wrapping, centred Flow: 17 slots wrap to 3 rows on a 384 CSS px phone and fit in one row on a wide screen.
 //
 // A press (pointer DOWN, not release) calls `onSkill(templateId, force)` (force = Ctrl / Shift held). The cooldown is kept by the Slot (a shade and
@@ -22,21 +22,22 @@ import { discoveryToast, achievementToast } from '../../logic/discoveryText.js';
 import { AutoMode } from '../../model/controlSettings.js';
 import { HotbarModel } from '../../model/hotbarModel.js';
 import { createBinds } from './binds.js';
+import { t } from '../../i18n/index.js';
 
 export const FLASH_MS = 1500;
-/** How long the "Новый навык: ..." toast stays up. */
+/** How long the "New skill: ..." toast stays up. */
 export const SKILL_TOAST_MS = 3000;
 
-/** "Новый навык: <name>!" (no key hint: the phone client has no number keys to name). */
+/** "New skill: <name>!" (no key hint: the phone client has no number keys to name). */
 export function skillToastText(skillName) {
-    return `Новый навык: ${skillName}!`;
+    return t('hotbar.skill_learned', { name: skillName });
 }
 const POLL_MS = 50;
 const RESYNC_MS = 250;
 
 /**
  * The tooltip content of a skill slot: { name, meta: "20 mana . cooldown 3.0s . range 150", lines } (lines come from the server).
- * `lockedLevel` > 0 (a skill not learned yet) puts "Откроется на уровне N" in front of the meta.
+ * `lockedLevel` > 0 (a skill not learned yet) puts "Unlocks at level N" in front of the meta.
  */
 export function skillTooltip(skill, lockedLevel = 0) {
     let meta = skillMetaText(skill, { withRange: true });
@@ -99,7 +100,7 @@ export function createHotbar({ state, clock, onSkill, flash = null, skillToast =
             e.slot.setName(String(skill.name ?? ''));
             // A locked slot is dimmed and shows the level it opens at instead of the mana cost.
             e.slot.setLocked(locked);
-            e.slot.setCost(locked > 0 ? HotbarModel.unlockLabel(locked) : mana > 0 ? `${num(mana)} MP` : '');
+            e.slot.setCost(locked > 0 ? HotbarModel.unlockLabel(locked) : mana > 0 ? t('hotbar.mana_cost', { mana: num(mana) }) : '');
         }
         while (entries.length > skills.length) {
             const e = entries.pop();

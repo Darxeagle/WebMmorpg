@@ -1,4 +1,5 @@
 import { Emitter } from '../core/emitter.js';
+import { t, tid } from '../i18n/index.js';
 
 /** The auto modes. Auto-battle is the one that runs on the server; Auto-attack is the stand-to-fight mode on this client. */
 export const AutoMode = Object.freeze({ OFF: 0, ATTACK: 1, BATTLE: 2 });
@@ -8,15 +9,15 @@ export const AutoMode = Object.freeze({ OFF: 0, ATTACK: 1, BATTLE: 2 });
  * controller's tuning; Auto-battle's is the server's). Everything that names or stores a mode reads it: the HUD
  * buttons and the badge (label), the stored file (key) and dropBattle (perSession). Both modes run, and both buttons
  * show, in either control scheme (mouse or joystick).
- *   label         what the player reads: the button, the badge ('' for OFF)
+ *   labelId       the string id of what the player reads: the button, the badge ('' for OFF; read it with labelOf)
  *   key           the value stored - only for a mode that is stored (not perSession)
  *   perSession    dropped on entering or leaving the world (dropBattle); it is never stored: written as OFF and
  *                 never comes back switched on by itself
  */
 export const MODES = Object.freeze({
-    [AutoMode.OFF]: Object.freeze({ label: '', key: 'off', perSession: false }),
-    [AutoMode.ATTACK]: Object.freeze({ label: 'Auto-attack', key: 'attack', perSession: false }),
-    [AutoMode.BATTLE]: Object.freeze({ label: 'Auto-battle', key: null, perSession: true }),
+    [AutoMode.OFF]: Object.freeze({ labelId: '', key: 'off', perSession: false }),
+    [AutoMode.ATTACK]: Object.freeze({ labelId: tid('mode.attack'), key: 'attack', perSession: false }),
+    [AutoMode.BATTLE]: Object.freeze({ labelId: tid('mode.battle'), key: null, perSession: true }),
 });
 
 export const SCHEME_MOUSE = 'mouse';
@@ -24,7 +25,8 @@ export const SCHEME_JOYSTICK = 'joystick';
 
 /** The player-facing name of a mode ("Auto-attack", "Auto-battle"; '' for OFF and anything unknown). */
 export function labelOf(mode) {
-    return MODES[mode]?.label ?? '';
+    const id = MODES[mode]?.labelId ?? '';
+    return id === '' ? '' : t(id);
 }
 
 /** The mode that is written to storage for `mode`: itself, unless it is per-session (then OFF). */

@@ -1,0 +1,5 @@
+{
+  "welcome": "<b>Interlude T Online</b>: your pocket MMORPG right in Telegram. Quests, hunting, crafting, 15 levels, and auto-battle fights for your hero while you are away.\n\nA new hero needs a name, as in this window. You can start two ways:\n• “Play”: the game opens, and you type the name yourself.\n• “Create one for me”: a hero appears on its own and auto-battle sends it hunting in the fields. You pick the name on the next step: made from your Telegram name, a random one, or your own.\n\n<i>Closed test: the game is still growing, so bugs are possible. Quest and NPC texts are in Russian for now.</i>",
+  "welcomePlayOnly": "<b>Interlude T Online</b>: your pocket MMORPG right in Telegram. Quests, hunting, crafting, 15 levels, and auto-battle fights for your hero while you are away.\n\nTap “Play”: the game opens right in Telegram. If you have no hero yet, you name a new one in a window like the one in the picture, and you are off.\n\n<i>Closed test: the game is still growing, so bugs are possible. Quest and NPC texts are in Russian for now.</i>",
+  "playButton": "Play"
+}

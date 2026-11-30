@@ -1,0 +1,7 @@
+id,ru,en,de,note
+demo.hello,Привет {name},Hello {name},Hallo {name},A greeting. {name} = the player.
+demo.only_en,,English only,,Not translated anywhere yet.
+demo.items.one,{count} штука,{count} thing,{count} Ding,Plural family: how many things.
+demo.items.few,{count} штуки,,,Russian only.
+demo.items.many,{count} штук,,,Russian only.
+demo.items.other,{count} штуки,{count} things,{count} Dinge,

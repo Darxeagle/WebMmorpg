@@ -8,7 +8,7 @@ import { buildCalls, botfatherSheet } from '../apply.mjs';
 import { parseCommand, respond, runBot } from '../bot.mjs';
 import { DEFAULT_TEXTS_PATH, loadBotToken, repoRoot } from '../config.mjs';
 import { createApi, TelegramError } from '../telegram.mjs';
-import { loadTexts, validateTexts } from '../texts.mjs';
+import { LIMITS, loadTexts, validateTexts } from '../texts.mjs';
 import { privateMessage, startFakeTelegram } from './fakeTelegram.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -31,6 +31,35 @@ test('validateTexts catches limit breaks', () => {
   const text = validateTexts(bad).errors.join('\n');
   for (const needle of ['name: 65', 'unclosed <b>', 'menuButtonText: 17', 'Lineage', 'commands[0].command', 'commands[0].description', 'not answered by bot.mjs', 'shortName']) assert.match(text, new RegExp(needle.replace(/[[\]().]/g, '\\$&')));
   assert.deepEqual(validateTexts(texts).errors, []);
+});
+
+test('validateTexts: welcomePlayOnly is optional; present, it has the limit and the HTML rules of welcome', () => {
+  assert.deepEqual(validateTexts(texts).errors, [], 'absent is fine');
+  assert.deepEqual(validateTexts({ ...texts, welcomePlayOnly: '<b>Just play</b>' }).errors, []);
+  assert.equal(validateTexts({ ...texts, welcomePlayOnly: '<b>Just play</b>' }).counts.welcomePlayOnly, `16/${LIMITS.welcome}`);
+  const errors = (value) => validateTexts({ ...texts, welcomePlayOnly: value }).errors.join('\n');
+  assert.match(errors('x'.repeat(LIMITS.welcome + 1)), /welcomePlayOnly: 1001 characters, limit 1000/);
+  assert.equal(errors('x'.repeat(LIMITS.welcome)), '', 'exactly the limit is accepted');
+  assert.match(errors('<b>open'), /welcomePlayOnly: unclosed <b>/);
+  assert.match(errors('a & b'), /welcomePlayOnly: a bare "&"/);
+  assert.match(errors(''), /welcomePlayOnly: empty/);
+  assert.match(errors(7), /welcomePlayOnly: missing or not a string/);
+  assert.match(errors('Lineage clone'), /welcomePlayOnly: contains "Lineage"/);
+});
+
+test('respond: /start text follows the keyboard: welcome with the create button, welcomePlayOnly (when present and not blank) without it', () => {
+  const pack = { ...texts, welcomePlayOnly: '<i>Only play</i>' };
+  const ctx = { texts: pack, url: URL_, botUsername: 'b' };
+  const withCreate = respond(privateMessage(1, '/start'), { ...ctx, createLabel: 'Create' });
+  assert.equal(withCreate.params.text, pack.welcome);
+  assert.deepEqual(withCreate.params.reply_markup.inline_keyboard[1], [{ text: 'Create', callback_data: 'create' }]);
+  const playOnly = respond(privateMessage(2, '/start'), ctx);
+  assert.equal(playOnly.params.text, pack.welcomePlayOnly);
+  assert.equal(playOnly.params.reply_markup.inline_keyboard.length, 1);
+  for (const blank of [undefined, '', '  ', 5]) assert.equal(respond(privateMessage(3, '/start'), { ...ctx, texts: { ...texts, welcomePlayOnly: blank } }).params.text, texts.welcome, `welcomePlayOnly ${JSON.stringify(blank)}`);
+  // /play and /help are not touched
+  assert.equal(respond(privateMessage(4, '/help'), ctx).params.text, texts.help);
+  assert.equal(respond(privateMessage(5, '/play'), ctx).params.text, 'Open it');
 });
 
 test('parseCommand', () => {

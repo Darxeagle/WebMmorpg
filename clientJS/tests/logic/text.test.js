@@ -112,7 +112,7 @@ describe('questObjectiveText', () => {
 
     it('reward line', () => {
         expect(rewardLine({ rewardExp: 50, rewardGold: 20, rewardItemName: 'Wolf Pelt', rewardItemCount: 3 }))
-            .toBe('Reward: 50 exp, 20 gold, Wolf Pelt x3');
+            .toBe('Reward: 50 XP, 20 gold, Wolf Pelt x3');
         expect(rewardLine({ rewardGold: 5 })).toBe('Reward: 5 gold');
         expect(rewardLine({ rewardItemName: 'Pelt' })).toBe('Reward: Pelt x1');
         expect(rewardLine({})).toBe('');

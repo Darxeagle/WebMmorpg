@@ -1,0 +1,74 @@
+{
+  "about": "Russian name-entry window of the real client (clientJS characterSelect.js, ?lang=ru), phone portrait 390x844 at 3x, cropped to the card only (1068x696: the card plus a 24 px margin, the margin and the four corners outside the rounded border are the one flat card colour #161411, no lobby behind it). template.png = empty field, focused (gold) border; the gif = the same with a blinking caret. All numbers are template pixels. Draw the name left aligned at text.x / text.baselineY, then the caret.",
+  "lang": "ru",
+  "visibleTexts": {
+    "title": "Новый герой",
+    "label": "Имя",
+    "placeholder": "3-16: латиница, цифры, _ (erased in the template)",
+    "cancel": "Отмена",
+    "create": "Создать"
+  },
+  "image": {
+    "width": 1068,
+    "height": 696,
+    "scale": 3,
+    "cropFromScreenshot": {
+      "x": 51,
+      "y": 918
+    },
+    "template": "template.png",
+    "gif": "../../start.ru.gif",
+    "background": "#161411",
+    "card": {
+      "x": 24,
+      "y": 24,
+      "width": 1020,
+      "height": 648,
+      "radius": 18
+    }
+  },
+  "field": {
+    "x": 93,
+    "y": 265,
+    "width": 882,
+    "height": 120,
+    "radius": 9,
+    "borderWidth": 3,
+    "borderColor": "#d4b96a",
+    "fill": "#17140f",
+    "textArea": {
+      "x": 126,
+      "y": 292,
+      "width": 816,
+      "height": 66
+    }
+  },
+  "fontInfo": {
+    "family": "Noto Sans Regular (static: wght 400, wdth 100; subset Basic Latin + Latin-1 + dashes and quotes; GPOS kerning kept)",
+    "licence": "SIL Open Font License 1.1, copyright 2022 The Noto Project Authors, text in ../OFL.txt next to the font; no Reserved Font Name",
+    "why": "the client's font stack is Trebuchet MS, Segoe UI, system-ui, Roboto, Noto Sans; Noto Sans is the open stack member closest to Trebuchet: at 48 px cap height equals (34 px) and widths of the same words are within about 3 percent",
+    "names": "the server's name rule is ^[A-Za-z0-9_]{3,16}$, so ASCII is all a name needs; the Russian words are in the template picture, not drawn from the font"
+  },
+  "text": {
+    "font": "../NotoSans-Regular.ttf",
+    "sizePx": 48,
+    "color": "#e8e2d0",
+    "align": "left",
+    "x": 126,
+    "baselineY": 342,
+    "maxWidth": 810,
+    "minSizePx": 32,
+    "shrink": "measure the advance width of the whole name (kerning on) at sizePx; while it is wider than maxWidth reduce the size by 1 px (never below minSizePx) and measure again; the baseline stays",
+    "maxChars": 16,
+    "charset": "A-Za-z0-9_"
+  },
+  "caret": {
+    "color": "#e8e2d0",
+    "width": 3,
+    "height": 56,
+    "aboveBaseline": 45,
+    "gap": 3,
+    "rule": "rectangle, no antialiasing: left x = text.x + advance width of the drawn name + gap (empty name: text.x), top y = text.baselineY - aboveBaseline",
+    "gifFrameMs": 500
+  }
+}

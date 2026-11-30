@@ -420,7 +420,8 @@ public class EngagementContractTests
             Assert.Equal(fixtureOrder, message.EnumerateObject().Select(p => p.Name));
         }
 
-        // For the kinds the fixture shows: the same slot names and value types, the same buttons.
+        // For the kinds the fixture shows: the same slot names and value types, the same buttons. The server no longer offers "mute"; the bot still tolerates it in a list,
+        // so a fixture that keeps showing it is not a disagreement.
         foreach (var shown in fixture.GetProperty("messages").EnumerateArray())
         {
             var kind = shown.GetProperty("kind").GetString()!;
@@ -428,7 +429,7 @@ public class EngagementContractTests
             Assert.Equal(EngagementTestKit.Keys(shown.GetProperty("slots")), EngagementTestKit.Keys(message.GetProperty("slots")));
             foreach (var slot in shown.GetProperty("slots").EnumerateObject())
                 Assert.Equal(slot.Value.ValueKind, message.GetProperty("slots").GetProperty(slot.Name).ValueKind);
-            Assert.Equal(shown.GetProperty("buttons").EnumerateArray().Select(b => b.GetString()), message.GetProperty("buttons").EnumerateArray().Select(b => b.GetString()));
+            Assert.Equal(shown.GetProperty("buttons").EnumerateArray().Select(b => b.GetString()).Where(b => b != "mute"), message.GetProperty("buttons").EnumerateArray().Select(b => b.GetString()));
             Assert.Equal(shown.GetProperty("variant").ValueKind, message.GetProperty("variant").ValueKind);
         }
 
@@ -441,7 +442,9 @@ public class EngagementContractTests
         Assert.Equal(JsonValueKind.String, found.GetProperty("hero").ValueKind);
         Assert.Equal(JsonValueKind.Number, found.GetProperty("kills").ValueKind);
         Assert.Equal(JsonValueKind.Number, found.GetProperty("level").ValueKind);
-        Assert.Equal(new[] { "enter", "mute" }, served["found"].GetProperty("buttons").EnumerateArray().Select(b => b.GetString()));
+        // Buttons: "create" only for a nudge, "enter" always, "mute" never (the mute endpoint stays for the buttons of old messages).
+        foreach (var (kind, message) in served)
+            Assert.Equal(kind == "nudge" ? new[] { "create", "enter" } : new[] { "enter" }, message.GetProperty("buttons").EnumerateArray().Select(b => b.GetString()));
         Assert.All(served.Values, m => Assert.Contains(m.GetProperty("group").GetString(), new[] { "texts", "liveTexts", "idleTexts" }));
     }
 }

@@ -6,6 +6,8 @@
 //   button.setSquare(bool): a fixed tapSize square (a portrait HUD icon button: the glyph's width does not change the box)
 //   button.setText(str)  button.setEnabled(bool)  button.setLit(bool)  button.setOnTap(fn)  button.setKind(kind)
 // Size: omit w / h to fit the label (padding 14 x 6 like the DOM .btn, never below the 40 CSS px tap target); give them for a fixed box.
+// A fixed box (a given w, a square, a slot) never lets its label run out of it: the label shrinks (down to FIT_MIN UI px), then ends in an ellipsis
+// (render/label.js `fitMin`); a language with longer words only makes the text smaller, it never spills over the border.
 // `minW` / `minH` (UI px) raise the floor of an auto-sized button (a square icon button: minW = tapSize(), set again in onRescale by the owner).
 // setMinSize(w, h) changes the floors later.
 // Tap: fires `onTap(e)` ONCE per pointer, on release, when the pointer stayed within the slop and lifts inside the button (or its hit padding).
@@ -20,6 +22,9 @@ import { ctx } from '../core/context.js';
 
 const PAD_X = 14;
 const PAD_Y = 6;
+const FIT_PAD = 6; // UI px kept free on each side of a label inside a box of a given width
+const FIT_PAD_SQUARE = 3; // the same in a square icon button (its box is only tapSize wide)
+const FIT_MIN = 8; // the smallest a label shrinks to inside a fixed box, UI px
 const BASE_STYLE = { normal: 'btn', primary: 'btnPrimary', danger: 'btnDanger' };
 const PILL_STYLE = { normal: 'pill', hover: 'pillHover', pressed: 'pillPressed', lit: 'pillLit' };
 const TEXT_COLOR = { normal: palette.textHud, primary: palette.textHud, danger: palette.dangerText };
@@ -108,10 +113,10 @@ export class Button extends Widget {
         this._slot = on;
         if (on) {
             this.label.setStyle({ size: 10, align: 'center', lineHeight: 1.05 });
-            this.label.setMaxWidth(slotSize() - 4, 2);
+            this._fitLabelTo(slotSize() - 4, 2);
         } else {
             this.label.setStyle({ size: metrics.fsLg, align: 'left', lineHeight: 1.2 });
-            this.label.setMaxWidth(0, 0);
+            this._fitLabelTo(0, 0);
         }
         this._refresh();
         this.invalidate();
@@ -146,13 +151,25 @@ export class Button extends Widget {
 
     // ---- layout -------------------------------------------------------------------------------------------------------------------------
 
+    /** `room` UI px wide (0 = the box follows the label: nothing to fit) and at most `lines` lines: the label shrinks to fit it. */
+    _fitLabelTo(room, lines) {
+        if (room > 0) {
+            this.label.setMaxWidth(room, lines);
+            this.label.setFit(FIT_MIN);
+        } else {
+            this.label.setFit(0);
+            this.label.setMaxWidth(0, 0);
+        }
+    }
+
     _measureNow() {
         const box = this._slot ? slotSize() : this._square ? tapSize() : 0;
         if (box > 0) {
-            if (this._slot) this.label.setMaxWidth(box - 4, 2);
+            this._fitLabelTo(this._slot ? box - 4 : box - FIT_PAD_SQUARE * 2, this._slot ? 2 : 1);
             if (box !== this.w || box !== this.h) { this.w = box; this.h = box; this.onResize(); }
             return;
         }
+        this._fitLabelTo(this._autoW ? 0 : this.w - FIT_PAD * 2, 1);
         const w = this._autoW ? Math.max(this._minW, this.label.w + PAD_X * 2) : this.w;
         const h = this._autoH ? Math.max(tapSize(), this._minH, this.label.h + PAD_Y * 2) : this.h;
         if (w !== this.w || h !== this.h) { this.w = w; this.h = h; this.onResize(); }

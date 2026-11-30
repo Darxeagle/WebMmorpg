@@ -1,4 +1,5 @@
 import * as read from '../model/read.js';
+import { t } from '../i18n/index.js';
 
 /**
  * Auto quests: quests with no giver that the game itself offers the hero when a condition holds (`AutoQuestOffers`, model/questModel.js `autoOffers`).
@@ -6,7 +7,7 @@ import * as read from '../model/read.js';
  */
 
 /** The line above the quest name on the tracker row, and the title of the quest window opened from it (the window of an NPC offer is titled with the NPC). */
-export const AUTO_QUEST_KICKER = 'Новое задание';
+export const autoQuestKicker = () => t('quest.auto_kicker');
 
 /** One row of the tracker per offered quest, in the server's order: { questId, name }. A repeated id keeps its first entry. */
 export function autoQuestRows(offers) {

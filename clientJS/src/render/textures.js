@@ -6,7 +6,7 @@ import { ShelfPacker } from './atlasPacker.js';
 import { TileCache } from '../bake/tileCache.js';
 import { makeCanvas } from '../core/canvas.js';
 import { rgbToCss } from '../core/color.js';
-import { wrapText } from './textWrap.js';
+import { wrapText, fitSize } from './textWrap.js';
 
 export const ATLAS_PAGE_PX = 1024;
 const MAX_PAGES = 4;
@@ -303,22 +303,24 @@ export class TextureRegistry {
      * `style` should be a shared (interned) object: { size (UI px), color, bold, stroke (rgb | undefined), lineHeight (default 1.2), align
      * ('left' | 'center' | 'right', for multi-line text) }.
      * `maxWidth` (UI px, 0 = unlimited) wraps at spaces, `maxLines` (0 = unlimited) caps the lines with an ellipsis. Emoji work.
+     * `fitMin` (UI px, 0 = off; needs a maxWidth): the text must fit the box with every word whole, so the font shrinks from `style.size`
+     * down to `fitMin` (the record's `size` is the one used); only when even that is too big the over-wide word is cut with an ellipsis.
      * The record: { texture, w, h (the whole texture in UI px, incl. padding), padX, padY (UI px between the texture edge and the text box),
      * tw, th (the text box in UI px), lines, refs, dead }. The texture is rasterised at size x uiScale x resolution and carries
      * source.resolution = resolution x uiScale, so w / h are in UI px for a sprite inside the gui container (scaled by uiScale).
      */
-    acquireText(text, style, uiScale, resolution, maxWidth = 0, maxLines = 0) {
+    acquireText(text, style, uiScale, resolution, maxWidth = 0, maxLines = 0, fitMin = 0) {
         const st = style || DEFAULT_PLATE_STYLE;
         const q = Math.max(0.05, Math.round(uiScale * 20) / 20);
         const owner = this._ownerFor(st, q, resolution);
-        const key = `${maxWidth}|${maxLines}|${text}`;
+        const key = fitMin > 0 ? `${maxWidth}|${maxLines}|${fitMin}|${text}` : `${maxWidth}|${maxLines}|${text}`;
         let rec = owner.map.get(key);
         if (rec) {
             this._text.get(rec);
             this.stats.textHits++;
         } else {
             this.stats.textMisses++;
-            rec = this._rasterise(String(text), st, q, resolution, maxWidth, maxLines);
+            rec = this._rasterise(String(text), st, q, resolution, maxWidth, maxLines, fitMin);
             rec.key = key;
             rec.owner = owner;
             owner.map.set(key, rec);
@@ -335,14 +337,21 @@ export class TextureRegistry {
         if (--rec.refs === 0) this._pinned.delete(rec);
     }
 
-    _rasterise(text, st, q, resolution, maxWidth, maxLines) {
-        const sizeUi = st.size ?? 12;
-        const px = Math.max(6, Math.round(sizeUi * q * resolution));
-        const font = `${st.bold ? 'bold ' : ''}${px}px ${st.font || GUI_FONT}`;
+    _rasterise(text, st, q, resolution, maxWidth, maxLines, fitMin = 0) {
+        let sizeUi = st.size ?? 12;
+        const pxOf = (s) => Math.max(6, Math.round(s * q * resolution));
+        const fontOf = (s) => `${st.bold ? 'bold ' : ''}${pxOf(s)}px ${st.font || GUI_FONT}`;
         const m = makeCanvas(1, 1).getContext('2d');
-        m.font = font;
         const measure = (s) => m.measureText(s).width;
-        const lines = wrapText(text, maxWidth * q * resolution, maxLines, measure);
+        const boxPx = maxWidth * q * resolution;
+        // `fitMin` > 0: the text must fit the box with whole words, so the font shrinks (down to fitMin UI px) before anything is cut.
+        if (fitMin > 0 && boxPx > 0) {
+            sizeUi = fitSize(text, boxPx, maxLines, sizeUi, fitMin, (s) => { m.font = fontOf(s); return measure; });
+        }
+        const px = pxOf(sizeUi);
+        const font = fontOf(sizeUi);
+        m.font = font;
+        const lines = wrapText(text, boxPx, maxLines, measure, !(fitMin > 0));
         let widest = 0;
         for (const l of lines) widest = Math.max(widest, measure(l));
         const strokeW = st.stroke === undefined ? 0 : Math.max(2, px * 0.22);
@@ -372,7 +381,7 @@ export class TextureRegistry {
             if (strokeW > 0) ctx.strokeText(lines[i], x, y);
             ctx.fillText(lines[i], x, y);
         }
-        return { text, texture, w: cw / r, h: ch / r, padX: pad / r, padY: pad / r, tw: tw / r, th: th / r, lines: lines.length, refs: 0, dead: false, bytes: cw * ch * 4 };
+        return { text, texture, w: cw / r, h: ch / r, padX: pad / r, padY: pad / r, tw: tw / r, th: th / r, lines: lines.length, size: sizeUi, refs: 0, dead: false, bytes: cw * ch * 4 };
     }
 
     /** Evicts the oldest text textures beyond the byte cap (never the pinned ones). Call once per frame AFTER drawing. */

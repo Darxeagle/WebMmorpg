@@ -1,13 +1,14 @@
 // The text pack (shared/bot/texts.json, written by the Game Designer) and the offline check of every Telegram limit.
 // Nothing here talks to Telegram.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { LOCAL_TEXT_KEYS } from './language.mjs';
 
 /** Telegram's documented limits, plus the project's own rules (marked "own"). */
 export const LIMITS = {
   name: 64,
   shortDescription: 120,
   description: 512,
-  welcome: 1000, // own: keep the welcome short (the Bot API allows 4096)
+  welcome: 1000, // own: the welcome (and the optional welcomePlayOnly) is the caption of the /start animation, which Telegram caps at 1024 characters (a text message would allow 4096)
   help: 4096,
   playButton: 64, // own
   commandsMax: 100,
@@ -25,6 +26,19 @@ const HTML_TAGS = new Set(['b', 'strong', 'i', 'em', 'u', 'ins', 's', 'strike', 
 
 export function loadTexts(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
+}
+
+/**
+ * The overlay of the texts pack for one language (`texts.en.json` next to `texts.json`: only the keys of the flow, see language.mjs), or null when there is no such file.
+ * Throws, naming the file, when it is not JSON.
+ */
+export function loadTextsOverlay(path) {
+  if (!existsSync(path)) return null;
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch (e) {
+    throw new Error(`${path}: ${e.message}`);
+  }
 }
 
 /** String.length counts UTF-16 units: the strict reading of Telegram's limits. */
@@ -66,6 +80,9 @@ export function validateTexts(t) {
   str(t.shortDescription, 'shortDescription', LIMITS.shortDescription);
   str(t.description, 'description', LIMITS.description);
   if (str(t.welcome, 'welcome', LIMITS.welcome)) checkHtml(t.welcome, 'welcome', errors);
+  // Optional: the caption of the /start animation for the Play-only keyboard (the server did not offer "create for me"); absent means `welcome` is used there too.
+  // Present, it follows the same limit and HTML rules as `welcome`.
+  if (t.welcomePlayOnly !== undefined && str(t.welcomePlayOnly, 'welcomePlayOnly', LIMITS.welcome)) checkHtml(t.welcomePlayOnly, 'welcomePlayOnly', errors);
   str(t.playButton, 'playButton', LIMITS.playButton);
   if (str(t.help, 'help', LIMITS.help)) checkHtml(t.help, 'help', errors);
   str(t.menuButtonText, 'menuButtonText', LIMITS.menuButtonText);
@@ -94,9 +111,44 @@ export function validateTexts(t) {
   if (typeof app.shortName !== 'string' || !/^[a-z0-9_]{3,30}$/.test(app.shortName)) errors.push('miniApp.shortName: 3-30 latin lowercase letters, digits, underscores');
 
   // Brief: the public texts must not use the word Lineage or any of its marks.
-  const public_ = { name: t.name, shortDescription: t.shortDescription, description: t.description, welcome: t.welcome, help: t.help, pitch: t.pitch, 'miniApp.title': app.title, 'miniApp.description': app.description };
+  const public_ = { name: t.name, shortDescription: t.shortDescription, description: t.description, welcome: t.welcome, welcomePlayOnly: t.welcomePlayOnly, help: t.help, pitch: t.pitch, 'miniApp.title': app.title, 'miniApp.description': app.description };
   for (const [key, value] of Object.entries(public_)) {
     if (typeof value === 'string' && /lineage/i.test(value)) errors.push(`${key}: contains "Lineage" (third-party trademark, see the brief)`);
+  }
+  return { errors, warnings, counts };
+}
+
+/**
+ * Checks an overlay of the texts pack (`texts.<lang>.json`) against the Russian pack `base`: it is a PARTIAL copy of the structure, so a missing key is only a warning
+ * (the Russian text is used), but a key the Russian pack does not have is an error, and a key that is there must obey the Russian key's limit and HTML rules. Only the
+ * keys of the flow (LOCAL_TEXT_KEYS) are read by the bot; any other key is a warning ("not used").
+ * @returns {{errors: string[], warnings: string[], counts: Record<string, string>}}
+ */
+export function validateTextsOverlay(overlay, base, lang = 'en') {
+  const errors = [];
+  const warnings = [];
+  const counts = {};
+  const file = `texts.${lang}.json`;
+  if (overlay === null || typeof overlay !== 'object' || Array.isArray(overlay)) return { errors: [`${file}: not an object`], warnings, counts };
+  for (const key of Object.keys(overlay)) {
+    if (LOCAL_TEXT_KEYS.includes(key)) continue;
+    if (base && Object.hasOwn(base, key)) warnings.push(`${file}: "${key}" is not used (only ${LOCAL_TEXT_KEYS.join(', ')} are localized)`);
+    else errors.push(`${file}: "${key}" is not a key of texts.json`);
+  }
+  for (const key of LOCAL_TEXT_KEYS) {
+    const value = overlay[key];
+    const label = `${lang}.${key}`;
+    if (value === undefined) {
+      if (key !== 'welcomePlayOnly') warnings.push(`${file}: "${key}" is missing: the Russian text is used`);
+      continue;
+    }
+    if (typeof value !== 'string') { errors.push(`${label}: not a string`); continue; }
+    if (value.trim() === '') { errors.push(`${label}: empty`); continue; }
+    const max = key === 'playButton' ? LIMITS.playButton : LIMITS.welcome;
+    counts[label] = `${len(value)}/${max}`;
+    if (len(value) > max) errors.push(`${label}: ${len(value)} characters, limit ${max}`);
+    if (key !== 'playButton') checkHtml(value, label, errors);
+    if (/lineage/i.test(value)) errors.push(`${label}: contains "Lineage" (third-party trademark, see the brief)`);
   }
   return { errors, warnings, counts };
 }

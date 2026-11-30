@@ -5,7 +5,7 @@ import { GameState } from '../../src/model/gameState.js';
 import { createHudProxy } from '../../src/app/hudProxy.js';
 import { useDocument } from '../../src/ui/dom.js';
 import { makeFakeDocument, FakeNode, find, byClass } from '../ui/fakeDom.js';
-import { OFFLINE_TEXT, SESSION_REPLACED_TEXT, RECONNECT_FAILED_TEXT, WORLD_MISSING_TEXT } from '../../src/app/appFlow.js';
+import { offlineText, sessionReplacedText, reconnectFailedText, worldMissingText } from '../../src/app/appFlow.js';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
@@ -101,7 +101,7 @@ describe('App start-up', () => {
         const { app } = setup({ session });
         await app.start();
         expect(app.mode).toBe('login');
-        expect(errorText(app)).toBe(OFFLINE_TEXT);
+        expect(errorText(app)).toBe(offlineText());
         expect(session.calls).not.toContain('auth.logout');
     });
 
@@ -216,7 +216,7 @@ describe('App in game', () => {
         await flush();
         await flush();
         expect(app.mode).toBe('game');
-        expect(app.notice.textContent).toBe(WORLD_MISSING_TEXT);
+        expect(app.notice.textContent).toBe(worldMissingText());
         expect(visible(app.notice)).toBe(true);
     });
 
@@ -255,7 +255,7 @@ describe('App in game', () => {
         await flush();
         session.emit('sessionReplaced', '');
         expect(app.mode).toBe('login');
-        expect(errorText(app)).toBe(SESSION_REPLACED_TEXT);
+        expect(errorText(app)).toBe(sessionReplacedText());
         expect(session.calls).toContain('closeConnection');
 
         app.characters.events.emit('logout');
@@ -329,7 +329,7 @@ describe('App reconnect and claim', () => {
         await flush();
         expect(app.banner.isShown()).toBe(false);
         expect(app.mode).toBe('login');
-        expect(errorText(app)).toBe(RECONNECT_FAILED_TEXT);
+        expect(errorText(app)).toBe(reconnectFailedText());
         expect(session.calls).toContain('auth.logout');
     });
 

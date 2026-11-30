@@ -138,7 +138,7 @@ export function createWindowManager({ gui }) {
                 panel.remove(c);
                 scrap(c);
             }
-            titleLabel = new Label({ text: titleText, style: TITLE_STYLE, x: padX, y: 0, w: w - padX - tap - 16, h: headH, valign: 'middle' });
+            titleLabel = new Label({ text: titleText, style: TITLE_STYLE, x: padX, y: 0, w: w - padX - tap - 16, h: headH, valign: 'middle', fitMin: 12 });
             const close = new Button({ text: '✕', w: tap, h: tap, x: w - 6 - tap, y: 4, onTap: () => win.close() });
             const line = new Rect({ x: 1, y: headH, w: w - 2, h: 1, color: palette.borderDim });
             panel.add(titleLabel, close, line);

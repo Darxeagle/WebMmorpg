@@ -4,7 +4,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { createHudGui } from '../../../src/gui/hud/index.js';
 import { BREATHE_MIN } from '../../../src/gui/hud/playerStatus.js';
 import { AutoQuestNote } from '../../../src/gui/hud/autoQuestRows.js';
-import { AUTO_QUEST_KICKER } from '../../../src/logic/autoQuest.js';
+import { autoQuestKicker } from '../../../src/logic/autoQuest.js';
 import { panelStyles } from '../../../src/gui/core/theme.js';
 import { guiScaleFor } from '../../../src/core/uiScale.js';
 import { makeHudEnv } from './hudEnv.js';
@@ -47,7 +47,7 @@ describe('the auto quest rows', () => {
         offer(OFFER);
         const [row] = shown();
         expect(row).toBeInstanceOf(AutoQuestNote);
-        expect(row.kicker.text).toBe(AUTO_QUEST_KICKER);
+        expect(row.kicker.text).toBe(autoQuestKicker());
         expect(row.label.text).toBe('Устал, пойду доложусь');
         expect(row.questId).toBe(90);
         expect(row.parent).toBe(hud.parts.tracker.widget); // pinned: a direct child of the tracker's list

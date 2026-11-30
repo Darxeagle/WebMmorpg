@@ -14,6 +14,7 @@ import { palette, textStyle, metrics } from '../core/theme.js';
 import { ctx } from '../core/context.js';
 import { statusEffectLabel, computeBuffRemaining } from '../../logic/skillUiMath.js';
 import { buildBuffTooltipContent, NO_REAL_EXPIRY_THRESHOLD_MS } from '../../logic/buffTooltipText.js';
+import { t } from '../../i18n/index.js';
 import { createBinds } from './binds.js';
 
 const PAD_X = 6;
@@ -145,7 +146,7 @@ export function createBuffRow({ model = null, catalog, clock, compact = false, m
             c.entry = entry;
             c.statusLabel = label;
             c.setControl(label !== null);
-            c.nameLabel.setText(buff.stacks > 1 ? `${display} x${buff.stacks}` : display);
+            c.nameLabel.setText(buff.stacks > 1 ? t('buff.chip_stacks', { name: display, count: buff.stacks }) : display);
             const rem = computeBuffRemaining(buff.appliedAt, buff.expiresAt, now);
             // A zone buff with a many-hours "duration" is not a countdown: its bar stays empty (the DOM drew scaleX(0)).
             c.live = rem !== null && rem.remainingMs < NO_REAL_EXPIRY_THRESHOLD_MS;

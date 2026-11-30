@@ -2,6 +2,8 @@
 // the real controllers, then startWorld. Query: ?perf=1 &scheme=joystick|mouse &phone=1 &flat=1 &map=<ignored> &server=<http://host:5000>.
 // Console helpers: __demo.session.commands.moveTo(x, y), __demo.world.camera.zoomBySteps(n), __demo.state.
 import { initPerf, perf } from '../src/perf/perf.js';
+import { initLocale } from '../src/i18n/index.js';
+import localeLoaders from '../src/i18n/loaders.js';
 import { Session } from '../src/net/session.js';
 import { GameState } from '../src/model/gameState.js';
 import { createControllers } from '../src/app/controllers/index.js';
@@ -159,6 +161,7 @@ art in flight ${w.art.inFlight}  player set ${w.sets.player ? 'yes' : 'no'}  map
 }
 
 async function main() {
+    await initLocale({ win: window, loaders: localeLoaders, markMissing: true }); // the texts of the gui come from locales/ui.csv; ?lang=xx shows the pseudo-language
     if (q.get('offline') === '1') return offline('?offline=1');
     const session = new Session({ reconnect: false });
     // The same assembly the app uses (state, packet handlers, controllers; the HUD and windows are built but never mounted here).

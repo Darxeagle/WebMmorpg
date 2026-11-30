@@ -3,6 +3,8 @@
 // Controls: tap the slots (they start a 3 s cooldown), "Modal" opens a dialog, "Toast" shows a message, the list scrolls by drag / wheel,
 // the status buttons light up, tapping the world moves the focus (proves pass-through), the number keys 1-8 press slots.
 import { initPerf, perf } from '../src/perf/perf.js';
+import { initLocale } from '../src/i18n/index.js';
+import localeLoaders from '../src/i18n/loaders.js';
 import { Camera } from '../src/world/camera.js';
 import { createViewport } from '../src/ui/viewport.js';
 
@@ -35,6 +37,7 @@ function makeSpriteCanvas(color) {
 }
 
 async function main() {
+    await initLocale({ win: window, loaders: localeLoaders, markMissing: true }); // the texts of the gui come from locales/ui.csv; ?lang=xx shows the pseudo-language
     const { createWorldRenderer, createDrawList, resetDrawList, Marker } = await import('../src/render/index.js');
     const gui = await import('../src/gui/index.js');
     const { createGui, Panel, Label, Icon, Bar, Button, Slot, ScrollView, Flow, Widget, theme } = gui;

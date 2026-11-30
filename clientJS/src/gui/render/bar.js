@@ -13,6 +13,7 @@ import { Rect } from './rect.js';
 import { Label } from './label.js';
 import { palette, texts, textStyle } from '../core/theme.js';
 import { hpColor } from '../../logic/hpTier.js';
+import { t } from '../../i18n/index.js';
 
 /** The value text is centred in the bar (a Label takes its alignment from its style, so `align` has to be in it). */
 const VALUE_STYLE = textStyle({ ...texts.bar, align: 'center' });
@@ -56,7 +57,7 @@ export class Bar extends Widget {
         if (this._key === 'max') return this;
         this._key = 'max';
         this._setRatio(1);
-        if (this.label) this.label.setText('MAX');
+        if (this.label) this.label.setText(t('hud.bar_max'));
         return this;
     }
 

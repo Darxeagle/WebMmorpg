@@ -46,14 +46,14 @@ public class BotInternalController : ControllerBase
         _engagement = engagement;
     }
 
-    /// <summary>The user pressed Start in the bot's chat. Idempotent: <c>firstStart</c> is true only for the call that set the first-start time.</summary>
+    /// <summary>The user pressed Start in the bot's chat. Idempotent: <c>firstStart</c> is true only for the call that set the first-start time. <c>canCreate</c>: the mode lets this id use "create for me".</summary>
     [HttpPost("started")]
     public async Task<IActionResult> Started([FromBody] BotStartedRequest req)
     {
         if (InvalidTelegramId(req.TelegramId) is { } invalid)
             return invalid;
         var result = await _contacts.MarkStartedAsync(req.TelegramId, req.Username, DateTimeOffset.UtcNow);
-        return Ok(new { reachable = result.Reachable, firstStart = result.FirstStart });
+        return Ok(new { reachable = result.Reachable, firstStart = result.FirstStart, canCreate = result.CanCreate });
     }
 
     /// <summary>The user blocked the bot (<c>blocked: true</c>) or unblocked it. Idempotent: an event is logged only when the state changes.</summary>

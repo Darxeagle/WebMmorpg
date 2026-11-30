@@ -11,6 +11,7 @@ import { createBinds } from './binds.js';
 import { FramePanel, HeadRow } from './framePanel.js';
 import { createBuffRow } from './buffRow.js';
 import { BAR_HEIGHT } from './playerStatus.js';
+import { t } from '../../i18n/index.js';
 
 export const TARGET_WIDTH = 190;
 const ICON_SIZE = 20;
@@ -46,7 +47,7 @@ export function createTargetFrame({ state, clock }) {
         }
         panel.visible = true;
         name.setText(entity.name);
-        level.setText(`Lv ${entity.level}`);
+        level.setText(t('hud.target_level', { level: entity.level }));
         infoText = entity.description ? String(entity.description) : '';
         info.visible = infoText !== '';
         hp.setValue(entity.hp, entity.maxHp);

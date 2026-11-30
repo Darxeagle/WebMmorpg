@@ -83,16 +83,16 @@ describe('inventory window', () => {
         expect(t.commands.of('equipItem')).toEqual([[12]]);
     });
 
-    it('an item with use parameters gets an "Использовать" button that sends UseItem with its object id', () => {
+    it('an item with use parameters gets a "Use" button that sends UseItem with its object id', () => {
         const use = { healHp: 50, healPct: 0, cooldownMs: 15000, cooldownGroup: 'potion' };
         t.state.inventory.setAll([{ ...BAG[0], use }, { ...BAG[1], use: null }], {});
         open();
-        expect(buttonWith(win(), 'Использовать')).toBe(null); // nothing selected
+        expect(buttonWith(win(), 'Use')).toBe(null); // nothing selected
         tap(t, cells()[0]);
         expect(buttonWith(win(), 'Equip')).toBe(null);
-        tap(t, buttonWith(win(), 'Использовать'));
+        tap(t, buttonWith(win(), 'Use'));
         expect(t.commands.of('useItem')).toEqual([[11]]);
-        tap(t, buttonWith(win(), 'Использовать')); // the stack stays selected: one more tap, one more request
+        tap(t, buttonWith(win(), 'Use')); // the stack stays selected: one more tap, one more request
         expect(t.commands.of('useItem')).toEqual([[11], [11]]);
     });
 
@@ -100,10 +100,10 @@ describe('inventory window', () => {
         t.state.inventory.setAll([{ ...BAG[0], use: null }, { ...BAG[1], use: { healHp: 1 } }], {});
         open();
         tap(t, cells()[0]);
-        expect(buttonWith(win(), 'Использовать')).toBe(null);
+        expect(buttonWith(win(), 'Use')).toBe(null);
         tap(t, cells()[1]); // gear: Equip wins even if the packet carried use parameters
         expect(buttonWith(win(), 'Equip')).toBeTruthy();
-        expect(buttonWith(win(), 'Использовать')).toBe(null);
+        expect(buttonWith(win(), 'Use')).toBe(null);
     });
 
     it('sends Unequip with the slot name after selecting the worn item', () => {

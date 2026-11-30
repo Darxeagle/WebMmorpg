@@ -276,7 +276,7 @@ describe('hotbar controller, learned skills', () => {
         env.state.hotbar.on('flash_requested', (t) => flashes.push(t));
         hotbar.press(2);
         hotbar.press(4);
-        expect(flashes).toEqual(['Откроется на уровне 3', 'Откроется на уровне 5']);
+        expect(flashes).toEqual(['Unlocks at level 3', 'Unlocks at level 5']);
         expect(env.net.sent).toEqual([]);
     });
 

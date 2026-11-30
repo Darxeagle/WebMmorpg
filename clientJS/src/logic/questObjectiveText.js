@@ -1,32 +1,26 @@
 import { num } from './fmt.js';
 import * as read from '../model/read.js';
+import { t, tn, tid } from '../i18n/index.js';
 
 /**
- * Objective kind -> { verb, any } map for stating a quest's concrete objective target. Track has no entry: its objective is a
+ * Objective kind -> { id, any } map for stating a quest's concrete objective target. Track has no entry: its objective is a
  * signpost group, not one named NPC / item / resource node. Shared by the quest window, the quest log and the HUD tracker so
- * "Kill: Keltir" reads identically everywhere. `any` is what the objective reads when the server names no target ("Sell: any
- * item"); '' means the kind always names its target (no "any" text, the label stays null). Such a quest still HAS an objective
- * (a counter and a progress bar). Port of quest_objective_text.gd.
+ * "Kill: Keltir" reads identically everywhere. `id` is the string id of the whole line ("Kill: {target}"), `any` the id of the line the
+ * objective reads when the server names no target ("Sell: any item"); '' means the kind always names its target (no "any" text, the label
+ * stays null). Such a quest still HAS an objective (a counter and a progress bar). Port of quest_objective_text.gd.
  */
 export const OBJECTIVE_KINDS = Object.freeze({
-    Kill: { verb: 'Kill', any: '' },
-    Gather: { verb: 'Gather', any: '' },
-    Collect: { verb: 'Collect', any: '' },
-    Talk: { verb: 'Talk to', any: '' },
-    Equip: { verb: 'Equip', any: 'any item' },
-    UseSkill: { verb: 'Use', any: 'any skill' },
-    Sell: { verb: 'Sell', any: 'any item' },
-    Buy: { verb: 'Buy', any: 'any item' },
-    Craft: { verb: 'Craft', any: 'any item' },
-    EnterZone: { verb: 'Reach', any: '' },
+    Kill: { id: tid('quest.objective.kill'), any: '' },
+    Gather: { id: tid('quest.objective.gather'), any: '' },
+    Collect: { id: tid('quest.objective.collect'), any: '' },
+    Talk: { id: tid('quest.objective.talk'), any: '' },
+    Equip: { id: tid('quest.objective.equip'), any: tid('quest.objective.equip_any') },
+    UseSkill: { id: tid('quest.objective.use_skill'), any: tid('quest.objective.use_skill_any') },
+    Sell: { id: tid('quest.objective.sell'), any: tid('quest.objective.sell_any') },
+    Buy: { id: tid('quest.objective.buy'), any: tid('quest.objective.buy_any') },
+    Craft: { id: tid('quest.objective.craft'), any: tid('quest.objective.craft_any') },
+    EnterZone: { id: tid('quest.objective.enter_zone'), any: '' },
 });
-
-/**
- * A repeatable quest (a bounty from a board NPC, `repeatable` on the QuestLog / NpcDialogue entries) wears this tag in the log, the
- * dialogue window and the tracker; once handed in it reads REPEATABLE_DONE_TODAY in the log (and is not in the tracker).
- */
-export const REPEATABLE_TAG = 'Повторяемое';
-export const REPEATABLE_DONE_TODAY = 'Выполнено сегодня';
 
 /**
  * A quest may have NO objective (objectiveKind "None": "go and hand this to X"; progress / target are 0 / 0 and unreliable,
@@ -50,9 +44,9 @@ export function objectiveTargetLabel(q) {
     const kind = read.text(q, 'objectiveKind');
     const entry = Object.hasOwn(OBJECTIVE_KINDS, kind) ? OBJECTIVE_KINDS[kind] : null;
     if (q.objectiveTargetName == null || String(q.objectiveTargetName) === '') {
-        return entry !== null && entry.any !== '' ? `${entry.verb}: ${entry.any}` : null;
+        return entry !== null && entry.any !== '' ? t(entry.any) : null;
     }
-    return `${entry !== null ? entry.verb : 'Target'}: ${q.objectiveTargetName}`;
+    return t(entry !== null ? entry.id : tid('quest.objective.unknown_kind'), { target: q.objectiveTargetName });
 }
 
 /**
@@ -67,19 +61,19 @@ export function trackerText(q) {
 }
 
 /**
- * "Reward: 50 exp, 20 gold, Wolf Pelt x3, Навык: Heroic Strike", or "" when the quest has no reward set (0 = unused). The skill part
+ * "Reward: 50 exp, 20 gold, Wolf Pelt x3, Skill: Heroic Strike", or "" when the quest has no reward set (0 = unused). The skill part
  * reads `rewardSkillName` (the name of the skill the turn-in teaches; absent or null on a quest that teaches none).
  */
 export function rewardLine(q) {
     const parts = [];
-    if (Number(q.rewardExp ?? 0) > 0) parts.push(`${num(q.rewardExp)} exp`);
-    if (Number(q.rewardGold ?? 0) > 0) parts.push(`${num(q.rewardGold)} gold`);
+    if (Number(q.rewardExp ?? 0) > 0) parts.push(t('quest.reward.exp', { amount: num(q.rewardExp) }));
+    if (Number(q.rewardGold ?? 0) > 0) parts.push(t('quest.reward.gold', { amount: num(q.rewardGold) }));
     if (q.rewardItemName != null && String(q.rewardItemName) !== '') {
-        parts.push(`${q.rewardItemName} x${num(q.rewardItemCount ?? 1)}`);
+        parts.push(t('quest.reward.item', { name: q.rewardItemName, count: num(q.rewardItemCount ?? 1) }));
     }
     const skillName = read.text(q, 'rewardSkillName');
-    if (skillName !== '') parts.push(`Навык: ${skillName}`);
-    return parts.length > 0 ? `Reward: ${parts.join(', ')}` : '';
+    if (skillName !== '') parts.push(t('quest.reward.skill', { name: skillName }));
+    return parts.length > 0 ? t('quest.reward', { parts: parts.join(', ') }) : '';
 }
 
 /**
@@ -88,13 +82,13 @@ export function rewardLine(q) {
  */
 export function reportHint(q, hereNpcName) {
     const turnIn = read.text(q, 'turnInNpcName');
-    return turnIn === '' || turnIn === hereNpcName ? '' : `Report to ${turnIn}`;
+    return turnIn === '' || turnIn === hereNpcName ? '' : t('quest.report_to', { name: turnIn });
 }
 
 /** "Hand in to Weaver Edda" for an OFFERED quest whose finisher is somebody other than the NPC whose window is open; "" otherwise. */
 export function handInHint(q, hereNpcName) {
     const turnIn = read.text(q, 'turnInNpcName');
-    return turnIn === '' || turnIn === hereNpcName ? '' : `Hand in to ${turnIn}`;
+    return turnIn === '' || turnIn === hereNpcName ? '' : t('quest.hand_in_to', { name: turnIn });
 }
 
 /** True for a repeatable quest (a bounty): `repeatable` is additive, so an absent or null flag reads false. */
@@ -104,26 +98,23 @@ export function isRepeatable(q) {
 
 /** The small tag every quest view shows on a repeatable quest, "" otherwise. */
 export function repeatableTag(q) {
-    return isRepeatable(q) ? REPEATABLE_TAG : '';
+    return isRepeatable(q) ? t('quest.repeatable') : '';
 }
 
 /**
  * The state word of a Completed quest in the log: a handed-in repeatable stays in the log as Completed until the board offers it
- * again on a later UTC day, so it reads "Выполнено сегодня"; any other completed quest keeps the generic "completed".
+ * again on a later UTC day, so it reads "Done today"; any other completed quest keeps the generic "completed".
  */
 export function completedStatus(q) {
-    return isRepeatable(q) ? REPEATABLE_DONE_TODAY : 'completed';
+    return isRepeatable(q) ? t('quest.done_today') : t('quest.status.completed');
 }
 
-/** "Выполнено 3 раза" for a completed repeatable quest handed in more than once (`timesCompleted` is additive: absent reads 0), else "". */
+/** "Completed 3 times" for a completed repeatable quest handed in more than once (`timesCompleted` is additive: absent reads 0), else "". */
 export function timesCompletedLine(q) {
     if (!isRepeatable(q) || read.text(q, 'state') !== 'Completed') return '';
     const n = Math.trunc(read.num(q, 'timesCompleted'));
     if (n <= 1) return '';
-    const mod100 = n % 100;
-    const mod10 = n % 10;
-    const word = mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? 'раза' : 'раз';
-    return `Выполнено ${n} ${word}`;
+    return tn('quest.times_completed', n);
 }
 
 /**
@@ -134,8 +125,8 @@ export function timesCompletedLine(q) {
 export function logTurnInHint(q) {
     if (read.text(q, 'state') === 'Completed') return timesCompletedLine(q);
     const turnIn = read.text(q, 'turnInNpcName');
-    if (read.flag(q, 'readyToTurnIn')) return turnIn !== '' ? `Turn in to ${turnIn}` : 'Ready to turn in';
-    return turnIn !== '' ? `Report to ${turnIn}` : '';
+    if (read.flag(q, 'readyToTurnIn')) return turnIn !== '' ? t('quest.turn_in_to', { name: turnIn }) : t('quest.ready_to_turn_in');
+    return turnIn !== '' ? t('quest.report_to', { name: turnIn }) : '';
 }
 
 /** Progress ratio 0..1 for a quest object, or -1 when it has no `target` (a not-yet-accepted offer) or no objective at all. */

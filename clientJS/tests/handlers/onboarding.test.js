@@ -62,14 +62,14 @@ describe('learned skills packets', () => {
 });
 
 describe('use item packets', () => {
-    it('ItemUseRejected flashes the Russian line of its reason; an unknown reason reads as not usable', () => {
+    it('ItemUseRejected flashes the line of its reason; an unknown reason reads as not usable', () => {
         const h = makeHarness();
         const f = flashes(h);
         for (const reason of ['cooldown', 'dead', 'notUsable', 'fullHp', 'weird']) h.send('ItemUseRejected', { objectId: 11, reason });
         h.send('ItemUseRejected');
         expect(f).toEqual([
-            'Рано: зелье ещё не готово', 'Нельзя: вы мертвы', 'Это нельзя использовать', 'Здоровье уже полное',
-            'Это нельзя использовать', 'Это нельзя использовать',
+            'Too early: the potion is not ready yet', 'Cannot: you are dead', 'This cannot be used', 'Health is already full',
+            'This cannot be used', 'This cannot be used',
         ]);
     });
 

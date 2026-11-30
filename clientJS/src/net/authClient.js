@@ -9,6 +9,7 @@
 import { defaultTimers } from './timers.js';
 import { stripNulls } from './wire.js';
 import { either } from '../model/read.js';
+import { t } from '../i18n/index.js';
 
 export const STORAGE_KEY = 'webrpg.auth';
 export const REQUEST_TIMEOUT_MS = 15000;
@@ -68,16 +69,16 @@ export class AuthClient {
     // --- REST ------------------------------------------------------------------------------------------------
 
     register(email, password) {
-        return this._post('/api/auth/register', { email, password, ...this.guestClaimFields() }, 'register failed');
+        return this._post('/api/auth/register', { email, password, ...this.guestClaimFields() }, t('error.register_failed'));
     }
 
     login(email, password) {
-        return this._post('/api/auth/login', { email, password, ...this.guestClaimFields() }, 'login failed');
+        return this._post('/api/auth/login', { email, password, ...this.guestClaimFields() }, t('error.login_failed'));
     }
 
     /** A brand-new anonymous guest session (no body, nothing to claim); saved at once. */
     async guestLogin() {
-        const res = await this._post('/api/auth/guest', null, 'guest login failed');
+        const res = await this._post('/api/auth/guest', null, t('error.guest_login_failed'));
         if (res.ok) this.saveTokens(res.body);
         return res;
     }
@@ -88,7 +89,7 @@ export class AuthClient {
      * Telegram one. The initData itself is never stored.
      */
     async loginTelegram(initData, telegramId = '') {
-        const res = await this._post('/api/auth/telegram', { initData }, 'telegram login failed');
+        const res = await this._post('/api/auth/telegram', { initData }, t('error.telegram_login_failed'));
         if (res.ok) this.saveTokens(res.body, telegramId !== '' ? telegramId : '-');
         return res;
     }
@@ -96,7 +97,7 @@ export class AuthClient {
     /** Best-effort server-side invalidation of the stored session, then forget the tokens locally. */
     async logoutServer() {
         const stored = this.loadTokens();
-        if (stored) await this._post('/api/auth/logout', { sessionId: stored.sessionId }, 'logout failed');
+        if (stored) await this._post('/api/auth/logout', { sessionId: stored.sessionId }, 'logout failed'); // i18n-ok: never shown, the answer of a best-effort logout is ignored
         this.logout();
     }
 
@@ -187,7 +188,7 @@ export class AuthClient {
     // --- transport -------------------------------------------------------------------------------------------------
 
     async _post(path, body, fallbackError) {
-        const unreachable = { ok: false, body: {}, status: 0, error: `could not reach server (${this.apiBase})` };
+        const unreachable = { ok: false, body: {}, status: 0, error: t('error.unreachable', { server: this.apiBase }) };
         const controller = typeof AbortController === 'function' ? new AbortController() : null;
         const timer = this.timers.setTimeout(() => controller && controller.abort(), this.timeoutMs);
         let res;

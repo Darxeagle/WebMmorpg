@@ -10,6 +10,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_ENGAGEMENT_DATA_DIR } from './config.mjs';
+import { LOCAL_BUTTONS, LOCAL_KINDS } from './language.mjs';
 import { checkHtml as checkHtmlSyntax, HANDLED_COMMANDS } from './texts.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -18,15 +19,21 @@ export const DEFAULT_DATA_DIR = DEFAULT_ENGAGEMENT_DATA_DIR;
 export const DEFAULT_LOCATION_DATA = resolve(HERE, '../../shared/maps/dion_world/location-data.json');
 
 /**
- * The four replies of the name choice (DECISIONS N5): the prompt after "create", and the three reasons a name did not make a hero. No slots; each is shown together
- * with the three name buttons, so each ends by inviting the player to tap one of them (below) or to type another name.
+ * The four replies of the name choice (DECISIONS N5): the prompt after "create", and the three reasons a name did not make a hero. No slots; each is the caption of the
+ * name picture (one proposed name in bold under it, two buttons: use it, random), or in the text fallback the prompt with the names as buttons. Either way it must
+ * invite the player to act: choose a proposal or type a name (NAME_ACTION_RE); it need not say where the buttons are.
  */
 export const NAME_KINDS = ['namePrompt', 'nameTaken', 'nameInvalid', 'nameLost'];
+/** A word of choosing or typing: выбери / выбрать / нажми / введи / ввести / напиши / впиши / набери (and their forms). Every text of NAME_KINDS must have one. */
+export const NAME_ACTION_RE = /выбер|выбир|выбра|нажм|введи|ввест|напиш|впиш|набер|набир/iu;
 /** The message kinds of DECISIONS D8 (plus the name choice of round 4), and the button labels. */
 export const KINDS = ['nudge', 'story', 'killed', 'levelUp', 'stopped', 'found', 'banner', 'bannerQuest', 'createDone', 'createExists', 'createFail', ...NAME_KINDS, 'muteDone', 'unmuteDone'];
 /** Kinds only the game client draws (never sent by the server through the bot): the in-canvas strip and its quest-tracker row. They are short texts, one line of a thin bar. */
 export const CANVAS_KINDS = ['banner', 'bannerQuest'];
-export const BUTTONS = ['create', 'enter', 'mute', 'allow', 'openBot'];
+/** The button labels messages.json must carry: `create` (the welcome and the nudge), `enter`, the two buttons of the name step (`useName`, `random`) and the two of the canvas banner. */
+export const BUTTONS = ['create', 'enter', 'useName', 'random', 'allow', 'openBot'];
+/** Labels messages.json may carry and need not: the mute button is gone (the bot skips a `mute` in a due list); a label that is still there is checked like any other. */
+export const OPTIONAL_BUTTONS = ['mute'];
 /** Extra text groups a kind may carry beside `texts` (an additive extension of D8; the bot may ignore them). Each is used only when the server verified its condition at send time. */
 export const EXTRA_GROUPS = { story: ['liveTexts', 'idleTexts'] };
 /** Allowed slot names: facts the engine records or derives (D8). A new slot is a request to the lead, never a unilateral addition. */
@@ -53,8 +60,8 @@ export const LIMITS = {
 };
 /** Latin words a text may contain: the product name and the platform. Game item, monster and place names are English in the game and stay out of the texts. */
 export const LATIN_ALLOWED = ['Interlude', 'T', 'Telegram'];
-/** Fewer variants than this is a warning (the bot rotates variants by player id). */
-export const MIN_VARIANTS = { nudge: 3, story: 3, killed: 2, levelUp: 2, stopped: 2, found: 2, banner: 2, bannerQuest: 1, createDone: 2, createExists: 2, createFail: 1, namePrompt: 2, nameTaken: 2, nameInvalid: 2, nameLost: 2, muteDone: 2, unmuteDone: 2 };
+/** Fewer variants than this is a warning (the bot rotates variants by player id). `namePrompt` is 1: the owner's one sentence is the caption of the name picture. */
+export const MIN_VARIANTS = { nudge: 3, story: 3, killed: 2, levelUp: 2, stopped: 2, found: 2, banner: 2, bannerQuest: 1, createDone: 2, createExists: 2, createFail: 1, namePrompt: 1, nameTaken: 2, nameInvalid: 2, nameLost: 2, muteDone: 2, unmuteDone: 2 };
 /** Substrings no generated hero name may contain (English and transliterated Russian). Kept short and specific: a longer list would reject innocent fantasy names. */
 export const BAD_SUBSTRINGS = [
   'fuck', 'shit', 'cunt', 'dick', 'cock', 'pussy', 'whore', 'slut', 'bitch', 'nigg', 'fagg', 'rape', 'nazi', 'hitler', 'anus', 'penis', 'vagin', 'porn', 'piss', 'turd', 'tits', 'twat', 'wank',
@@ -141,13 +148,24 @@ export function loadJson(path) {
   }
 }
 
-/** Reads the three data files of `dir`. */
+/** The languages that have an overlay of messages.json (`messages.<lang>.json`: a partial copy with the keys of the flow, language.mjs); Russian is messages.json itself. */
+export const OVERLAY_LANGUAGES = ['en'];
+
+/**
+ * Reads the three data files of `dir`, and the overlays of messages.json that exist (`translations.en` = messages.en.json; the key is absent when there is none).
+ * A file that is not JSON throws, naming the file.
+ */
 export function loadEngagementData(dir = DEFAULT_DATA_DIR) {
-  return {
+  const data = {
     messages: loadJson(join(dir, 'messages.json')),
     rules: loadJson(join(dir, 'rules.json')),
     names: loadJson(join(dir, 'names.json')),
   };
+  for (const lang of OVERLAY_LANGUAGES) {
+    const file = join(dir, `messages.${lang}.json`);
+    if (existsSync(file)) (data.translations ??= {})[lang] = loadJson(file);
+  }
+  return data;
 }
 
 /** The `Name` of every NPC in a location-data.json (the LocationSync source). */
@@ -205,11 +223,12 @@ function validateMessages(messages, rules, errors, warnings, counts) {
   const buttons = messages.buttons;
   if (!isObj(buttons)) errors.push('messages.buttons: missing or not an object');
   else {
-    for (const key of Object.keys(buttons)) if (!BUTTONS.includes(key)) errors.push(`messages.buttons.${key}: unknown button`);
+    for (const key of Object.keys(buttons)) if (!BUTTONS.includes(key) && !OPTIONAL_BUTTONS.includes(key)) errors.push(`messages.buttons.${key}: unknown button`);
     const seen = new Set();
-    for (const name of BUTTONS) {
+    for (const name of [...BUTTONS, ...OPTIONAL_BUTTONS]) {
       const label = buttons[name];
       const where = `messages.buttons.${name}`;
+      if (label === undefined && OPTIONAL_BUTTONS.includes(name)) continue;
       if (!PLAIN(label)) { errors.push(`${where}: missing or empty`); continue; }
       const max = name === 'allow' || name === 'openBot' ? LIMITS.canvasButton : LIMITS.button;
       if (label.length > max) errors.push(`${where}: ${label.length} characters, limit ${max}`);
@@ -313,8 +332,13 @@ function validateMessages(messages, rules, errors, warnings, counts) {
     if (PLAIN(buttons.mute)) mention('unmuteDone', `«${buttons.mute}»`, `the button «${buttons.mute}» (messages.buttons.mute)`);
   }
   mention('muteDone', '/notify', 'the /notify command');
-  // the four name replies travel with the three name buttons: each must point at them
-  for (const kind of NAME_KINDS) mention(kind, 'ниже', 'the buttons below ("ниже")', true);
+  // The four name texts are the caption of the name picture (or, in the text fallback, of the prompt with the names as buttons). Whichever it is, the buttons are
+  // right under it, so no text has to point at them ("ниже" is no longer required); what each text must still do is tell the player what to do: choose or type.
+  for (const kind of NAME_KINDS) {
+    messages[kind]?.texts?.forEach?.((t, i) => {
+      if (typeof t === 'string' && !NAME_ACTION_RE.test(t)) errors.push(`messages.${kind}.texts[${i}]: must tell the player what to do: choose ("выбери", "нажми") or type a name ("введи", "напиши")`);
+    });
+  }
   // nameInvalid states the game's name rule: its words, and its two limits as digits that are the ones of SERVER_NAME_RE (the server's CharacterService.IsValidName),
   // so a changed rule fails here instead of misleading the player. names.json's limits are the generator's and play no part in it.
   mention('nameInvalid', 'латин', 'the Latin letters of the name rule');
@@ -486,6 +510,107 @@ function validateNames(names, npcNames, errors, warnings, counts) {
   counts.variantEndings = `${variantEndings.length} endings, longest ${Math.max(0, ...variantEndings.map((e) => e.length))} letters, checked against ${TYPICAL_NAMES.length} typical names`;
 }
 
+// --- the overlays of messages.json --------------------------------------------------------------------------------------------------------
+
+const CYRILLIC_RE = /[\u0400-\u04FF]/;
+
+/**
+ * Checks the overlays of messages.json (`data.translations.<lang>`, the file messages.<lang>.json) against the Russian `data.messages`. An overlay is a PARTIAL copy of
+ * the structure: a kind or a button that is missing is only a warning (the bot uses the Russian one, key by key), but a key that messages.json does not have, a slot list
+ * that differs from the Russian one, a broken text, a label that is not plain, a digit outside the name rule or Cyrillic letters in a text that goes under another
+ * language's picture are errors. Only LOCAL_KINDS and LOCAL_BUTTONS are read by the bot (language.mjs); any other key is a warning ("not used"). The Russian honesty
+ * table (forbidden claims, Latin words, the Russian name-rule words) is Russian regular expressions and does not apply to another language.
+ * @returns {{errors: string[], warnings: string[], counts: Record<string, string>}}
+ */
+export function validateTranslations(data) {
+  const errors = [];
+  const warnings = [];
+  const counts = {};
+  const translations = data?.translations;
+  if (translations === undefined) return { errors, warnings, counts };
+  if (!isObj(translations)) return { errors: ['translations: not an object'], warnings, counts };
+  const base = data.messages;
+  for (const [lang, overlay] of Object.entries(translations)) {
+    const file = `messages.${lang}.json`;
+    if (!isObj(overlay)) { errors.push(`${file}: not an object`); continue; }
+    if (!isObj(base)) continue; // messages.json itself is reported by validateMessages
+    for (const key of Object.keys(overlay)) {
+      if (key === 'buttons' || LOCAL_KINDS.includes(key)) continue;
+      if (KINDS.includes(key)) warnings.push(`${file}: "${key}" is not used (only ${LOCAL_KINDS.join(', ')} and the buttons ${LOCAL_BUTTONS.join(', ')} are localized)`);
+      else errors.push(`${file}: "${key}" is not a key of messages.json`);
+    }
+
+    for (const kind of LOCAL_KINDS) {
+      const entry = overlay[kind];
+      const where = `messages.${lang}.${kind}`;
+      if (entry === undefined) { warnings.push(`${file}: "${kind}" is missing: the Russian texts are used`); continue; }
+      if (!isObj(entry)) { errors.push(`${where}: not an object`); continue; }
+      for (const key of Object.keys(entry)) if (key !== 'slots' && key !== 'texts') errors.push(`${where}.${key}: unknown key (allowed: slots, texts)`);
+      const baseSlots = Array.isArray(base[kind]?.slots) ? base[kind].slots : [];
+      if (entry.slots !== undefined && JSON.stringify(entry.slots) !== JSON.stringify(baseSlots)) errors.push(`${where}.slots: must be the Russian list ${JSON.stringify(baseSlots)}`);
+      if (!Array.isArray(entry.texts) || entry.texts.length === 0) { errors.push(`${where}.texts: missing, not an array or empty`); continue; }
+      const seen = new Set();
+      let longest = 0;
+      entry.texts.forEach((text, i) => {
+        const label = `${where}.texts[${i}]`;
+        if (!PLAIN(text)) { errors.push(`${label}: not a non-empty string`); return; }
+        if (seen.has(text)) errors.push(`${label}: the same text twice`);
+        seen.add(text);
+        for (const s of slotsUsed(text)) if (!baseSlots.includes(s)) errors.push(`${label}: {${s}} is not listed in messages.${kind}.slots`);
+        if (/[{}]/.test(text.replace(SLOT_RE, ''))) errors.push(`${label}: a stray "{" or "}" (a placeholder is {name} with a name of letters)`);
+        checkHtml(text, label, errors);
+        if (EMOJI_RE.test(text)) errors.push(`${label}: emoji`);
+        if (CYRILLIC_RE.test(text)) errors.push(`${label}: Cyrillic letters in a ${lang} text (a picture and its caption are in one language)`);
+        longest = Math.max(longest, text.length);
+        if (text.length > LIMITS.text) errors.push(`${label}: ${text.length} characters, limit ${LIMITS.text}`);
+        if (render(text).length > LIMITS.text) errors.push(`${label}: ${render(text).length} characters with the longest slot values, limit ${LIMITS.text}`);
+        if (kind !== 'nameInvalid' && /\d/.test(text)) errors.push(`${label}: digits are only for the name rule, in nameInvalid`);
+      });
+      if (kind === 'nameInvalid') {
+        // the same rule as the Russian texts: the two limits of the game's name rule as digits, and no other number
+        const limits = [['minimum', String(SERVER_NAME_LIMITS.min)], ['maximum', String(SERVER_NAME_LIMITS.max)]];
+        entry.texts.forEach((text, i) => {
+          if (!PLAIN(text)) return;
+          const label = `${where}.texts[${i}]`;
+          const numbers = [...text.matchAll(/\d+/g)].map((m) => m[0]);
+          for (const [what, value] of limits) if (!numbers.includes(value)) errors.push(`${label}: must state the ${what} length of SERVER_NAME_RE (${value}) as digits`);
+          for (const n of numbers) if (!limits.some(([, value]) => value === n)) errors.push(`${label}: the number ${n} is neither the minimum (${SERVER_NAME_LIMITS.min}) nor the maximum (${SERVER_NAME_LIMITS.max}) length of SERVER_NAME_RE`);
+        });
+      }
+      counts[where] = `${entry.texts.length} text(s), longest ${longest}/${LIMITS.text}`;
+    }
+
+    const labels = overlay.buttons;
+    const whereButtons = `messages.${lang}.buttons`;
+    if (labels === undefined) warnings.push(`${file}: "buttons" is missing: the Russian labels are used`);
+    else if (!isObj(labels)) errors.push(`${whereButtons}: not an object`);
+    else {
+      for (const key of Object.keys(labels)) {
+        if (![...BUTTONS, ...OPTIONAL_BUTTONS].includes(key)) errors.push(`${whereButtons}.${key}: unknown button`);
+        else if (!LOCAL_BUTTONS.includes(key)) warnings.push(`${file}: the button "${key}" is not used (only ${LOCAL_BUTTONS.join(', ')} are localized)`);
+      }
+      const merged = isObj(base.buttons) ? { ...base.buttons } : {};
+      for (const key of LOCAL_BUTTONS) {
+        const label = labels[key];
+        const where = `${whereButtons}.${key}`;
+        if (label === undefined) { warnings.push(`${file}: the button "${key}" is missing: the Russian label is used`); continue; }
+        if (!PLAIN(label)) { errors.push(`${where}: missing or empty`); continue; }
+        if (label.length > LIMITS.button) errors.push(`${where}: ${label.length} characters, limit ${LIMITS.button}`);
+        if (/[<>&]/.test(label)) errors.push(`${where}: a button label is plain text (no "<", ">", "&")`);
+        if (EMOJI_RE.test(label)) errors.push(`${where}: emoji`);
+        if (CYRILLIC_RE.test(label)) errors.push(`${where}: Cyrillic letters in a ${lang} label (a picture and its buttons are in one language)`);
+        merged[key] = label;
+      }
+      for (const key of LOCAL_BUTTONS) {
+        const label = labels[key];
+        if (PLAIN(label) && Object.entries(merged).some(([other, value]) => other !== key && value === label)) errors.push(`${whereButtons}.${key}: label "${label}" is used by another button`);
+      }
+      counts[whereButtons] = `${LOCAL_BUTTONS.filter((k) => PLAIN(labels[k])).length}/${LOCAL_BUTTONS.length} labels`;
+    }
+  }
+  return { errors, warnings, counts };
+}
+
 // --- the whole check ----------------------------------------------------------------------------------------------------------------------
 
 /**
@@ -501,6 +626,10 @@ export function validateEngagementData(data, opts = {}) {
   validateMessages(data.messages, data.rules, errors, warnings, counts);
   validateRules(data.rules, errors, warnings, counts);
   validateNames(data.names, opts.npcNames, errors, warnings, counts);
+  const translated = validateTranslations(data);
+  errors.push(...translated.errors);
+  warnings.push(...translated.warnings);
+  Object.assign(counts, translated.counts);
   return { errors: [...new Set(errors)], warnings: [...new Set(warnings)], counts };
 }
 

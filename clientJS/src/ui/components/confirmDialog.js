@@ -1,6 +1,7 @@
 import { h } from '../dom.js';
 import { button } from './button.js';
 import { createDialogLayer } from './dialogLayer.js';
+import { t } from '../../i18n/index.js';
 
 /**
  * A yes/no dialog on a scrim (Godot's ConfirmDialog). `ask(message, okText)` resolves true (OK) or false (Cancel / scrim /
@@ -8,8 +9,8 @@ import { createDialogLayer } from './dialogLayer.js';
  */
 export function createConfirmDialog({ doc = globalThis.document } = {}) {
     const message = h('p', { class: 'message' });
-    const ok = button({ text: 'OK', variant: 'primary' });
-    const cancel = button({ text: 'Cancel' });
+    const ok = button({ text: t('common.ok'), variant: 'primary' });
+    const cancel = button({ text: t('common.cancel') });
     const card = h('div', { class: 'panel card', role: 'dialog', 'aria-modal': 'true' }, message, h('div', { class: 'row' }, cancel, ok));
     let resolve = null;
 
@@ -31,7 +32,7 @@ export function createConfirmDialog({ doc = globalThis.document } = {}) {
     return {
         el,
         isOpen: () => resolve !== null,
-        ask(text, okText = 'OK') {
+        ask(text, okText = t('common.ok')) {
             finish(false);
             message.textContent = text;
             ok.textContent = okText;

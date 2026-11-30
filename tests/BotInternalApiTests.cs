@@ -119,8 +119,8 @@ public class BotInternalApiTests
         var first = Assert.IsType<OkObjectResult>(await controller.Started(new BotStartedRequest(1001, "tester")));
         var second = Assert.IsType<OkObjectResult>(await controller.Started(new BotStartedRequest(1001, "tester")));
 
-        Assert.Equal("{\"reachable\":true,\"firstStart\":true}", JsonSerializer.Serialize(first.Value));
-        Assert.Equal("{\"reachable\":true,\"firstStart\":false}", JsonSerializer.Serialize(second.Value));
+        Assert.Equal("{\"reachable\":true,\"firstStart\":true,\"canCreate\":false}", JsonSerializer.Serialize(first.Value));
+        Assert.Equal("{\"reachable\":true,\"firstStart\":false,\"canCreate\":false}", JsonSerializer.Serialize(second.Value));
         var contact = (await BotTestKit.ContactAsync(provider, 1001))!;
         Assert.NotNull(contact.StartedAtUtc);
         Assert.Equal("tester", contact.Username);
@@ -136,7 +136,7 @@ public class BotInternalApiTests
 
         var ok = Assert.IsType<OkObjectResult>(await controller.Started(new BotStartedRequest(1001, null)));
 
-        Assert.Equal("{\"reachable\":true,\"firstStart\":true}", JsonSerializer.Serialize(ok.Value));
+        Assert.Equal("{\"reachable\":true,\"firstStart\":true,\"canCreate\":false}", JsonSerializer.Serialize(ok.Value));
         Assert.Null((await BotTestKit.ContactAsync(provider, 1001))!.BlockedAtUtc);
         Assert.Equal(new[] { BotEventKinds.Blocked, BotEventKinds.Started, BotEventKinds.Unblocked }, (await BotTestKit.EventsAsync(provider)).Select(e => e.Kind));
     }

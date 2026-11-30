@@ -97,6 +97,9 @@ src/world/         game world: draw-list builder, sprites + animator, picking, p
 src/bake/          baked-map manifest, LOD choice, tile cache/loader, flat fallback for maps without a bake
 src/render/        the only code that imports PixiJS: WorldRenderer, textures, DPR ladder
 src/perf/          ?perf=1 overlay and marks
+src/i18n/          the localization runtime: t / tn / tid, language detection, the pseudo-language, the language list (languages.js)
+locales/ui.csv     every string the client shows: one row per id, one column per language (id,ru,en,note)
+tools/i18n/        the CSV reader, the esbuild plugin that turns the table into language tables, and the check (npm run i18n:check)
 ```
 
 In game NOTHING of the DOM may overlap the animated canvas (Telegram's Android WebView hides the canvas under any DOM element, D21):
@@ -106,6 +109,44 @@ drawn in the canvas, and anything DOM that must appear (the debug panel, the gue
 
 Rules: models never touch DOM or network; the game code builds a plain draw list and the renderer draws it
 (Pixi stays swappable); packets are decoded in `src/app/handlers`, sent through `session.commands` only.
+
+## Localization
+
+Every word a player reads is a string id, never a literal in the code. The texts live in ONE file, `locales/ui.csv` (UTF-8, columns
+`id,ru,en,note`; a spreadsheet opens it as it is). `en` is always complete and is the fallback; an empty `ru` cell means "not translated yet"
+and the player sees English there (never an empty button). `note` is for translators: where the string shows, what each `{placeholder}` is.
+
+```js
+import { t, tn, tid } from '../i18n/index.js';
+t('window.shop.title')                        // a text
+t('quest.report_to', { name: npc.name })      // "Report to {name}"
+tn('inventory.item_count', 3)                 // plural: rows inventory.item_count.one / .few / .many / .other ({count} is filled in)
+tid('item.use.button')                        // an id kept in DATA (a catalog row) and passed to t() later; the check counts it as used
+```
+
+* Call `t()` when a widget is BUILT or its text is set, never at module level (the tables arrive before the first screen, not before the modules
+  are evaluated): a text constant becomes a function (`offlineText()`), or the constant holds an id marked with `tid()`.
+* One sentence is one id with placeholders; never glue sentence parts in code (`'Report to ' + name`), word order differs between languages.
+  Plural words always go through `tn` (Russian has four forms; the language's `Intl.PluralRules` pick one).
+* Which language: `?lang=` in the URL, the player's saved choice (the language control: Settings window, login card), inside Telegram the
+  user's `language_code`, else `navigator.language`, else English. A language change reloads the page. `?lang=xx` is the pseudo-language:
+  every English string in brackets, accented and 30 % longer, computed at run time. Any word on screen that is NOT in brackets is hard-coded;
+  a cut-off one overflows in Russian too.
+* The tables are generated in memory from the CSV by an esbuild plugin (`tools/i18n/esbuildPlugin.mjs`): the dev server rebuilds when the CSV
+  changes, nothing is generated into the source tree. Only the current language and English are downloaded.
+* New language = one new column in `locales/ui.csv` + one line in `src/i18n/languages.js` (the code, the language's own name). Nothing else.
+* `npm run i18n:check` (also a vitest file, so the normal test run fails on it): an id used in code but missing from the table, an empty `en`
+  cell, placeholders that differ between languages, a plural family without its forms, `t()` at module level, and any literal that reads like
+  player text and is not behind an id. A literal that is deliberately not translated carries `// i18n-ok: why` on its line or the line above.
+* Text in a box of fixed size (a button of a given width, a round or square button, a hotbar slot, a window title, a bag caption) must not run
+  out of it in a language with longer words: give the `Label` `fitMin` (UI px): the font shrinks from the style's size down to `fitMin`, a word
+  is never broken in the middle, and only below the floor is an over-wide word cut with an ellipsis. `Button` does it by itself for a given `w`,
+  a square and a slot; a new fixed-width label does it with `fitMin`. Look at the new gui in `?lang=xx` at `--size=390x844`.
+* Section headers go through `caption()` (`gui/windows/parts.js`): capitals are made by the code, a table cell's own case does not matter.
+* Not translated on purpose: texts the SERVER sends (quest and item names, NPC lines, chat, error messages of the API), the debug panel, the
+  agent / admin tools, log lines.
+* Tests start in English with the real table (`tests/setup/i18n.js`); a test that needs another language calls `useLanguage('ru')`
+  (`tests/helpers/locale.js`).
 
 ## Maps
 

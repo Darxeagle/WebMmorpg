@@ -43,7 +43,7 @@ describe('item use controller', () => {
         const t = make();
         t.state.inventory.setAll([LOG, { ...POTION, slot: 'Armor' }], {});
         expect(t.controller.useFirstUsable()).toBe(false);
-        expect(t.flashes).toEqual(['Нечего использовать']);
+        expect(t.flashes).toEqual(['Nothing to use']);
         expect(t.net.count('UseItem')).toBe(0);
     });
 

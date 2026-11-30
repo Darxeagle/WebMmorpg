@@ -1,0 +1,1 @@
+- [Test fixtures after the Hearthfield rebuild](test-fixtures-hearthfield.md) - HearthData/TestConfig/QuestDataOverlay, the parallel-class GameData trap, open ore/coal-id bug

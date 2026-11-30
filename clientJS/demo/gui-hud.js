@@ -4,6 +4,8 @@
 // Query: ?scheme=joystick|mouse  &guest=1  &target=1  &n=<sprites>  &fps=0 (hides the counter)  &slots=0 (hides the slot placeholders)  &open=1 (demo panel)
 // Console: __demo.{hud, state, gui, actions, events}  (events = what the HUD emitted: openWindow / logout / switch_character / link_account / skills)
 import { initPerf, perf } from '../src/perf/perf.js';
+import { initLocale } from '../src/i18n/index.js';
+import localeLoaders from '../src/i18n/loaders.js';
 import { Camera } from '../src/world/camera.js';
 import { createViewport } from '../src/ui/viewport.js';
 import { GameState } from '../src/model/gameState.js';
@@ -54,6 +56,7 @@ const SKILLS = SKILL_NAMES.map((name, i) => ({
 }));
 
 async function main() {
+    await initLocale({ win: window, loaders: localeLoaders, markMissing: true }); // the texts of the gui come from locales/ui.csv; ?lang=xx shows the pseudo-language
     const { createWorldRenderer, createDrawList, resetDrawList, Marker } = await import('../src/render/index.js');
     const gui = await import('../src/gui/index.js');
     const { createGui, Panel, Label, Button, Flow, theme } = gui;

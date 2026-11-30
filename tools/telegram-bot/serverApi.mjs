@@ -47,10 +47,16 @@ export function createServerApi({ baseUrl = DEFAULT_SERVER_URL, secret, fetchImp
   }
 
   return {
-    /** The person pressed Start (or sent a command) in the bot chat. @returns {Promise<{reachable: boolean, firstStart: boolean}>} */
-    postStarted({ telegramId, username }) {
+    /**
+     * The person pressed Start (or sent a command) in the bot chat. `canCreate` says whether the server would answer this person's "create for me" (docs/PROTOCOL.md);
+     * an answer without it is a server that predates the field. `timeoutMs` shortens the wait for a caller that holds a reply back for the answer (the welcome message).
+     * @param {{telegramId: number, username?: string | null}} report
+     * @param {{timeoutMs?: number}} opts
+     * @returns {Promise<{reachable: boolean, firstStart: boolean, canCreate?: boolean}>}
+     */
+    postStarted({ telegramId, username }, { timeoutMs: timeout = timeoutMs } = {}) {
       if (!isPositiveId(telegramId)) throw new TypeError('postStarted: telegramId must be a positive integer');
-      return request('started', 'POST', 'started', { telegramId, username: nonEmptyString(username) });
+      return request('started', 'POST', 'started', { telegramId, username: nonEmptyString(username) }, { timeout });
     },
     /** The person blocked (true) or unblocked (false) the bot. @returns {Promise<{ok: boolean}>} */
     postBlocked({ telegramId, blocked }) {
@@ -90,12 +96,15 @@ export function createServerApi({ baseUrl = DEFAULT_SERVER_URL, secret, fetchImp
       return request('create-hero', 'POST', 'create-hero', { telegramId, username: nonEmptyString(username), name }, { timeout: createHeroTimeoutMs });
     },
     /**
-     * The person tapped "create a hero": three free names to offer (N2), or the hero they already have. Touches the database, so it gets the longer timeout.
+     * The person tapped "create a hero": three free names to offer (N2), or the hero they already have. `firstName` and `username` (the Telegram profile) are optional and
+     * are left out of the body when missing: without both the server proposes random free names (that is "random"). Touches the database, so it gets the longer timeout.
      * @returns {Promise<{ok: true, names: string[]} | {ok: true, created: false, heroName: string} | {ok: false, reason: string}>}
      */
     postNameOptions({ telegramId, firstName, username }) {
       if (!isPositiveId(telegramId)) throw new TypeError('postNameOptions: telegramId must be a positive integer');
-      return request('name-options', 'POST', 'name-options', { telegramId, firstName: nonEmptyString(firstName), username: nonEmptyString(username) }, { timeout: createHeroTimeoutMs });
+      const first = nonEmptyString(firstName);
+      const user = nonEmptyString(username);
+      return request('name-options', 'POST', 'name-options', { telegramId, ...(first === null ? {} : { firstName: first }), ...(user === null ? {} : { username: user }) }, { timeout: createHeroTimeoutMs });
     },
     /** Mute (true) or unmute (false) the bot's messages about the hero. @returns {Promise<{ok: boolean}>} */
     postMute({ telegramId, muted }) {

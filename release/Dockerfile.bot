@@ -1,12 +1,23 @@
 # The Telegram bot (tools/telegram-bot) as an image. Build context = a clean export of the release branch (release/publish.ps1), repo root layout.
-# No dependencies: plain Node. The text pack and the engagement data are baked in, so a change to either needs a new image (publish).
-# The *.mjs glob below also carries the engagement modules (engagement.mjs, engagementData.mjs, common.mjs, netError.mjs).
+# One dependency, @napi-rs/canvas (prebuilt Skia binaries from npm: no system packages, so plain alpine is enough): it draws the hero name onto the picture of the
+# name step. It is installed from package-lock.json (npm ci), so the image never gets a version nobody tested. If it cannot load on some platform the bot still runs
+# and the name step falls back to text (bot.mjs logs one line at start).
+# The text packs (Russian, and the English overlay of the first-message flow), the engagement data and the pictures (start.<lang>.gif and the name window of each language:
+# template.png, spec.json, and the shared font) are baked in, so a change to any of them needs a new image (publish). A file named below must be committed on the release
+# branch or the build fails. The *.mjs glob below also carries the engagement modules (engagement.mjs, engagementData.mjs, common.mjs, netError.mjs, namePicture.mjs, language.mjs).
 # The bot token is NOT in the image: it comes from the environment (Telegram__BotToken) of the container.
 FROM node:22-alpine
 WORKDIR /app/tools/telegram-bot
-COPY tools/telegram-bot/*.mjs tools/telegram-bot/package.json ./
-COPY shared/bot/texts.json /app/shared/bot/texts.json
+COPY tools/telegram-bot/package.json tools/telegram-bot/package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts && rm -rf /root/.npm /tmp/*
+COPY tools/telegram-bot/*.mjs ./
+COPY shared/bot/texts.json shared/bot/texts.en.json /app/shared/bot/
 # The engagement data (bot-engagement DECISIONS D8, D10), at the path the bot looks in by default (config.mjs: repoRoot/shared/bot/engagement).
-COPY shared/bot/engagement/messages.json shared/bot/engagement/rules.json shared/bot/engagement/names.json /app/shared/bot/engagement/
+COPY shared/bot/engagement/messages.json shared/bot/engagement/messages.en.json shared/bot/engagement/rules.json shared/bot/engagement/names.json /app/shared/bot/engagement/
+# The first message's animations (start.en.gif, start.ru.gif) and the name windows (name-window/en, name-window/ru, each with template.png and spec.json, and the shared
+# font), at the paths config.mjs reads (repoRoot/shared/bot/assets/...). The three BotFather pictures next to them are for the owner's hand and stay out of the image.
+# Telegram gets these files as uploads from the bot, so neither the client image nor its nginx carries them.
+COPY shared/bot/assets/start.en.gif shared/bot/assets/start.ru.gif /app/shared/bot/assets/
+COPY shared/bot/assets/name-window /app/shared/bot/assets/name-window
 USER node
 CMD ["node", "bot.mjs"]

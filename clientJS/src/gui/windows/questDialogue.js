@@ -13,7 +13,7 @@
 // accept / turn-in) closes it (QuestModel.closeDialogueOf). Abandon asks `confirm` first (all progress is lost).
 //
 // A fourth way in, with no NPC: `showAuto(questId)` (a tap on a glowing tracker row, hud/autoQuestRows.js) opens the offer view of an AUTO quest, one the game
-// offers by itself (QuestModel.autoOffers). The title is "Новое задание" instead of an NPC's name, and Accept sends AcceptAutoQuest. The server answers an accept
+// offers by itself (QuestModel.autoOffers). The title is "New quest" instead of an NPC's name, and Accept sends AcceptAutoQuest. The server answers an accept
 // with no NpcDialogueClose: the window follows the offer list instead and closes the moment the quest is no longer in it (accepted, or no longer offered).
 //
 // The scene image (quest.imageLink) is fetched through `loadImage(link)` (net/assets.js on the static host), registered as a texture frame while the
@@ -24,15 +24,16 @@ import { ScrollView } from '../render/scrollView.js';
 import { palette, tapSize } from '../core/theme.js';
 import { objectiveTargetLabel, rewardLine, progressRatio, reportHint, handInHint, repeatableTag } from '../../logic/questObjectiveText.js';
 import { num } from '../../logic/fmt.js';
-import { AUTO_QUEST_KICKER } from '../../logic/autoQuest.js';
+import { autoQuestKicker } from '../../logic/autoQuest.js';
 import { intId, text as readText } from '../../model/read.js';
 import { column, rule, text, TEXT, actionButton } from './parts.js';
 import { SceneImage } from './sceneImage.js';
+import { t, tid } from '../../i18n/index.js';
 
 const MAX_IMAGE_H = 200;
 
 export function confirmAbandon(confirm, commands, questId, questName) {
-    return confirm.ask(`Abandon quest "${questName}"? Progress will be lost.`, 'Abandon').then((yes) => {
+    return confirm.ask(t('quest.abandon_confirm', { name: questName }), t('quest.abandon')).then((yes) => {
         if (yes) commands.cancelQuest(questId);
         return yes;
     });
@@ -47,7 +48,7 @@ export function createQuestDialogueWindow({ gui, state, commands, manager, confi
 
     const win = manager.createWindow({
         id: 'quest-dialogue',
-        title: 'NPC',
+        title: t('common.npc'),
         build: (w, innerW, availH) => build(innerW, availH),
         onClose: () => dropImage(),
     });
@@ -115,11 +116,11 @@ export function createQuestDialogueWindow({ gui, state, commands, manager, confi
         let acceptEnabled;
         if (active) {
             acceptEnabled = completion;
-            acceptText = completion ? 'Complete Quest' : 'In progress';
+            acceptText = t(completion ? tid('quest.complete') : tid('quest.in_progress'));
         } else {
             const meets = q.meetsLevel !== false;
             acceptEnabled = meets;
-            acceptText = meets ? 'Accept' : `Requires level ${num(q.minLevel ?? 1)}`;
+            acceptText = meets ? t('quest.accept') : t('common.requires_level', { level: num(q.minLevel ?? 1) });
         }
         actions.add(actionButton(acceptText, {
             w: innerW,
@@ -135,7 +136,7 @@ export function createQuestDialogueWindow({ gui, state, commands, manager, confi
                 else commands.acceptQuest(quest.npcId, questId);
             },
         }));
-        if (active && !completion) actions.add(actionButton('Abandon', { w: innerW, kind: 'danger', h: Math.round(tapSize()), onTap: () => { if (questId !== -1) confirmAbandon(confirm, commands, questId, questName); } }));
+        if (active && !completion) actions.add(actionButton(t('quest.abandon'), { w: innerW, kind: 'danger', h: Math.round(tapSize()), onTap: () => { if (questId !== -1) confirmAbandon(confirm, commands, questId, questName); } }));
         // The story scrolls when it does not fit; the action buttons stay in view under it.
         story.layoutTree();
         actions.layoutTree();
@@ -162,7 +163,7 @@ export function createQuestDialogueWindow({ gui, state, commands, manager, confi
             if (!autoOnShow()) win.close();
             return;
         }
-        win.setTitle(quest.npcName !== '' ? quest.npcName : 'NPC');
+        win.setTitle(quest.npcName !== '' ? quest.npcName : t('common.npc'));
         if (quest.offerable.length + quest.active.length !== 1) {
             win.close();
             return;
@@ -179,7 +180,7 @@ export function createQuestDialogueWindow({ gui, state, commands, manager, confi
         const q = quest.autoOffer(questId);
         if (!q) return;
         current = { q, active: false, auto: true };
-        win.setTitle(AUTO_QUEST_KICKER);
+        win.setTitle(autoQuestKicker());
         ensureImage(readText(q, 'imageLink'));
         win.open();
     }

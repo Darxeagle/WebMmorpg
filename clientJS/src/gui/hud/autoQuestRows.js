@@ -1,5 +1,5 @@
 // The glowing rows of the quest tracker for the auto quests the game offers the hero by itself (AutoQuestOffers, no giver NPC): a gold-edged plate with a
-// breathing halo, «Новое задание» over the quest name, pinned at the top of the tracker (questTracker.pin, like the bot prompt and the guest's "Log in"). A row
+// breathing halo, «New quest» over the quest name, pinned at the top of the tracker (questTracker.pin, like the bot prompt and the guest's "Log in"). A row
 // is there exactly while its quest is in `state.quest.autoOffers` (the server sends the whole list each time); a tap asks to open the quest window.
 //
 //   const rows = createAutoQuestRows({ state, tracker, onOpen });    rows.rows (the pooled notes)   rows.sync()   rows.dispose()
@@ -9,7 +9,7 @@
 
 import { Label } from '../render/label.js';
 import { textStyle, palette, metrics } from '../core/theme.js';
-import { autoQuestRows, AUTO_QUEST_KICKER } from '../../logic/autoQuest.js';
+import { autoQuestRows, autoQuestKicker } from '../../logic/autoQuest.js';
 import { TrackerNote } from './questTracker.js';
 import { Glow } from './playerStatus.js';
 import { createBinds } from './binds.js';
@@ -25,7 +25,7 @@ export class AutoQuestNote extends TrackerNote {
         this.questId = null;
         this.glow = new Glow({ style: HALO_STYLE });
         this.addAt(this.glow, 0);
-        this.kicker = new Label({ text: AUTO_QUEST_KICKER, style: KICKER_STYLE, maxW: Math.max(8, this.w - this.pad.l - this.pad.r), maxLines: 1 });
+        this.kicker = new Label({ text: autoQuestKicker(), style: KICKER_STYLE, maxW: Math.max(8, this.w - this.pad.l - this.pad.r), maxLines: 1 });
         this.col.addAt(this.kicker, 0);
     }
 
